@@ -3,7 +3,6 @@ import { follow } from "../../../../../../../engine/particles"
 import { visual } from "../../../../../sim/base/Visual"
 import type { Scene } from "../../scene/Scene"
 import { sceneEffect } from "../../scene/sceneEffect"
-import { AURORA_FLOORS } from "../../themes"
 
 /** A column of light, brighter toward its foot. */
 const RAY = visual("ambient/ray")
@@ -67,6 +66,6 @@ const SCENE: Scene = {
 
 /** Northern lights ripple at the top of the sky. */
 export const AURORA = sceneEffect({
-    id: "aurora", category: "weather", floors: AURORA_FLOORS, outdoors: true, weight: 1, spacing: 40,
+    id: "aurora", category: "weather", needs: ["COLD", "SEA"], outdoors: true, weight: 1, spacing: 40,
     scene: SCENE,
 })

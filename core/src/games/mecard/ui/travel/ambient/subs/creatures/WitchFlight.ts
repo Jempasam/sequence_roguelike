@@ -7,7 +7,6 @@ import { castShadow } from "../../scene/castShadow"
 import type { Scene } from "../../scene/Scene"
 import { sceneEffect } from "../../scene/sceneEffect"
 import { wayAcross } from "../../scene/Way"
-import { WITCH_FLOORS } from "../../themes"
 
 /** The picture of the witch on her broom. */
 const WITCH = visual("ambient/witch")
@@ -58,6 +57,6 @@ const SCENE: Scene = {
 
 /** A witch weaves by on her broom, her shadow far below. */
 export const WITCH_FLIGHT = sceneEffect({
-    id: "witch-flight", category: "surprise", floors: WITCH_FLOORS, outdoors: true, weight: 1, spacing: 40,
+    id: "witch-flight", category: "surprise", needs: ["MAGIC", "WATER"], without: ["HOSTILE"], outdoors: true, weight: 1, spacing: 40,
     scene: SCENE,
 })

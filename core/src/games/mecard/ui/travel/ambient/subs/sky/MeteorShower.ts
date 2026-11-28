@@ -30,5 +30,5 @@ const SCENE: Scene = {
 
 /** A volley of shooting stars crosses the sky. */
 export const METEOR_SHOWER = sceneEffect({
-    id: "meteor-shower", category: "surprise", outdoors: true, weight: 1, spacing: 40, scene: SCENE,
+    id: "meteor-shower", category: "surprise", without: ["FIRE"], outdoors: true, weight: 1, spacing: 40, scene: SCENE,
 })

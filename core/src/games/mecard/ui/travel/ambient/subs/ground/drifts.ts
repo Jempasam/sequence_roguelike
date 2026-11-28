@@ -10,10 +10,7 @@ import { sceneEffect } from "../../scene/sceneEffect"
 import { atPlace, band, screen, sideEdge, topEdge } from "../../scene/Spot"
 import { drift } from "../../scene/subs/drift"
 import type { Overlay } from "../../scene/subs/drift"
-import {
-    ASH_FLOORS, CAVE_FLOORS, EMBER_FLOORS, FACTORY_FLOORS, LANTERN_FLOORS, LEAF_FLOORS, MARSH_FLOORS,
-    PETAL_FLOORS, RAIN_FLOORS, REST_HALTS, ROCK_FLOORS, SNOW_FLOORS, WOOD_FLOORS,
-} from "../../themes"
+import { CAVE_FLOORS, EMBER_FLOORS, FACTORY_FLOORS, LEAF_FLOORS, REST_HALTS, WOOD_FLOORS } from "../../themes"
 import { allHaltPlaces, fightsWhere, haltsAmong } from "../../trip/places"
 
 // GRAINS //
@@ -49,7 +46,7 @@ const LEAVES = sceneEffect({
 
 /** Cherry petals fall slowly over the map, swaying as they drift. */
 const CHERRY_PETALS = sceneEffect({
-    id: "cherry-petals", category: "backdrop", floors: PETAL_FLOORS, outdoors: true, weight: 4,
+    id: "cherry-petals", category: "backdrop", needs: ["JAPAN"], outdoors: true, weight: 4,
     scene: drift({
         spot: topEdge(), duration: 7,
         layers: [{
@@ -122,7 +119,7 @@ const GUST = sceneEffect({
 
 /** Snow falls slowly over the map, swaying. */
 const SNOWFALL = sceneEffect({
-    id: "snowfall", category: "backdrop", floors: SNOW_FLOORS, outdoors: true, weight: 5,
+    id: "snowfall", category: "backdrop", needs: ["COLD"], outdoors: true, weight: 5,
     scene: drift({
         spot: topEdge(), duration: 8,
         layers: [{
@@ -133,7 +130,7 @@ const SNOWFALL = sceneEffect({
 
 /** A blizzard sweeps the map: snow blown flat, with pale trails. */
 const BLIZZARD = sceneEffect({
-    id: "blizzard", category: "weather", floors: SNOW_FLOORS, outdoors: true, weight: 2,
+    id: "blizzard", category: "weather", needs: ["COLD"], outdoors: true, weight: 2,
     scene: drift({
         spot: sideEdge(-0.2, 1), duration: 4, mirrored: true, swell: 1,
         layers: [
@@ -148,7 +145,7 @@ const BLIZZARD = sceneEffect({
 
 /** Sparks of frost twinkle here and there. */
 const ICE_GLITTER = sceneEffect({
-    id: "ice-glitter", category: "backdrop", floors: SNOW_FLOORS, weight: 3,
+    id: "ice-glitter", category: "backdrop", needs: ["ICE"], weight: 3,
     scene: drift({
         spot: screen(), duration: 6, swell: 1,
         layers: [{
@@ -172,7 +169,7 @@ const CAVE_DRIPS = sceneEffect({
 
 /** Dust trickles down from the rock. */
 const ROCK_DUST = sceneEffect({
-    id: "rock-dust", category: "backdrop", floors: ROCK_FLOORS, weight: 3,
+    id: "rock-dust", category: "backdrop", needs: ["ROCK"], weight: 3,
     scene: drift({
         spot: topEdge(), duration: 6, swell: 1,
         layers: [{
@@ -184,7 +181,7 @@ const ROCK_DUST = sceneEffect({
 
 /** A slanting shower falls on the map. */
 const RAIN = sceneEffect({
-    id: "rain", category: "weather", floors: RAIN_FLOORS, outdoors: true, weight: 3,
+    id: "rain", category: "weather", needs: ["TEMPERATE", "HUMID"], outdoors: true, weight: 3,
     scene: drift({
         spot: topEdge(), duration: 6, swell: 1.5,
         layers: [{
@@ -196,7 +193,7 @@ const RAIN = sceneEffect({
 
 /** Grey ash falls, a few flakes still glowing. */
 const ASH_FALL = sceneEffect({
-    id: "ash-fall", category: "backdrop", floors: ASH_FLOORS, outdoors: true, weight: 4,
+    id: "ash-fall", category: "backdrop", needs: ["FIRE"], outdoors: true, weight: 4,
     scene: drift({
         spot: topEdge(), duration: 9,
         layers: [
@@ -214,7 +211,7 @@ const ASH_FALL = sceneEffect({
 
 /** Green bubbles rise from the water, swell and pop. */
 const MARSH_BUBBLES = sceneEffect({
-    id: "marsh-bubbles", category: "backdrop", floors: MARSH_FLOORS, weight: 4,
+    id: "marsh-bubbles", category: "backdrop", needs: ["WATER"], weight: 4,
     scene: drift({
         spot: band(0.7, 0.95), duration: 7,
         layers: [{
@@ -238,7 +235,7 @@ const POLLEN = sceneEffect({
 
 /** Paper lanterns rise from a halt into the sky. */
 const SKY_LANTERNS = sceneEffect({
-    id: "sky-lanterns", category: "signature", floors: LANTERN_FLOORS, outdoors: true, weight: 3,
+    id: "sky-lanterns", category: "signature", needs: ["JAPAN"], outdoors: true, weight: 3,
     scene: drift({
         spot: atPlace(allHaltPlaces, { y: -8 }), duration: 8,
         layers: [{
@@ -301,7 +298,7 @@ const CARD_RAIN = sceneEffect({
 
 /** A storm of petals whirls across the map, one way or the other. */
 const PETAL_STORM = sceneEffect({
-    id: "petal-storm", category: "weather", floors: PETAL_FLOORS, outdoors: true, weight: 2,
+    id: "petal-storm", category: "weather", needs: ["JAPAN"], outdoors: true, weight: 2,
     scene: drift({
         spot: sideEdge(-0.2, 1), duration: 4.5, mirrored: true, swell: 1,
         layers: [

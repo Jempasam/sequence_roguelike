@@ -6,11 +6,10 @@ import { GOBLIN, TROLL } from "@game/core-src/games/mecard/sim/catalog/monsters"
 import { BATTLE } from "@game/core-src/games/mecard/sim/fight/fights"
 import { typeColorOf } from "@game/core-src/games/mecard/ui/look/colors"
 import { ALL_FLOORS } from "@game/core-src/games/mecard/sim/catalog/floors"
-import { CASTLE_FLOOR } from "@game/core-src/games/mecard/sim/floor/subs/CastleFloor"
 import { CAVE_FLOOR } from "@game/core-src/games/mecard/sim/floor/subs/CaveFloor"
 import { DOJO_FLOOR } from "@game/core-src/games/mecard/sim/floor/subs/DojoFloor"
-import { FACTORY_FLOOR } from "@game/core-src/games/mecard/sim/floor/subs/FactoryFloor"
 import { FOREST_FLOOR } from "@game/core-src/games/mecard/sim/floor/subs/ForestFloor"
+import { GRAVEYARD_FLOOR } from "@game/core-src/games/mecard/sim/floor/subs/GraveyardFloor"
 import { HARBOR_FLOOR } from "@game/core-src/games/mecard/sim/floor/subs/HarborFloor"
 import { HELL_FLOOR } from "@game/core-src/games/mecard/sim/floor/subs/HellFloor"
 import { MINE_FLOOR } from "@game/core-src/games/mecard/sim/floor/subs/MineFloor"
@@ -62,11 +61,11 @@ const THEMED: readonly (readonly [string, readonly FloorType[]])[] = [
     ["aurora", [TUNDRA_FLOOR, HARBOR_FLOOR]],
     ["petal-storm", [DOJO_FLOOR]],
     ["fire-rain", [HELL_FLOOR, VOLCANO_FLOOR]],
-    ["cave-tremor", [CAVE_FLOOR, MINE_FLOOR]],
-    ["fireworks", [CASTLE_FLOOR, FACTORY_FLOOR, DOJO_FLOOR]],
+    ["cave-tremor", [CAVE_FLOOR, MINE_FLOOR, VOLCANO_FLOOR]],
+    ["fireworks", [DOJO_FLOOR]],
     ["sky-whale", [HARBOR_FLOOR, SWAMP_FLOOR, TUNDRA_FLOOR]],
-    ["dragon-shadow", [DOJO_FLOOR, CASTLE_FLOOR, CAVE_FLOOR, VOLCANO_FLOOR, FOREST_FLOOR, HELL_FLOOR]],
-    ["witch-flight", [CASTLE_FLOOR, SWAMP_FLOOR, FOREST_FLOOR]],
+    ["dragon-shadow", [DOJO_FLOOR, VOLCANO_FLOOR, FOREST_FLOOR, HELL_FLOOR]],
+    ["witch-flight", [SWAMP_FLOOR, FOREST_FLOOR, GRAVEYARD_FLOOR]],
     ["dark-eyes", [CAVE_FLOOR, MINE_FLOOR]],
 ]
 

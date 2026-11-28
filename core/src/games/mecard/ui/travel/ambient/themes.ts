@@ -39,29 +39,18 @@ import { MONSTER_MECHANIC_HALT } from "../../../sim/halt/subs/monster/MonsterMec
 import { MONSTER_SHAMAN_HALT } from "../../../sim/halt/subs/monster/MonsterShamanHalt"
 import { NECRO_RECRUIT_HALT } from "../../../sim/halt/subs/necro/NecroRecruitHalt"
 import { HOSPITAL_HALT } from "../../../sim/halt/subs/party/HospitalHalt"
+import { tagsOf } from "./tags"
 
-/**
- * The floors under a roof or under the ground, with no sky. A sort of floor with the same look as one of
- * them, such as a workshop dug like a cave, is one too.
- */
-export const INDOOR_FLOORS: readonly FloorType[] = [CAVE_FLOOR, MINE_FLOOR]
-
-/** Is a sort of floor indoors, see {@link INDOOR_FLOORS}? */
+/** Is a sort of floor under a roof or under the ground, with no sky? */
 export function isIndoors(floor: FloorType): boolean {
-    return INDOOR_FLOORS.some(each => each.look === floor.look)
+    return tagsOf(floor).includes("INDOOR")
 }
-
-/** Floors where bats fly. */
-export const BAT_FLOORS: readonly FloorType[] = [CAVE_FLOOR, GRAVEYARD_FLOOR, CASTLE_FLOOR]
 
 /** Floors with trees. */
 export const LEAF_FLOORS: readonly FloorType[] = [FOREST_FLOOR]
 
 /** Floors where something burns. */
 export const EMBER_FLOORS: readonly FloorType[] = [HELL_FLOOR, VOLCANO_FLOOR, FACTORY_FLOOR, MINE_FLOOR]
-
-/** Floors with fog. */
-export const FOG_FLOORS: readonly FloorType[] = [SWAMP_FLOOR, GRAVEYARD_FLOOR]
 
 /** Floors where lava runs. */
 export const LAVA_FLOORS: readonly FloorType[] = [HELL_FLOOR, VOLCANO_FLOOR]
@@ -71,9 +60,6 @@ export const BLAST_FLOORS: readonly FloorType[] = [FACTORY_FLOOR, MINE_FLOOR, VO
 
 /** Floors where storms break. */
 export const STORM_FLOORS: readonly FloorType[] = [SWAMP_FLOOR, GRAVEYARD_FLOOR, CASTLE_FLOOR]
-
-/** Floors with cherry trees. */
-export const PETAL_FLOORS: readonly FloorType[] = [DOJO_FLOOR]
 
 /** Floors with mine carts. */
 export const MINE_FLOORS: readonly FloorType[] = [MINE_FLOOR]
@@ -87,12 +73,6 @@ export const ROCK_FLOORS: readonly FloorType[] = [CAVE_FLOOR, MINE_FLOOR]
 /** Floors under the snow. */
 export const SNOW_FLOORS: readonly FloorType[] = [TUNDRA_FLOOR]
 
-/** Floors where it rains. */
-export const RAIN_FLOORS: readonly FloorType[] = [SWAMP_FLOOR, CASTLE_FLOOR, HARBOR_FLOOR]
-
-/** Floors where ash falls. */
-export const ASH_FLOORS: readonly FloorType[] = [HELL_FLOOR, VOLCANO_FLOOR]
-
 /** Floors with volcanoes. */
 export const VOLCANO_FLOORS: readonly FloorType[] = [VOLCANO_FLOOR]
 
@@ -105,20 +85,11 @@ export const MARSH_FLOORS: readonly FloorType[] = [SWAMP_FLOOR]
 /** Floors with deep woods. */
 export const WOOD_FLOORS: readonly FloorType[] = [FOREST_FLOOR]
 
-/** Floors where lanterns are let go. */
-export const LANTERN_FLOORS: readonly FloorType[] = [DOJO_FLOOR]
-
 /** Floors with factories and their chimneys. */
 export const FACTORY_FLOORS: readonly FloorType[] = [FACTORY_FLOOR]
 
 /** Floors where steam escapes from the ground or the pipes. */
 export const STEAM_FLOORS: readonly FloorType[] = [FACTORY_FLOOR, VOLCANO_FLOOR]
-
-/** Floors where fireflies shine. */
-export const FIREFLY_FLOORS: readonly FloorType[] = [FOREST_FLOOR, SWAMP_FLOOR]
-
-/** Floors with butterflies. */
-export const BUTTERFLY_FLOORS: readonly FloorType[] = [FOREST_FLOOR, DOJO_FLOOR]
 
 /** Floors where things rot: flies and will-o'-the-wisps. */
 export const ROT_FLOORS: readonly FloorType[] = [SWAMP_FLOOR, GRAVEYARD_FLOOR]
@@ -129,28 +100,13 @@ export const GRAVE_FLOORS: readonly FloorType[] = [GRAVEYARD_FLOOR]
 /** Floors where crows gather. */
 export const CROW_FLOORS: readonly FloorType[] = [GRAVEYARD_FLOOR, CASTLE_FLOOR]
 
-/** Floors where clouds of bats fly. */
-export const BAT_CLOUD_FLOORS: readonly FloorType[] = [CAVE_FLOOR, CASTLE_FLOOR]
-
-/** Floors where hail falls. */
-export const HAIL_FLOORS: readonly FloorType[] = [SWAMP_FLOOR, HARBOR_FLOOR, TUNDRA_FLOOR]
-
-/** Floors under northern lights. */
-export const AURORA_FLOORS: readonly FloorType[] = [TUNDRA_FLOOR, HARBOR_FLOOR]
-
 /** Floors where fireworks are set off. */
 export const FIREWORK_FLOORS: readonly FloorType[] = [CASTLE_FLOOR, FACTORY_FLOOR, DOJO_FLOOR]
-
-/** Floors a whale flies over. */
-export const WHALE_FLOORS: readonly FloorType[] = [HARBOR_FLOOR, SWAMP_FLOOR, TUNDRA_FLOOR]
 
 /** Floors a dragon casts its shadow on. */
 export const DRAGON_FLOORS: readonly FloorType[] = [
     DOJO_FLOOR, CASTLE_FLOOR, CAVE_FLOOR, VOLCANO_FLOOR, FOREST_FLOOR, HELL_FLOOR,
 ]
-
-/** Floors where witches fly. */
-export const WITCH_FLOORS: readonly FloorType[] = [CASTLE_FLOOR, SWAMP_FLOOR, FOREST_FLOOR]
 
 /** Halts where the party rests. */
 export const REST_HALTS: readonly HaltType[] = [

@@ -1,7 +1,7 @@
 import { visual } from "../../../../../sim/base/Visual"
 import type { AmbientEffect } from "../../AmbientEffect"
 import { sceneEffect } from "../../scene/sceneEffect"
-import { RAIN_FLOORS, ROCK_FLOORS, SNOW_FLOORS } from "../../themes"
+import { ROCK_FLOORS } from "../../themes"
 import { bodies } from "../../unit/selection"
 import { aura } from "../../unit/subs/aura"
 import { cap } from "../../unit/subs/cap"
@@ -9,7 +9,7 @@ import { companion } from "../../unit/subs/companion"
 
 /** Each unit breathes out a little cloud of vapor in the cold. */
 const COLD_BREATH = sceneEffect({
-    id: "cold-breath", category: "unit", floors: SNOW_FLOORS, weight: 3,
+    id: "cold-breath", category: "unit", needs: ["COLD"], weight: 3,
     scene: aura({
         among: bodies, duration: 6, staggered: true,
         emissions: [{
@@ -22,7 +22,7 @@ const COLD_BREATH = sceneEffect({
 
 /** Snow heaps on the head of a unit that stays still, and falls off when it moves. */
 const SNOW_CAP = sceneEffect({
-    id: "snow-cap", category: "unit", floors: SNOW_FLOORS, outdoors: true, weight: 3,
+    id: "snow-cap", category: "unit", needs: ["COLD"], outdoors: true, weight: 3,
     scene: cap({
         among: bodies, grain: { colors: [0xffffff, 0xdfefff], size: [2, 3] }, gathering: 5, duration: 8,
     }),
@@ -30,7 +30,7 @@ const SNOW_CAP = sceneEffect({
 
 /** Drops of rain burst on the heads. */
 const RAIN_SPLASHES = sceneEffect({
-    id: "rain-splashes", category: "unit", floors: RAIN_FLOORS, outdoors: true, weight: 3,
+    id: "rain-splashes", category: "unit", needs: ["TEMPERATE", "HUMID"], outdoors: true, weight: 3,
     scene: aura({
         among: bodies, duration: 6, staggered: true,
         emissions: [{

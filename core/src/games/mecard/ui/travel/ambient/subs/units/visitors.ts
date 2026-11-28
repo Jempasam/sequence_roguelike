@@ -2,7 +2,7 @@ import { visual } from "../../../../../sim/base/Visual"
 import type { AmbientEffect } from "../../AmbientEffect"
 import type { Grain } from "../../scene/Grain"
 import { sceneEffect } from "../../scene/sceneEffect"
-import { BUTTERFLY_FLOORS, CROW_FLOORS, HARBOR_FLOORS, ROT_FLOORS } from "../../themes"
+import { CROW_FLOORS, HARBOR_FLOORS, ROT_FLOORS } from "../../themes"
 import { bodies, playerHeroes } from "../../unit/selection"
 import { companion } from "../../unit/subs/companion"
 import { hop } from "../../unit/subs/hop"
@@ -14,7 +14,7 @@ const CROW: Grain = { sprite: visual("ambient/crow"), colors: [0xffffff], size: 
 
 /** A bird sits on a head: a crow, a gull or a small bird, as the floor goes. */
 const PERCHING_BIRD = sceneEffect({
-    id: "perching-bird", category: "unit", outdoors: true, weight: 3,
+    id: "perching-bird", category: "unit", without: ["HOSTILE"], outdoors: true, weight: 3,
     scene: perch({
         among: bodies, stay: 5,
         being: context => {
@@ -27,7 +27,7 @@ const PERCHING_BIRD = sceneEffect({
 
 /** A butterfly circles a unit, lands on it, then goes to another. */
 const CURIOUS_BUTTERFLY = sceneEffect({
-    id: "curious-butterfly", category: "unit", floors: BUTTERFLY_FLOORS, weight: 3,
+    id: "curious-butterfly", category: "unit", needs: ["FLOWER"], outdoors: true, weight: 3,
     scene: hop({
         among: bodies, least: 1, stops: 2, flight: 1.2, circle: 1.6, rest: 0.7, radius: 14, arc: 12,
         grain: {
@@ -48,7 +48,7 @@ const SHY_WISP = sceneEffect({
 
 /** A crow dives on a hero, snatches a coin and makes off with it: the gold of the party does not change. */
 const COIN_MAGPIE = sceneEffect({
-    id: "coin-magpie", category: "unit", outdoors: true, weight: 1, spacing: 20,
+    id: "coin-magpie", category: "unit", without: ["HOSTILE"], outdoors: true, weight: 1, spacing: 20,
     scene: perch({ among: playerHeroes, being: () => CROW, stay: 0.6, loot: context => context.coin() }),
 })
 

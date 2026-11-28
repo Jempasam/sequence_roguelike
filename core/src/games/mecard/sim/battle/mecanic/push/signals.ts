@@ -17,11 +17,24 @@ export interface IncomingShove {
     distance: number
 }
 
+/** A unit about to move another violently: the listeners may lengthen or shorten the way. */
+export interface OutgoingViolentShove {
+    readonly target: Unit
+
+    readonly direction: Vector2
+
+    /** How far it will move the unit, in meters. */
+    distance: number
+}
+
 /** A unit was shoved. */
 export const SHOVED = new SignalKey<GlideSignal>("shoved")
 
 /** A unit shoved violently ran into another: the two bodies in contact, before they take the damage. */
 export const SHOCKED = new SignalKey<BumpSignal>("shocked")
+
+/** A unit is about to shove another violently, told on the one that shoves: what it hears may change the way. */
+export const OUTGOING_VIOLENT_SHOVE = new TriggerKey<OutgoingViolentShove>("outgoing violent shove")
 
 /** Another unit is about to move a unit, told on that unit: what it hears may shorten the way. */
 export const INCOMING_SHOVE = new TriggerKey<IncomingShove>("incoming shove")

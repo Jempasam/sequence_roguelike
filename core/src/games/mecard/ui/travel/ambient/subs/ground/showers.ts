@@ -6,7 +6,7 @@ import { atPlace, band, curtains, fixed } from "../../scene/Spot"
 import { drift } from "../../scene/subs/drift"
 import { layered } from "../../scene/subs/layered"
 import { fromBeside, fromSky, shower } from "../../scene/subs/shower"
-import { FIREWORK_FLOORS, HAIL_FLOORS, LAVA_FLOORS, MARSH_FLOORS, ROCK_FLOORS } from "../../themes"
+import { FIREWORK_FLOORS } from "../../themes"
 import { allHaltPlaces } from "../../trip/places"
 
 /** The directions that go up from the ground, in radians. */
@@ -66,7 +66,7 @@ function bouquet(color: number): readonly Jet[] {
 
 /** Hail drives down at a slant, hits the ground and bounces. */
 const HAIL = sceneEffect({
-    id: "hail", category: "weather", floors: HAIL_FLOORS, outdoors: true, weight: 2,
+    id: "hail", category: "weather", needs: ["COLD", "WATER", "SEA"], outdoors: true, weight: 2,
     scene: shower({
         grain: { colors: [0xffffff, 0xd8ecff], size: [2, 3] },
         spot: band(0.15, 1), count: [90, 110], gap: 0.045, from: fromSky([0.2, 0.3]), speed: [260, 340],
@@ -76,7 +76,7 @@ const HAIL = sceneEffect({
 
 /** Large bubbles rise swaying from the marsh, then pop. */
 const GIANT_BUBBLES = sceneEffect({
-    id: "giant-bubbles", category: "weather", floors: MARSH_FLOORS, outdoors: true, weight: 1, spacing: 40,
+    id: "giant-bubbles", category: "weather", needs: ["WATER"], outdoors: true, weight: 1, spacing: 40,
     scene: shower({
         grain: {
             sprite: visual("ambient/bubble"), colors: [0x9adf6a, 0x8adfd0, 0xc8f0ff], size: [9, 16],
@@ -90,7 +90,7 @@ const GIANT_BUBBLES = sceneEffect({
 
 /** Burning drops fall from the sky, trailing fire, and burst into sparks. */
 const FIRE_RAIN = sceneEffect({
-    id: "fire-rain", category: "weather", floors: LAVA_FLOORS, outdoors: true, weight: 2,
+    id: "fire-rain", category: "weather", needs: ["FIRE"], outdoors: true, weight: 2,
     scene: shower({
         grain: {
             sprite: visual("ambient/streak"), colors: [0xffb04a, 0xff6a2a, 0xffe08a], size: [10, 16],
@@ -111,7 +111,7 @@ const FIRE_RAIN = sceneEffect({
 
 /** The vault shakes: sheets of dust pour from it and rocks fall, raising clouds. */
 const CAVE_TREMOR = sceneEffect({
-    id: "cave-tremor", category: "weather", floors: ROCK_FLOORS, weight: 2, spacing: 40,
+    id: "cave-tremor", category: "weather", needs: ["ROCK"], weight: 2, spacing: 40,
     scene: layered(
         drift({
             spot: curtains(3, 18), duration: 3.5, swell: 0.6,

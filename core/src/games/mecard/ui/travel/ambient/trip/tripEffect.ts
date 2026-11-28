@@ -2,6 +2,8 @@ import type { FloorType } from "../../../../sim/floor/Floor"
 import type { AmbientContext } from "../AmbientContext"
 import { AmbientEffect } from "../AmbientEffect"
 import type { AmbientCategory } from "../AmbientEffect"
+import { matchesTags } from "../tags"
+import type { FloorTag } from "../tags"
 import type { Cast } from "./Cast"
 import type { Itinerary } from "./Itinerary"
 import { lengthOf } from "./Route"
@@ -35,6 +37,12 @@ export interface TripSpec {
     /** The floors it plays on, any by default. */
     readonly floors?: readonly FloorType[]
 
+    /** The words of a floor, one of which it needs: any floor by default. */
+    readonly needs?: readonly FloorTag[]
+
+    /** The words of a floor it cannot stand: none by default. */
+    readonly without?: readonly FloorTag[]
+
     /** Does it need the open air? */
     readonly outdoors?: boolean
 }
@@ -49,6 +57,7 @@ export function tripEffect(spec: TripSpec): AmbientEffect {
         stackable: false,
         isPlayable: context => {
             if(spec.floors && !spec.floors.includes(context.floor())) return false
+            if(!matchesTags(context.floor(), spec.needs, spec.without)) return false
             if(spec.outdoors && !context.outdoors()) return false
             return itinerary.playable(context)
         },

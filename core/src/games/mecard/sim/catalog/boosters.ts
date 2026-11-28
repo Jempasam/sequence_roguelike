@@ -41,6 +41,8 @@ import { BLOODLUST_CARD } from "../card/subs/combat/Bloodlust"
 import { CLONE } from "../card/subs/combat/Clone"
 import { CHARM, FEAR } from "../card/subs/combat/ControlCard"
 import { PUSH } from "../card/subs/combat/Push"
+import { ANGRY_BLOW, SKID } from "../card/subs/modifier/Impacts"
+import { KNEECAP } from "../card/subs/status/PushCards"
 import { SHADOW } from "../card/subs/combat/Shadow"
 import { HYPNOSIS } from "../card/subs/modifier/Hypnosis"
 import { FLEE } from "../card/subs/movement/Flee"
@@ -334,7 +336,7 @@ export const ALL_BOOSTERS: readonly Booster[] = ([
     {
         name: "Impacts", color: rgba(0.85, 0.55, 0.3), icon: COLLISION,
         pools: [
-            { count: 2, pool: [COLLISION, DRAFT, PUSH, PROJECTION] },
+            { count: 2, pool: [COLLISION, DRAFT, PUSH, PROJECTION, SKID, ANGRY_BLOW, KNEECAP] },
             { count: 1, pool: [BATTERING_RAM, RAM, BOUNCE_DASH] },
         ],
     },

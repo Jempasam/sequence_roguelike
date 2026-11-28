@@ -45,5 +45,5 @@ const SCENE: Scene = {
 
 /** A comet crosses the sky with its long trail. */
 export const COMET = sceneEffect({
-    id: "comet", category: "surprise", outdoors: true, weight: 0.5, spacing: 90, scene: SCENE,
+    id: "comet", category: "surprise", without: ["FIRE"], outdoors: true, weight: 0.5, spacing: 90, scene: SCENE,
 })

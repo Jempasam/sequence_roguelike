@@ -3,7 +3,7 @@ import { DamageType } from "../../DamageType"
 import type { Unit } from "../../Unit"
 
 import { shove } from "./shove"
-import { SHOCKED } from "./signals"
+import { OUTGOING_VIOLENT_SHOVE, SHOCKED } from "./signals"
 import type { Shove, Shoved } from "./shove"
 
 /** What a violent push asks. */
@@ -32,7 +32,10 @@ export function knockedWay(struck: Unit, at: Vector2, direction: Vector2): Vecto
  *
  * @returns How the shove of the first unit went.
  */
-export function shoveViolently(asked: ViolentShove): Shoved {
+export function shoveViolently(wanted: ViolentShove): Shoved {
+    const going = { target: wanted.target, direction: wanted.direction, distance: wanted.distance }
+    wanted.by.observers.of(OUTGOING_VIOLENT_SHOVE).notify(going)
+    const asked: ViolentShove = { ...wanted, distance: going.distance }
     const { target, by, damage } = asked
     const first = shove(asked)
     const shoved = new Set<Unit>([target])

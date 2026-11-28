@@ -66,5 +66,5 @@ const SCENE: Scene = {
 
 /** A dragon passes overhead: only its shadow and its wind are seen. */
 export const DRAGON_SHADOW = sceneEffect({
-    id: "dragon-shadow", category: "surprise", floors: DRAGON_FLOORS, weight: 1, spacing: 40, scene: SCENE,
+    id: "dragon-shadow", category: "surprise", floors: DRAGON_FLOORS, outdoors: true, weight: 1, spacing: 40, scene: SCENE,
 })

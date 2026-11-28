@@ -65,5 +65,5 @@ const SCENE: Scene = {
 
 /** The stars draw one of the party in the sky. */
 export const CONSTELLATION = sceneEffect({
-    id: "constellation", category: "surprise", outdoors: true, weight: 1, spacing: 40, scene: SCENE,
+    id: "constellation", category: "surprise", without: ["FIRE"], outdoors: true, weight: 1, spacing: 40, scene: SCENE,
 })

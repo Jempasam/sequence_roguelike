@@ -285,16 +285,19 @@ export type AssetPath =
     | "mecard/items/alembic.png"
     | "mecard/items/amulet.png"
     | "mecard/items/anchor.png"
+    | "mecard/items/ariadne_thread.png"
     | "mecard/items/ashtray.png"
     | "mecard/items/bag.png"
     | "mecard/items/bandolier.png"
     | "mecard/items/banner.png"
     | "mecard/items/battery.png"
     | "mecard/items/belt.png"
+    | "mecard/items/billiard_cue.png"
     | "mecard/items/blood_pact.png"
     | "mecard/items/blood_trail.png"
     | "mecard/items/boots.png"
     | "mecard/items/bottle_bag.png"
+    | "mecard/items/brawler_gauntlet.png"
     | "mecard/items/breathalyzer.png"
     | "mecard/items/bubble_body.png"
     | "mecard/items/camp_soup.png"
@@ -311,6 +314,7 @@ export type AssetPath =
     | "mecard/items/doll.png"
     | "mecard/items/echo.png"
     | "mecard/items/element_bag.png"
+    | "mecard/items/evil_eye.png"
     | "mecard/items/expired_pillbox.png"
     | "mecard/items/fang.png"
     | "mecard/items/fang_necklace.png"
@@ -319,6 +323,7 @@ export type AssetPath =
     | "mecard/items/gear.png"
     | "mecard/items/glass_heart.png"
     | "mecard/items/grimoire.png"
+    | "mecard/items/habit.png"
     | "mecard/items/heart_bomb.png"
     | "mecard/items/horseshoe.png"
     | "mecard/items/hourglass.png"
@@ -339,17 +344,22 @@ export type AssetPath =
     | "mecard/items/pillbox.png"
     | "mecard/items/plaster.png"
     | "mecard/items/plumb_line.png"
+    | "mecard/items/poison_dagger.png"
     | "mecard/items/potion_bag.png"
     | "mecard/items/power.png"
+    | "mecard/items/ram_fist.png"
+    | "mecard/items/ram_horn.png"
     | "mecard/items/reactor.png"
     | "mecard/items/rigged_coin.png"
     | "mecard/items/roller.png"
     | "mecard/items/rosary.png"
+    | "mecard/items/route_notebook.png"
     | "mecard/items/salt_glass.png"
     | "mecard/items/satchel.png"
     | "mecard/items/scary_mask.png"
     | "mecard/items/scavenger_nose.png"
     | "mecard/items/scope.png"
+    | "mecard/items/site_club.png"
     | "mecard/items/sling.png"
     | "mecard/items/snail_shell.png"
     | "mecard/items/soul_lantern.png"
@@ -360,6 +370,7 @@ export type AssetPath =
     | "mecard/items/tactics_book.png"
     | "mecard/items/testament.png"
     | "mecard/items/urn.png"
+    | "mecard/items/vampire_tooth.png"
     | "mecard/items/weather_vane.png"
     | "mecard/items/whetstone.png"
     | "mecard/items/wings.png"
@@ -643,9 +654,11 @@ export type AssetPath =
     | "mecard/sounds/statuses/concentrated.ogg"
     | "mecard/sounds/statuses/confused.ogg"
     | "mecard/sounds/statuses/counter.ogg"
+    | "mecard/sounds/statuses/crack.ogg"
     | "mecard/sounds/statuses/demonic.ogg"
     | "mecard/sounds/statuses/disarm.ogg"
     | "mecard/sounds/statuses/dodge.ogg"
+    | "mecard/sounds/statuses/dressing.ogg"
     | "mecard/sounds/statuses/electrocuted.ogg"
     | "mecard/sounds/statuses/element_coating.ogg"
     | "mecard/sounds/statuses/enchanted.ogg"
@@ -660,6 +673,8 @@ export type AssetPath =
     | "mecard/sounds/statuses/furious.ogg"
     | "mecard/sounds/statuses/giant.ogg"
     | "mecard/sounds/statuses/healing.ogg"
+    | "mecard/sounds/statuses/heavy.ogg"
+    | "mecard/sounds/statuses/iron_shield.ogg"
     | "mecard/sounds/statuses/knight.ogg"
     | "mecard/sounds/statuses/lucidity.ogg"
     | "mecard/sounds/statuses/marked.ogg"
@@ -842,9 +857,11 @@ export type AssetPath =
     | "mecard/statuses/concentration.png"
     | "mecard/statuses/confusion.png"
     | "mecard/statuses/counter.png"
+    | "mecard/statuses/crack.png"
     | "mecard/statuses/demonic.png"
     | "mecard/statuses/disarm.png"
     | "mecard/statuses/dodge.png"
+    | "mecard/statuses/dressing.png"
     | "mecard/statuses/electrocuted.png"
     | "mecard/statuses/explosive.png"
     | "mecard/statuses/fleeting.png"
@@ -853,6 +870,8 @@ export type AssetPath =
     | "mecard/statuses/furious.png"
     | "mecard/statuses/giant.png"
     | "mecard/statuses/healing.png"
+    | "mecard/statuses/heavy.png"
+    | "mecard/statuses/iron_shield.png"
     | "mecard/statuses/lucidity.png"
     | "mecard/statuses/mark.png"
     | "mecard/statuses/mine.png"
@@ -1423,16 +1442,19 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/items/alembic.png",
     "mecard/items/amulet.png",
     "mecard/items/anchor.png",
+    "mecard/items/ariadne_thread.png",
     "mecard/items/ashtray.png",
     "mecard/items/bag.png",
     "mecard/items/bandolier.png",
     "mecard/items/banner.png",
     "mecard/items/battery.png",
     "mecard/items/belt.png",
+    "mecard/items/billiard_cue.png",
     "mecard/items/blood_pact.png",
     "mecard/items/blood_trail.png",
     "mecard/items/boots.png",
     "mecard/items/bottle_bag.png",
+    "mecard/items/brawler_gauntlet.png",
     "mecard/items/breathalyzer.png",
     "mecard/items/bubble_body.png",
     "mecard/items/camp_soup.png",
@@ -1449,6 +1471,7 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/items/doll.png",
     "mecard/items/echo.png",
     "mecard/items/element_bag.png",
+    "mecard/items/evil_eye.png",
     "mecard/items/expired_pillbox.png",
     "mecard/items/fang.png",
     "mecard/items/fang_necklace.png",
@@ -1457,6 +1480,7 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/items/gear.png",
     "mecard/items/glass_heart.png",
     "mecard/items/grimoire.png",
+    "mecard/items/habit.png",
     "mecard/items/heart_bomb.png",
     "mecard/items/horseshoe.png",
     "mecard/items/hourglass.png",
@@ -1477,17 +1501,22 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/items/pillbox.png",
     "mecard/items/plaster.png",
     "mecard/items/plumb_line.png",
+    "mecard/items/poison_dagger.png",
     "mecard/items/potion_bag.png",
     "mecard/items/power.png",
+    "mecard/items/ram_fist.png",
+    "mecard/items/ram_horn.png",
     "mecard/items/reactor.png",
     "mecard/items/rigged_coin.png",
     "mecard/items/roller.png",
     "mecard/items/rosary.png",
+    "mecard/items/route_notebook.png",
     "mecard/items/salt_glass.png",
     "mecard/items/satchel.png",
     "mecard/items/scary_mask.png",
     "mecard/items/scavenger_nose.png",
     "mecard/items/scope.png",
+    "mecard/items/site_club.png",
     "mecard/items/sling.png",
     "mecard/items/snail_shell.png",
     "mecard/items/soul_lantern.png",
@@ -1498,6 +1527,7 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/items/tactics_book.png",
     "mecard/items/testament.png",
     "mecard/items/urn.png",
+    "mecard/items/vampire_tooth.png",
     "mecard/items/weather_vane.png",
     "mecard/items/whetstone.png",
     "mecard/items/wings.png",
@@ -1781,9 +1811,11 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/sounds/statuses/concentrated.ogg",
     "mecard/sounds/statuses/confused.ogg",
     "mecard/sounds/statuses/counter.ogg",
+    "mecard/sounds/statuses/crack.ogg",
     "mecard/sounds/statuses/demonic.ogg",
     "mecard/sounds/statuses/disarm.ogg",
     "mecard/sounds/statuses/dodge.ogg",
+    "mecard/sounds/statuses/dressing.ogg",
     "mecard/sounds/statuses/electrocuted.ogg",
     "mecard/sounds/statuses/element_coating.ogg",
     "mecard/sounds/statuses/enchanted.ogg",
@@ -1798,6 +1830,8 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/sounds/statuses/furious.ogg",
     "mecard/sounds/statuses/giant.ogg",
     "mecard/sounds/statuses/healing.ogg",
+    "mecard/sounds/statuses/heavy.ogg",
+    "mecard/sounds/statuses/iron_shield.ogg",
     "mecard/sounds/statuses/knight.ogg",
     "mecard/sounds/statuses/lucidity.ogg",
     "mecard/sounds/statuses/marked.ogg",
@@ -1980,9 +2014,11 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/statuses/concentration.png",
     "mecard/statuses/confusion.png",
     "mecard/statuses/counter.png",
+    "mecard/statuses/crack.png",
     "mecard/statuses/demonic.png",
     "mecard/statuses/disarm.png",
     "mecard/statuses/dodge.png",
+    "mecard/statuses/dressing.png",
     "mecard/statuses/electrocuted.png",
     "mecard/statuses/explosive.png",
     "mecard/statuses/fleeting.png",
@@ -1991,6 +2027,8 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/statuses/furious.png",
     "mecard/statuses/giant.png",
     "mecard/statuses/healing.png",
+    "mecard/statuses/heavy.png",
+    "mecard/statuses/iron_shield.png",
     "mecard/statuses/lucidity.png",
     "mecard/statuses/mark.png",
     "mecard/statuses/mine.png",

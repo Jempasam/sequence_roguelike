@@ -7,7 +7,6 @@ import { castShadow } from "../../scene/castShadow"
 import type { Scene } from "../../scene/Scene"
 import { sceneEffect } from "../../scene/sceneEffect"
 import { wayAcross } from "../../scene/Way"
-import { WHALE_FLOORS } from "../../themes"
 
 /** The picture of the whale. */
 const WHALE = visual("ambient/whale")
@@ -53,6 +52,6 @@ const SCENE: Scene = {
 
 /** A whale flies by, far above, its shadow far below. */
 export const SKY_WHALE = sceneEffect({
-    id: "sky-whale", category: "surprise", floors: WHALE_FLOORS, outdoors: true, weight: 0.25, spacing: 180,
+    id: "sky-whale", category: "surprise", needs: ["SEA", "ICE", "WATER"], outdoors: true, weight: 0.25, spacing: 180,
     scene: SCENE,
 })

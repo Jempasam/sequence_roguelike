@@ -14,6 +14,16 @@ import { WALKED } from "../../../battle/mecanic/walk/signals"
 import * as Pushing from "../../../battle/mecanic/push"
 import * as Walk from "../../../battle/mecanic/walk"
 import * as Areas from "../../../battle/area/Areas"
+import { INFLICTED } from "../../../battle/mecanic/inflict/keyword"
+import * as Inflict from "../../../battle/mecanic/inflict"
+import { NOTE_COLOR } from "../../../battle/previewColors"
+import * as Previews from "../../../battle/preview/Previews"
+
+/** How far a unit a move ends against is shoved by a skid, in meters. */
+const SKID_SHOVE = 1
+
+/** How far a unit hurt by an angry blow is shoved, in meters. */
+const ANGRY_SHOVE = 1
 
 /** How far a unit stopped by another pushes it, in meters. */
 const COLLISION_SHOVE = 2
@@ -98,3 +108,45 @@ export const DRAFT = new ModifierCard("Appel d'air", [
         Pushing.shove({ battle: ctx.battle, by: ctx.unit, target, direction: way, distance: DRAFT_SHOVE })
     }
 }))
+
+export const SKID = new ModifierCard("Dérapage", [
+    "Joue l'action. Un déplacement qui finit au contact d'une ", UNIT, " la ", VIOLENT_PUSH.as("pousse violemment"), " de ",
+    SKID_SHOVE, " ", DISTANCE, ", dans le sens du déplacement. Choc : ", PUSH_DAMAGE, " ", DamageType.PHYSICAL, ".",
+], Rarity.RARE, action => whileMoving(action, (ctx, move) => {
+    const way = wayOf(move)
+    if(!way) return
+    const hit = stoppedBy(ctx.unit, move, way)
+    if(!hit) return
+    Pushing.shoveViolently({
+        battle: ctx.battle, by: ctx.unit, target: hit.struck, direction: way, distance: SKID_SHOVE,
+        damage: PUSH_DAMAGE,
+    })
+}))
+
+/** An action followed by a violent push of each enemy unit it hurt, away from the unit that played it. */
+function angry(action: Action): Action {
+    return {
+        use: ctx => {
+            const { battle, unit } = ctx
+            const wounds = Inflict.collectFrom(ctx, action, battle.signals.damaged, ({ unit: hurt, amount }) => {
+                return amount > 0 && hurt.team !== unit.team
+            })
+            for(const target of new Set(wounds.map(wound => wound.unit))){
+                const away = target.position.minus(unit.position).normalized
+                if(!target.alive || !away) continue
+                Pushing.shoveViolently({
+                    battle, by: unit, target, direction: away, distance: ANGRY_SHOVE, damage: PUSH_DAMAGE,
+                })
+            }
+        },
+        preview: ctx => {
+            const shown = action.preview(ctx)
+            return Previews.still(shown.pose, ...shown.indicators, Previews.label(ctx.pose.position, "poussées", NOTE_COLOR))
+        },
+    }
+}
+
+export const ANGRY_BLOW = new ModifierCard("Coup énervé", [
+    "Joue l'action, puis ", VIOLENT_PUSH.as("pousse violemment"), " de ", ANGRY_SHOVE, " ", DISTANCE, ", loin de toi, chaque ",
+    UNIT, " ennemie à qui elle ", INFLICTED.as("a infligé"), " des dégâts. Choc : ", PUSH_DAMAGE, " ", DamageType.PHYSICAL, ".",
+], Rarity.RARE, angry)

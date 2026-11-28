@@ -63,5 +63,5 @@ const SCENE: Scene = {
 
 /** An eclipse darkens the sky for a moment. */
 export const ECLIPSE = sceneEffect({
-    id: "eclipse", category: "weather", outdoors: true, weight: 0.05, spacing: 90, scene: SCENE,
+    id: "eclipse", category: "weather", without: ["FIRE"], outdoors: true, weight: 0.05, spacing: 90, scene: SCENE,
 })

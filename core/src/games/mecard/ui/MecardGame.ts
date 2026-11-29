@@ -291,7 +291,7 @@ export class MecardGame {
             report: text => this.report(text),
         })
         // Whichever run the screen shows, the player's own or one of a table, is heard.
-        this.#view = viewRun(this.run, this.#screen, sounds, forwarded)
+        this.#view = viewRun(this.run, this.#screen, sounds, forwarded, this.#ambient)
         void sprites.load(ui.gpu, assets).catch((error: unknown) => {
             if(!(error instanceof AssetError)) throw error
             this.#console.print(`Les sprites des unités n'ont pas pu être chargés : ${error.message}`)

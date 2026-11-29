@@ -86,7 +86,7 @@ export class MetalDetector extends AbstractItem {
         let kills = 0
         hold(unit.killed.add(() => {
             kills++
-            if(battle.enemiesOf(unit).length === 0) battle.giveGold(unit, kills)
+            if(battle.opponentsOf(unit).length === 0) battle.giveGold(unit, kills)
         }))
     }
 }

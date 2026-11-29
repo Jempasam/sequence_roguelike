@@ -1,3 +1,6 @@
+import { SIGNALS } from "@game/core-src/games/mecard/sim/ai/subs/funnel/FunnelParameters"
+import { TURN_VARIANT_NAMES } from "@game/core-src/games/mecard/sim/ai/subs/funnel/turnVariants"
+
 import { STRATEGIES } from "./strategies"
 
 const SUMMARY = `sim : combats aléatoires en masse, un winrate par combat décrit (ligne) et par statistique (colonne).
@@ -108,8 +111,19 @@ Défaut, comme dans le jeu : kit=smart (le dernier smartN), monster=deck, pet=de
 IA
 ${STRATEGIES.map(each => `  ${each.name.padEnd(10)} ${each.description}`).join("\n")}
 
-Toute IA utilise les usables à chaque round (smart3 et suivants seulement quand ils servent) ; le suffixe -usables les laisse de côté (deck-usables).
-Exemples : --ai deck,smart3   --ai Mage=smart3,foes=random   --ai monster=smart8`
+Toute IA utilise les usables à chaque round (smart3, les suivants et funnel seulement quand ils servent) ; le suffixe -usables les laisse de côté (deck-usables).
+
+Réglages des IA funnel, entre parenthèses, séparés par « ; » (à mettre entre guillemets dans le shell) :
+  nbCardCanBeGood, nbChainIsValid, nbChainCanBeGood, nbChainSeemsGood, nbChainIsGood
+                       candidats qui sortent de chaque étape (entier ou inf) ; une étape sans surplus est sautée
+  nbChainCanBeGoodPerCardSet, nbChainSeemsGoodPerSequence   variété : candidats gardés par famille (inf)
+  turnVariants         rotations jointes par + : ${TURN_VARIANT_NAMES.join(", ")}
+  positions            start ou simulated
+  guessDepth           profondeur de prédiction des autres
+  weights.<signal>     poids d'un signal : ${SIGNALS.join(", ")}
+
+Exemples : --ai deck,smart3   --ai Mage=smart3,foes=random   --ai monster=smart8
+           --ai "smart8,funnel,funnel(nbChainSeemsGood:20;turnVariants:enemy+back;weights.foeDamage:2)"`
 }
 
 /** The help of `sim`, or of one syntax of it. */

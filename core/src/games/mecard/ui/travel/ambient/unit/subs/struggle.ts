@@ -1,4 +1,3 @@
-import type { Point } from "../../../../../../../engine/math"
 import { pick } from "../../../../../../../engine/particles"
 import type { Visual } from "../../../../../sim/base/Visual"
 import type { Scene } from "../../scene/Scene"
@@ -14,12 +13,12 @@ const SNAP = 0.08
 /** The seconds kept past its time, for an end a frame late. */
 const SLACK = 0.2
 
-/** Where the eyes lie from the middle of the double, as shares of its width and of its height. */
+/** Where the eyes lie from the middle of the unit, as shares of its width and of its height. */
 const EYE_ASIDE = 1 / 6
 const EYE_UP = 1 / 4
 
-/** The width of an eye, as a share of the width of the double. */
-const EYE_SIZE = 5 / 16
+/** The width of an eye, as a share of the width of the unit. */
+const EYE_SIZE = 3 / 16
 
 /** A pose the double holds for a time. */
 export interface Pose {
@@ -37,7 +36,7 @@ export interface StruggleSpec {
     readonly color: number
     readonly opacity: number
 
-    /** The picture drawn twice on the double, as its eyes, always fully seen. */
+    /** The picture drawn twice on the unit itself, as its dead eyes, fully seen until it is pulled back. */
     readonly eye: Visual
 
     /** How far the double leans, in radians, and how far aside it lies, in pixels, when it is out. */
@@ -51,17 +50,9 @@ export interface StruggleSpec {
     readonly recall: number
 }
 
-/** A double drawn at an angle, with its eyes. */
-interface Figure {
-    /** Show it with its middle at a point, as much of it as asked. @returns False when it cannot be. */
-    show(middle: Point, seen: number, dt: number): boolean
-
-    hide(): void
-}
-
 /**
- * The double of a unit, eyes dead, that tries to get out of its body: it lies on it, then leans out and
- * climbs, again and again, higher each time the poses say so, until it is pulled back at once.
+ * The double of a unit that tries to get out of its body while its eyes are dead: it lies on it, then leans
+ * out and climbs, again and again, higher each time the poses say so, until it is pulled back at once.
  */
 export function struggle(spec: StruggleSpec): Scene {
     const { among, color, opacity, eye, tilt, aside, poses, recall } = spec
@@ -84,45 +75,24 @@ export function struggle(spec: StruggleSpec): Scene {
             const width = height * sprite.width / sprite.height
             const mirrored = shown.facing.x < 0
 
-            /** The double at an angle: itself, then its eyes, which are thus drawn over it. */
-            const figure = (rotation: number): Figure => {
-                const system = context.alpha
-                const life = duration + SLACK
-                const itself = new Puppet({ system, sprite, size: width, color, rotation, mirrored }, life)
-                const [cos, sin] = [Math.cos(rotation), Math.sin(rotation)]
-                const marks = [-1, 1].map(which => {
-                    const x = which * width * EYE_ASIDE
-                    const y = -height * EYE_UP
-                    return {
-                        puppet: new Puppet({
-                            system, sprite: eyes, size: width * EYE_SIZE, color: 0xffffff, rotation,
-                        }, life),
-                        offset: { x: x * cos - y * sin, y: x * sin + y * cos },
-                    }
-                })
-                return {
-                    show(middle, seen, dt){
-                        let shownAll = itself.place(middle, seen * opacity, dt)
-                        for(const { puppet, offset } of marks){
-                            const at = { x: middle.x + offset.x, y: middle.y + offset.y }
-                            shownAll = puppet.place(at, seen, dt) && shownAll
-                        }
-                        return shownAll
-                    },
-                    hide(){
-                        itself.hide()
-                        for(const { puppet } of marks) puppet.hide()
-                    },
-                }
-            }
+            const system = context.alpha
+            const life = duration + SLACK
+            /** The double at an angle. */
+            const figure = (rotation: number) =>
+                new Puppet({ system, sprite, size: width, color, rotation, mirrored }, life)
             const upright = figure(0)
             const leaning = figure(tilt * side)
+            const marks = [-1, 1].map(which => ({
+                which,
+                puppet: new Puppet({ system, sprite: eyes, size: width * EYE_SIZE, color: 0xffffff }, life),
+            }))
             const climbed = poses.reduce((height, pose) => pose.climb?.[1] ?? height, 0)
 
             return following(context, [unit], duration + SLACK, (dt, age) => {
                 if(unit.gone){
                     upright.hide()
                     leaning.hide()
+                    for(const { puppet } of marks) puppet.hide()
                     return false
                 }
 
@@ -153,9 +123,13 @@ export function struggle(spec: StruggleSpec): Scene {
                 if(age < poses[0].seconds) seen = age / poses[0].seconds
 
                 // SHOW //
-                const straight = upright.show(at, out ? 0 : seen, dt)
-                const leant = leaning.show(at, out ? seen : 0, dt)
-                return straight && leant && age < duration
+                let shownAll = upright.place(at, out ? 0 : seen * opacity, dt)
+                shownAll = leaning.place(at, out ? seen * opacity : 0, dt) && shownAll
+                for(const { which, puppet } of marks){
+                    const eyeAt = { x: middle.x + which * width * EYE_ASIDE, y: middle.y - height * EYE_UP }
+                    shownAll = puppet.place(eyeAt, seen, dt) && shownAll
+                }
+                return shownAll && age < duration
             })
         },
     }

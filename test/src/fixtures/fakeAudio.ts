@@ -1,4 +1,4 @@
-import type { AudioPort, AudioStage, BiquadKind, PlayOptions, Sound } from "@game/core-src/platform/AudioPort"
+import type { AudioPort, AudioStage, BiquadKind, PlayOptions, Sound, Voice } from "@game/core-src/platform/AudioPort"
 
 /** A stage that records how it was asked for, as text. */
 export type FakeStage = { readonly made: string }
@@ -13,6 +13,12 @@ export interface Played {
 
     /** How its stages were asked for, in the order of the chain. */
     readonly stages: readonly string[]
+
+    /** Whether it was asked to loop. */
+    readonly loop: boolean
+
+    /** Whether it was stopped. */
+    stopped: boolean
 }
 
 /** Speakers that record what is played, so the sounds are tested without any. */
@@ -30,9 +36,12 @@ export class FakeAudio implements AudioPort {
         return { duration: 1, id: bytes[0] + (bytes[1] ?? 0) * 256 } as Sound
     }
 
-    public play(sound: Sound, { volume, stages }: PlayOptions): void {
+    public play(sound: Sound, { volume, stages, loop = false }: PlayOptions): Voice {
         const { id } = sound as Sound & { id: number }
-        this.played.push({ id, volume, stages: stages.map(stage => (stage as FakeStage).made) })
+        const made = stages.map(stage => (stage as FakeStage).made)
+        const played: Played = { id, volume, stages: made, loop, stopped: false }
+        this.played.push(played)
+        return { stop: () => { played.stopped = true } }
     }
 
     public biquad(kind: BiquadKind, frequency: number, quality: number, gain: number): AudioStage {

@@ -85,6 +85,15 @@ describe("BOUNCE_DASH", () => {
         expect(hero.direction.equals(Vector2.DOWN)).toBe(true)
     })
 
+    test("a unit met head on while brushing another → bounces off the one in the way", () => {
+        const on = battle()
+        const hero = unit(on, 3, 4)
+        unit(on, 3 + 2 * hero.radius - 0.03, 2 + 2 * hero.radius, { team: MONSTERS })
+        unit(on, 3, 2, { team: MONSTERS })
+        play(on, [[hero, chain(BOUNCE_DASH)]])
+        expect(hero.direction.equals(Vector2.DOWN)).toBe(true)
+    })
+
     test("a corridor shorter than a leg → stops after its last bounce", () => {
         const on = new Battle(new Arena(1.5, 7), 1)
         const hero = unit(on, 0.75, 3, { direction: Vector2.RIGHT })

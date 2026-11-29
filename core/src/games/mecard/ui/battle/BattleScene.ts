@@ -132,6 +132,11 @@ export interface SceneUnit {
 
     /** How much of it is lit white, from 0 to 1: it flashes when hit. */
     flash: number
+
+    /** Is it hidden from the other teams, and how far and how wide it sees, as the replay has it. */
+    concealed: boolean
+    sightRange: number
+    sightAngle: number
 }
 
 /** A blow being played over the arena: how it is shown, where it lies, and how far it went. */
@@ -149,6 +154,9 @@ export interface PlayedStrike {
 
 /** The mark of a blow on a unit it landed on, being played. */
 export interface PlayedImpact {
+    /** The unit it landed on. */
+    readonly unit: Unit
+
     /** Where the unit stands. */
     readonly at: Vector2
 
@@ -313,6 +321,7 @@ export class BattleScene {
             chain: { cards: [...unit.chain.cards], cursor: unit.chain.cursor, borrowed: [...unit.chain.borrowed] },
             hand: [...unit.hand], decks: decksOf(unit), cursor: unit.decks.cursor,
             alive: unit.alive, opacity: 1, offset: Vector2.ZERO, flash: 0,
+            concealed: unit.concealed, sightRange: unit.sightRange, sightAngle: unit.sightAngle,
         }
         this.#units.set(unit, shown)
         this.version++

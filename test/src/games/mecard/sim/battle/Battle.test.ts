@@ -242,7 +242,7 @@ describe("Collisions", () => {
         const walker = unit(on, 3, 5)
         const target = unit(on, 3, 3, { team: MONSTERS })
         const gone = Walk.spot(on, walker, walker.position, Vector2.UP, 3)
-        expect(gone.struck).toBe(target)
+        expect(gone.struck).toEqual([target])
         expect(gone.to.distance(target.position)).toBeGreaterThanOrEqual(walker.radius + target.radius)
     })
 
@@ -741,5 +741,14 @@ describe("Unit size", () => {
         unit(on, 1, 3, { team: MONSTERS })
         play(on, [[big, chain(STEP)]])
         expect(big.position.y).toBeCloseTo(3 + 3 * UNIT_RADIUS, 1)
+    })
+
+    test("changed after its body was read → the body follows, and follows back", () => {
+        const growing = unit(battle(), 1, 6)
+        expect(growing.radius).toBeCloseTo(UNIT_RADIUS)
+        growing.stats.size.base = 2
+        expect(growing.radius).toBeCloseTo(2 * UNIT_RADIUS)
+        growing.stats.size.base = 1
+        expect(growing.radius).toBeCloseTo(UNIT_RADIUS)
     })
 })

@@ -47,8 +47,10 @@ export class ElementCoatingStatus extends RoundStatus {
         const { battle, unit } = ctx
         return [
             battle.observers.of(COLLIDED).add(({ unit: mover, struck }) => {
-                const other = mover === unit ? struck : struck === unit ? mover : null
-                if(other?.alive) this.element.applyNegative(ctx, other)
+                const others = mover === unit ? struck : struck.includes(unit) ? [mover] : []
+                for(const other of others){
+                    if(other.alive) this.element.applyNegative(ctx, other)
+                }
             }),
         ]
     }

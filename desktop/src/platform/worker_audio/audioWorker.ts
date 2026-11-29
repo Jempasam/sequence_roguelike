@@ -2,9 +2,12 @@ import { createRequire } from "node:module"
 import { parentPort, workerData } from "node:worker_threads"
 
 import { AudioEngine } from "./AudioEngine"
+import type { EngineVoice } from "./AudioEngine"
 import { decodeSound } from "../audio/decodeSound"
 import { AUDIO_RATE } from "./protocol"
-import type { DecodeRequest, PlayRequest, Wire, WorkerReplies, WorkerRequests, WorkerStart } from "./protocol"
+import type {
+    DecodeRequest, PlayRequest, StopRequest, Wire, WorkerReplies, WorkerRequests, WorkerStart,
+} from "./protocol"
 
 /** The SDL number of 32 bits float samples in the machine byte order. */
 const SDL_AUDIO_F32 = 0x8120
@@ -47,9 +50,13 @@ const engine = new AudioEngine(AUDIO_RATE)
 const speakers = openSpeakers((workerData as WorkerStart).addon)
 let pump: ReturnType<typeof setInterval> | null = null
 
+/** The voices that loop, by the number the main thread gave them. */
+const looping = new Map<number, EngineVoice>()
+
 port.on("message", (message: Wire<WorkerRequests>) => {
     if(message.name === "decode") void decode(message.body)
-    else play(message.body)
+    else if(message.name === "play") play(message.body)
+    else stop(message.body)
 })
 
 
@@ -87,9 +94,20 @@ async function decode({ id, bytes }: DecodeRequest): Promise<void> {
 }
 
 /** Start a sound, and keep the device fed while it sounds. */
-function play({ sound, volume, stages }: PlayRequest): void {
+function play({ voice, sound, volume, stages, loop }: PlayRequest): void {
     if(speakers === null) return
-    engine.play(sound, volume, stages)
+    const playing = engine.play(sound, volume, stages, loop)
+    if(playing && loop) looping.set(voice, playing)
+    pump ??= setInterval(fill, PUMP_MS)
+    fill()
+}
+
+/** Fade a voice that loops out, and end it. */
+function stop({ voice }: StopRequest): void {
+    const playing = looping.get(voice)
+    if(!playing) return
+    looping.delete(voice)
+    engine.stop(playing)
     pump ??= setInterval(fill, PUMP_MS)
     fill()
 }

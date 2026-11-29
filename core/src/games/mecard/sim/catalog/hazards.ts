@@ -54,6 +54,11 @@ function standing(name: string, sprite: string): Pick<PlacedBody, "name"|"sprite
     }
 }
 
+/** A tall body of the scenery that stands still: it also stops the sight, in a battle with fog. */
+function tall(name: string, sprite: string): Pick<PlacedBody, "name"|"sprite"|"hearts"|"targetable"|"touchable"|"movable"|"opaque"> {
+    return { ...standing(name, sprite), opaque: true }
+}
+
 /** What every body lying on the ground is: it takes no room, and nothing aims at it, touches it or moves it. */
 function lying(name: string, sprite: string): Pick<PlacedBody, "name"|"sprite"|"hearts"|"tangible"|"targetable"|"touchable"|"movable"> {
     return { ...standing(name, sprite), tangible: false }
@@ -62,32 +67,32 @@ function lying(name: string, sprite: string): Pick<PlacedBody, "name"|"sprite"|"
 export const PILLAR = hazardType({
     id: "pillar", name: "Pilier", description: "Une colonne de pierre : elle arrête les pas et les tirs.",
     icon: visual("units/pillar"), direction: Vector2.DOWN,
-    bodies: [{ body: { ...standing("Pilier", "units/pillar"), size: PILLAR_SIZE } }],
+    bodies: [{ body: { ...tall("Pilier", "units/pillar"), size: PILLAR_SIZE } }],
 })
 
 export const WALL = hazardType({
     id: "wall", name: "Mur", description: "Un mur bas et long : on le contourne, les tirs s'y arrêtent.",
     icon: visual("units/wall"), direction: Vector2.RIGHT,
-    bodies: [{ body: { ...standing("Mur", "units/wall"), hitbox: new Box(3, 0.5) } }],
+    bodies: [{ body: { ...tall("Mur", "units/wall"), hitbox: new Box(3, 0.5) } }],
 })
 
 export const TREE = hazardType({
     id: "tree", name: "Arbre", description: "Un tronc épais : il arrête les pas et les tirs.",
     icon: visual("units/tree"), direction: Vector2.DOWN,
-    bodies: [{ body: { ...standing("Arbre", "units/tree"), size: TREE_SIZE } }],
+    bodies: [{ body: { ...tall("Arbre", "units/tree"), size: TREE_SIZE } }],
 })
 
 export const ROCK_BLOCK = hazardType({
     id: "rock", name: "Rocher", description: "Un bloc de roche : il arrête les pas et les tirs.",
     icon: visual("units/rock"), direction: Vector2.DOWN,
-    bodies: [{ body: { ...standing("Rocher", "units/rock"), size: ROCK_SIZE } }],
+    bodies: [{ body: { ...tall("Rocher", "units/rock"), size: ROCK_SIZE } }],
 })
 
 export const TORII = hazardType({
     id: "torii", name: "Arche japonaise", description: "Deux montants de bois, avec un passage entre eux.",
     icon: visual("units/torii"), direction: Vector2.DOWN,
     bodies: [-1.1, 1.1].map(side => ({
-        body: { ...standing("Montant d'arche", "units/torii"), hitbox: new Box(0.5, 0.5) }, side,
+        body: { ...tall("Montant d'arche", "units/torii"), hitbox: new Box(0.5, 0.5) }, side,
     })),
 })
 
@@ -172,7 +177,7 @@ export const PIRATE_SHIP = hazardType({
     icon: visual("units/ship"), direction: Vector2.RIGHT,
     bodies: [{
         body: {
-            ...standing("Bateau pirate", "units/ship"), hitbox: new Box(3.2, 1.2), bounded: false,
+            ...tall("Bateau pirate", "units/ship"), hitbox: new Box(3.2, 1.2), bounded: false,
             cards: [SHADOW_STEP, PROJECTION, SHADOW_STEP, PROJECTION],
         },
     }],

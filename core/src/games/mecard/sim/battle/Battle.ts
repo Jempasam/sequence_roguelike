@@ -32,9 +32,11 @@ import * as Inflict from "./mecanic/inflict"
 import { Glide } from "./mecanic/relocation/glide"
 import * as Steps from "./mecanic/step"
 import { ObserverMap } from "./ObserverMap"
+import { Physics } from "./physics/Physics"
 import { BattleSignals } from "./signals"
 import type { Effect, Tether } from "./signals"
-import { Team } from "./Team"
+import { isLost, seenAmong } from "./sight/sight"
+import { SCENERY_TEAM, Team } from "./Team"
 import type { Hitbox } from "./hitbox/Hitbox"
 import { Unit, UNIT_HITBOX, UNIT_RADIUS } from "./Unit"
 import type { Controller, StatBases, UnitSpec, UnitStats } from "./Unit"
@@ -64,9 +66,6 @@ export interface BattleAwaited {
 const CLONE_SPOTS: readonly (readonly [number, number])[] = [
     [0.8, 0], [0.6, -0.6], [0.6, 0.6], [0, -0.8], [0, 0.8],
 ]
-
-/** The name of the team of the scenery: its pillars and hazards. */
-const SCENERY_TEAM = "Décor"
 
 /** How many steps a round plays at most, so a broken chain never freezes the game. */
 const MAX_ROUND_STEPS = 100000
@@ -214,6 +213,12 @@ export class Battle {
      */
     public endless = false
 
+    /**
+     * Do the opaque bodies hide what stands behind them? Yes by default. How far and how wide each unit sees
+     * is in its stats, whether there is fog or not.
+     */
+    public fog = true
+
     /** The team left standing, none during the battle and for a draw. */
     public winner: Team|null = null
 
@@ -306,8 +311,31 @@ export class Battle {
         if(index < 0) throw new Error(`${viewer.name} is not in this battle.`)
         // A save writes a player or a bot: the AIs of the units are kept, a view is played with them.
         const controllers = this.units.map(unit => unit.controller)
-        this.load(secretizeSave(this.save(), index, options))
+        const hidden = (): number[] => [...this.#unseenBy(viewer.team)].map(unit => this.units.indexOf(unit))
+        const unseen = options.unseen ?? hidden()
+        this.load(secretizeSave(this.save(), index, { ...options, unseen }))
         controllers.forEach((controller, at) => { this.units[at].controller = controller })
+    }
+
+    /**
+     * Read the battle as a team sees it: while reading, the bodies it does not see are in nothing's way, as
+     * if they were not there. For reads that change nothing, such as the previews a screen shows.
+     */
+    public lookingThrough<T>(team: Team, read: () => T): T {
+        const outer = this.#unseen
+        this.#unseen = this.#unseenBy(team)
+        try {
+            return read()
+        } finally {
+            this.#unseen = outer
+        }
+    }
+
+    /** The living units a team does not see. */
+    #unseenBy(team: Team): Set<Unit> {
+        const { living } = this
+        const seen = new Set(seenAmong(team, living, this.units, this.fog))
+        return new Set(living.filter(unit => !seen.has(unit)))
     }
 
     /**
@@ -346,6 +374,7 @@ export class Battle {
         const present = <T>([unit]: readonly [Unit, T]) => indices.has(unit)
         return {
             arena: this.arena, rng: this.rng.state, round: this.round, phase: this.phase, winner: this.winner,
+            fog: this.fog,
             units: this.units.map(unitState),
             initiative: this.initiative.filter(unit => indices.has(unit)).map(indexOf),
             plans: new Map([...this.#plans].filter(present).map(([unit, chain]) => [indexOf(unit), chain])),
@@ -428,9 +457,13 @@ export class Battle {
         return this.units.filter(unit => unit.alive)
     }
 
-    /** The units still standing whose body takes room: what blocks the way. */
+    /**
+     * The units still standing whose body takes room: what blocks the way. Those lost to a view, and while
+     * {@link Battle.lookingThrough} a team those it does not see, are left out.
+     */
     public get bodies(): Unit[] {
-        return this.units.filter(unit => unit.alive && unit.tangible)
+        const there = (unit: Unit): boolean => !isLost(unit) && !this.#unseen?.has(unit)
+        return this.units.filter(unit => unit.alive && unit.tangible && there(unit))
     }
 
     /** The bodies that blows and zones touch: all but the scenery, a pillar. */
@@ -443,7 +476,7 @@ export class Battle {
         return this.place(null, {
             name: "Pilier", sprite: visual("units/pillar"), at: center, direction: Vector2.DOWN,
             hearts: [new Heart(SOLID_HEART)], size: radius / UNIT_RADIUS,
-            targetable: false, touchable: false, movable: false,
+            targetable: false, touchable: false, movable: false, opaque: true,
         })!
     }
 
@@ -471,14 +504,36 @@ export class Battle {
         point: Vector2, except: Unit|null = null, hitbox: Hitbox = except?.hitbox ?? UNIT_HITBOX, slack = 0,
         direction: Vector2 = except?.direction ?? Vector2.DOWN, bounded = except?.bounded ?? true,
     ): boolean {
-        const at = { position: point, direction }
-        if(bounded && hitbox.crossesWalls(at, this.arena)) return false
-        return !this.bodies.some(unit => unit !== except && hitbox.gap(at, unit.hitbox, unit) < -slack)
+        return Physics.scope(() => {
+            const group = Physics.create({
+                bodies: this.bodies.filter(unit => unit !== except), arena: this.arena,
+            })
+            return Physics.overlap(group, hitbox, { position: point, direction }, slack, bounded) === null
+        })
     }
 
-    /** The living units of the other teams whose body takes room and the others aim at. */
+    /**
+     * The living units of the other teams whose body takes room, the others aim at, and its team sees: what
+     * picks a target on its own picks among these.
+     */
     public enemiesOf(unit: Unit): Unit[] {
+        return this.seenBy(unit.team, this.opponentsOf(unit))
+    }
+
+    /**
+     * The same, seen or not: what an effect on each of them, or on those around, reaches, and what tells
+     * whether any is left.
+     */
+    public opponentsOf(unit: Unit): Unit[] {
         return this.bodies.filter(other => other.team !== unit.team && other.targetable)
+    }
+
+    /**
+     * Those of some units a team sees, in their order: what whatever picks its target on its own picks among.
+     * A blow or a zone touches the others all the same.
+     */
+    public seenBy(team: Team, units: readonly Unit[]): Unit[] {
+        return seenAmong(team, units, this.units, this.fog)
     }
 
     /** The closest living ally of a unit within a distance, from center to center, itself apart, none for none. */
@@ -549,18 +604,13 @@ export class Battle {
     public rayFrom(unit: Unit, range: number, pose: Pose, through: readonly Unit[] = []): RayHit {
         const from = pose.position
         const direction = pose.direction
-        let reach = Math.min(range, this.#wallDistance(from, direction))
-        let hit: Unit|null = null
-        for(const other of this.bodies){
-            if(other === unit || through.includes(other)) continue
-            const entry = other.hitbox.entry(other, from, direction)
-            if(entry !== null && entry <= reach){
-                reach = entry
-                // Scenery stops the line without being hit.
-                hit = other.touchable ? other : null
-            }
-        }
-        return { start: from, end: from.plus(direction.times(reach)), unit: hit }
+        const reach = Math.min(range, this.#wallDistance(from, direction))
+        const bodies = this.bodies.filter(other => other !== unit && !through.includes(other))
+        const { distance, body } = Physics.scope(() => {
+            return Physics.ray(Physics.create({ bodies }), from, direction, reach)
+        })
+        // SCENERY STOPS THE LINE WITHOUT BEING HIT //
+        return { start: from, end: from.plus(direction.times(distance)), unit: body?.touchable ? body : null }
     }
 
 
@@ -729,6 +779,7 @@ export class Battle {
         // Every chain is given first, so whoever shows them sees them all from the first preparation on.
         for(const unit of this.initiative) this.#giveChain(unit)
         for(const unit of this.initiative){
+            if(isLost(unit)) continue
             if(!unit.decisive && unit.plays && !this.#plans.has(unit)){
                 this.#planSummon(unit)
                 this.#giveChain(unit)
@@ -1209,7 +1260,7 @@ export class Battle {
         const acting = cards.length > 0
         const reach = {
             targetable: body.targetable ?? true, touchable: body.touchable ?? true, movable: body.movable ?? true,
-            bounded: body.bounded ?? true,
+            bounded: body.bounded ?? true, concealed: body.concealed ?? false, opaque: body.opaque ?? false,
         }
         const placed = new Unit({
             name: body.name, sprite: body.sprite, team: owner?.team ?? this.scenery, controller: "bot",
@@ -1277,9 +1328,13 @@ export class Battle {
         chain.watcher?.changed()
     }
 
-    /** Have a unit read a copy of what it committed: the plan stays as it was, the copy is rewritten. */
+    /**
+     * Have a unit read a copy of what it committed: the plan stays as it was, the copy is rewritten. A unit
+     * lost to a view reads nothing: what is not known where it stands is not played.
+     */
     #giveChain(unit: Unit): void {
-        unit.takeChain(this.#plans.get(unit)?.copy() ?? new CardChain())
+        const plan = isLost(unit) ? undefined : this.#plans.get(unit)
+        unit.takeChain(plan?.copy() ?? new CardChain())
     }
 
     /** Commit the hand of a summoned body that plays its cards, read from left to right as a bot's. */
@@ -1302,6 +1357,9 @@ export class Battle {
         while(at < this.initiative.length && this.initiative[at].owner === owner) at++
         return at
     }
+
+    /** The units the team the battle is read as does not see, none while it is read as it is. */
+    #unseen: ReadonlySet<Unit>|null = null
 
     /** The chains committed this round. */
     readonly #plans = new Map<Unit, CardChain>()
@@ -1470,6 +1528,7 @@ export class Battle {
     #stand(state: BattleState): void {
         const units = state.units.map(unit => this.#restoreUnit(unit))
         this.round = state.round
+        this.fog = state.fog
         this.phase = state.phase
         this.winner = state.winner
         // An index out of the units, written by a save made before a vanished unit was left out, is skipped.
@@ -1777,6 +1836,10 @@ export interface PlacedBody {
 
     /** The ground it covers, when it lies on it. None by default. */
     readonly zone?: Area|null
+
+    /** Is it hidden from the other teams, does it stop the sight in a battle with fog? No by default. */
+    readonly concealed?: boolean
+    readonly opaque?: boolean
 
     /** The shape of its body at size 1, a disc by default. */
     readonly hitbox?: Hitbox

@@ -1,5 +1,5 @@
 import { audio } from "@kmamal/sdl"
-import type { AudioPort, AudioStage, BiquadKind, PlayOptions, Sound } from "@game/core"
+import type { AudioPort, AudioStage, BiquadKind, PlayOptions, Sound, Voice as AudioVoice } from "@game/core"
 
 import { decodeSound } from "./audio/decodeSound"
 import { BLOCK, Mixer } from "./audio/Mixer"
@@ -61,12 +61,13 @@ export class SdlAudio implements AudioPort {
         return decodeSound(bytes)
     }
 
-    public play(sound: Sound, { volume, stages }: PlayOptions): void {
+    public play(sound: Sound, { volume, stages, loop = false }: PlayOptions): AudioVoice {
         if(!(sound instanceof PcmSound)) throw new Error("This sound was not decoded by the desktop audio.")
-        if(this.#playback === null) return
-        this.#mixer.add(sound, stages.map(stage => this.#stage(stage)), volume)
+        if(this.#playback === null) return { stop: () => {} }
+        const voice = this.#mixer.add(sound, stages.map(stage => this.#stage(stage)), volume, loop)
         this.#pump ??= setInterval(() => this.#fill(), PUMP_MS)
         this.#fill()
+        return voice
     }
 
     public biquad(kind: BiquadKind, frequency: number, quality: number, gain: number): AudioStage {

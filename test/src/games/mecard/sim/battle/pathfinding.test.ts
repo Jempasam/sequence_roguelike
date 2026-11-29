@@ -5,6 +5,7 @@ import { Battle } from "@game/core-src/games/mecard/sim/battle/Battle"
 import { pathTo } from "@game/core-src/games/mecard/sim/battle/pathfinding"
 import { PATH_AIM } from "@game/core-src/games/mecard/sim/card/subs/movement/PathAim"
 import { STEP } from "@game/core-src/games/mecard/sim/card/subs/movement/Step"
+import { HIDDEN_STATUS } from "@game/core-src/games/mecard/sim/status/subs/Hidden"
 import type { Pillar } from "@game/core-src/games/mecard/sim/battle/Arena"
 
 import { chain, MONSTERS, play, unit, withPillars } from "../fixtures"
@@ -67,8 +68,45 @@ describe("pathTo", () => {
 })
 
 describe("PATH_AIM", () => {
+    /** Play the card for a unit facing a way, its only foe hidden, so it has nobody to aim at. */
+    function alone(on: Battle, x: number, y: number, way: Vector2): Vector2 {
+        const walker = unit(on, x, y, { direction: way.normalized! })
+        on.applyStatus(unit(on, 6.5, 6.5, { team: MONSTERS }), HIDDEN_STATUS, 3)
+        play(on, [[walker, chain(PATH_AIM)]])
+        return walker.direction
+    }
+
+    test("nobody in sight, a pillar ahead leaned past on the right → along it to the right", () => {
+        expect(alone(among([3.5, 3.5]), 3.5, 5, new Vector2(0.2, -1)).x).toBeGreaterThan(0.5)
+    })
+
+    test("nobody in sight, a pillar ahead leaned past on the left → along it to the left", () => {
+        expect(alone(among([3.5, 3.5]), 3.5, 5, new Vector2(-0.2, -1)).x).toBeLessThan(-0.5)
+    })
+
+    test("nobody in sight, a pillar faced square → along it to the right", () => {
+        expect(alone(among([3.5, 3.5]), 3.5, 5, Vector2.UP).x).toBeCloseTo(1)
+    })
+
+    test("nobody in sight, a wall of the arena ahead → along it", () => {
+        const facing = alone(among(), 3.5, 1, new Vector2(0.2, -1))
+        expect(facing.x).toBeCloseTo(1)
+        expect(facing.y).toBeCloseTo(0)
+    })
+
+    test("nobody in sight, in a corner → back out of it", () => {
+        const facing = alone(among(), 0.6, 0.6, new Vector2(-1, -1))
+        expect(facing.x).toBeGreaterThan(0)
+        expect(facing.y).toBeGreaterThan(0)
+    })
+
+    test("nobody in sight, a pillar farther than a step → keeps its facing", () => {
+        expect(alone(among([3.5, 3]), 3.5, 6.5, Vector2.UP)).toEqual(Vector2.UP)
+    })
+
     test("a pillar in the way → faces around it, and the step goes there", () => {
         const on = among([3.5, 3.5])
+        on.fog = false
         const walker = unit(on, 3.5, 5)
         unit(on, 3.5, 2, { team: MONSTERS })
         play(on, [[walker, chain(PATH_AIM, STEP)]])
@@ -85,6 +123,7 @@ describe("PATH_AIM", () => {
 
     test("its preview → the way as an arrow, and the facing it would take", () => {
         const on = among([3.5, 3.5])
+        on.fog = false
         const walker = unit(on, 3.5, 5)
         unit(on, 3.5, 2, { team: MONSTERS })
         const [root] = chain(PATH_AIM).preview(on, walker)

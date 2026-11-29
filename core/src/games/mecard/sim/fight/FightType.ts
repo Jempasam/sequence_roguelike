@@ -18,6 +18,15 @@ export interface Laying {
     readonly direction?: Vector2
 }
 
+/**
+ * The arena of a fight that is not the plain square: the rows of its shape (see {@link ArenaTemplate}) and how it
+ * looks, a key of a picture that nothing here resolves.
+ */
+export interface FightArena {
+    readonly rows: readonly string[]
+    readonly look?: Visual
+}
+
 /** A party of a game that ended before, as it stood when it fell. */
 export interface Ghost {
     /** How many places the game went to. */
@@ -63,6 +72,9 @@ export interface FightType {
 
     /** The sort it is: what the map shows of its place. */
     readonly category: FightCategory
+
+    /** The arena it is fought in, none for the plain square of every fight. */
+    readonly arena?: FightArena
 
     /** The hazards laid out in the arena, once the monsters stand in it. None by default. */
     readonly hazards?: readonly Laying[]

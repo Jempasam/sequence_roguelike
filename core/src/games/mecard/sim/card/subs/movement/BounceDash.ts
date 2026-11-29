@@ -54,7 +54,7 @@ export class BounceDashCard extends ActionCard {
                     const stopped = gone.distance < leg - Walk.TRAVEL_SLACK && unit.stats.mobility.value > 0
                     if(!stopped || bounce === bounces) break
                     const { position, direction, radius } = unit
-                    const way = reflected(battle, position, direction, radius, STOP_SLACK, gone.struck)
+                    const way = reflected(battle, position, direction, radius, STOP_SLACK, gone.obstacle)
                     if(!way) break
                     Turn.turn(battle, unit, way)
                 }
@@ -69,7 +69,7 @@ export class BounceDashCard extends ActionCard {
                     position = gone.to
                     points.push(position)
                     if(gone.distance >= leg - Walk.TRAVEL_SLACK || bounce === bounces) break
-                    const way = reflected(battle, position, direction, unit.radius, STOP_SLACK, gone.struck)
+                    const way = reflected(battle, position, direction, unit.radius, STOP_SLACK, gone.obstacle)
                     if(!way) break
                     direction = way
                 }

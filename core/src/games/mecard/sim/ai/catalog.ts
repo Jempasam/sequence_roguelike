@@ -6,6 +6,9 @@ import type { Variant } from "./LookaheadAi"
 import { RandomAi } from "./RandomAi"
 import { ShuffleAi } from "./ShuffleAi"
 import type { LookaheadOptions } from "./ShuffleAi"
+import { FunnelAi } from "./subs/funnel/FunnelAi"
+import { FUNNEL_DEFAULTS, FUNNEL_PRESETS } from "./subs/funnel/FunnelParameters"
+import type { FunnelName } from "./subs/funnel/FunnelParameters"
 import type { Combination } from "./lookaheadHelpers"
 import type { UnitController } from "./UnitController"
 
@@ -62,11 +65,16 @@ export const DEPTH_AIS = {
     smart10_unsafe: { depths: [1, 2, 3], hiddenDecks: false, combine: "unsafe" },
 } as const satisfies Readonly<Record<string, DepthAi>>
 
-/** The names of the AIs, in the order they are listed: `deck`, `random`, `smart1` to the `smart10`, then `smart`. */
+/**
+ * The names of the AIs, in the order they are listed: `deck`, `random`, `smart1` to the `smart10`, `smart`,
+ * then the `funnel` AIs.
+ */
 export const AI_NAMES = [
     "deck", "random", "smart1", "smart2", "smart3", "smart4", "smart5", "smart6", "smart7", "smart8",
     "smart8_path", "smart9_2", "smart9_1_2", "smart9_1_2_3", "smart10", "smart10_blind", "smart10_position", "smart10_future",
     "smart10_smartfuture", "smart10_safe", "smart10_unsafe", "smart",
+    "funnel", "funnel_heuristic", "funnel_no_future", "funnel_small", "funnel_tiny", "funnel_random",
+    "funnel_ultra_random", "funnel_low_sim", "funnel_ultra_low_sim", "funnel_brute",
 ] as const
 
 /**
@@ -123,6 +131,10 @@ export function aiNamed(
     if(name === "deck") return new DeckAi()
     if(name === "random") return new RandomAi(rng)
     if(name === "smart1") return new ShuffleAi(rng, candidates, depth, options)
+    if(name in FUNNEL_PRESETS){
+        // A funnel takes its depth, its candidates and its levels from its parameters.
+        return new FunnelAi(rng, usables, { ...FUNNEL_DEFAULTS, ...FUNNEL_PRESETS[name as FunnelName] })
+    }
     if(name in DEPTH_AIS) return depthAi(DEPTH_AIS[name as keyof typeof DEPTH_AIS], rng, candidates, usables, options)
     const kind = (name === "smart" ? LATEST_SMART : name) as keyof typeof SMART_VARIANTS
     return new LookaheadAi(rng, candidates, usables, SMART_VARIANTS[kind], depth, options)

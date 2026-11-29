@@ -20,6 +20,9 @@ const SHADOW_STEP_LENGTH = 2
 /** How far from a wall a body may stand to have run into it, in meters: a stride of a move. */
 const WALL_SLACK = 0.06
 
+/** How far a line that wraps into a wall goes on between two looks for room, in meters. */
+const WRAP_STEP = 0.25
+
 /** How long the unit stays still around its jump, in seconds. */
 const JUMP_TIME = 0.1
 
@@ -36,7 +39,16 @@ function across(arena: Arena, at: Vector2, way: Vector2, radius: number): Vector
     if(!left && !right && !top && !bottom) return null
     const x = left ? arena.width - radius : right ? radius : at.x
     const y = top ? arena.height - radius : bottom ? radius : at.y
-    return new Vector2(x, y)
+    const edge = new Vector2(x, y)
+    if(arena.inside(edge, radius)) return edge
+    // THE OPPOSITE EDGE IS WALLED: THE LINE GOES ON UNTIL IT FINDS ROOM, AT THE LATEST WHERE IT STARTED //
+    const along = way.length === 0 ? Vector2.ZERO : way.times(1 / way.length)
+    const longest = Math.hypot(arena.width, arena.height)
+    for(let walked = WRAP_STEP; walked < longest; walked += WRAP_STEP){
+        const spot = edge.plus(along.times(walked))
+        if(arena.inside(spot, radius)) return spot
+    }
+    return at
 }
 
 /**
@@ -75,7 +87,7 @@ export class ShadowStepCard extends ActionCard {
                 const distance = length * unit.stats.move.value
                 const gone = Walk.travel(ctx, unit.direction, distance, DASH_SPEED)
                 const { position, direction, radius } = unit
-                const wall = gone.struck ? null : across(battle.arena, position, direction, radius)
+                const wall = gone.obstacle ? null : across(battle.arena, position, direction, radius)
                 if(wall && gone.distance < distance - Walk.TRAVEL_SLACK && Leap.leap(battle, unit, wall)){
                     Leap.unblock(battle, unit)
                     wait(battle, JUMP_TIME)
@@ -87,7 +99,7 @@ export class ShadowStepCard extends ActionCard {
                 const distance = length * unit.stats.move.value
                 const gone = Walk.spot(battle, unit, pose.position, pose.direction, distance)
                 const shown = [Previews.arrow([pose.position, gone.to], MOVE_WIDTH, MOVE_COLOR)]
-                const wall = gone.struck ? null : across(battle.arena, gone.to, pose.direction, unit.radius)
+                const wall = gone.obstacle ? null : across(battle.arena, gone.to, pose.direction, unit.radius)
                 if(!wall || gone.distance >= distance){
                     return { indicators: shown, pose: { ...pose, position: gone.to } }
                 }

@@ -18,7 +18,7 @@ const AHEAD = 1 - UNIT_RADIUS
 
 export const SLINGSHOT = new ActionCard("Lance-pierre", [
     "Pose un lance-pierre à ", AHEAD, " ", DISTANCE, " devant, auquel tu es attaché. À la fin du ", BATTLE_ROUND, ", tu es ",
-    "propulsé vers lui sur ", SLINGSHOT_FACTOR, " fois la distance qui vous sépare ; l'unité touchée est repoussée ",
+    "propulsé vers lui sur ", SLINGSHOT_FACTOR, " fois la distance qui vous sépare ; chaque unité touchée est repoussée",
     "d'autant. Collision : 1 ", DamageType.PHYSICAL, " par ", SLINGSHOT_METERS_PER_HEART, " ", DISTANCE, ".",
 ], Rarity.EPIC, {
     use: function ({ battle, unit }){

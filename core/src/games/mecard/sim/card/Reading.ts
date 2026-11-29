@@ -49,6 +49,28 @@ export function supplied(cards: readonly Card[]): boolean[] {
     return ok
 }
 
+/** One tree of a row: where it starts and ends, and whether it plays. */
+export interface Tree {
+    /** The place of its head. */
+    readonly first: number
+
+    /** The place of the last card it spans. */
+    readonly last: number
+
+    /** Is its head played, rather than greyed out? */
+    readonly plays: boolean
+}
+
+/** The trees a row reads as, in order, as {@link read} finds them, without building their nodes. */
+export function trees(cards: readonly Card[]): Tree[] {
+    const ok = supplied(cards)
+    const found: Tree[] = []
+    for(let first = 0; first < cards.length; first = found[found.length - 1].last + 1){
+        found.push({ first, last: treeEnd(cards, first), plays: playable(cards[first]) && ok[first] })
+    }
+    return found
+}
+
 /**
  * Cards in a row read from left to right: a card taking an input takes the card on its right when it gives
  * that, and so on, a card nothing takes heading a tree. A card plays when it is given its input, under a

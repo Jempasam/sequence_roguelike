@@ -8,13 +8,13 @@ import { AGILITE, DISTANCE, UNIT } from "../../../base/keywords"
 import { WALK } from "../../../battle/mecanic/walk/keyword"
 import { STUNNED } from "../../../status/subs/Stunned"
 
-/** A dash ahead, stunning the unit it runs into. */
+/** A dash ahead, stunning each unit it runs into. */
 export class StunningDashCard extends MoveCard {
 
 
     constructor(length: number, speed: number){
         super("Dash étourdissant", [
-            WALK.as("Fonce"), " de ", length, "×", AGILITE, " ", DISTANCE, ". L'", UNIT,
+            WALK.as("Fonce"), " de ", length, "×", AGILITE, " ", DISTANCE, ". Chaque ", UNIT,
             " percutée gagne ", STUNNED, " ", 1, ".",
         ], Rarity.RARE, length, speed)
     }
@@ -28,7 +28,7 @@ export class StunningDashCard extends MoveCard {
         return {
             word: STUNNED.name,
             strike: (battle, struck) => {
-                if(struck) battle.applyStatus(struck, STUNNED, 1)
+                for(const each of struck) battle.applyStatus(each, STUNNED, 1)
             },
         }
     }

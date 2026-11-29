@@ -48,9 +48,9 @@ export class BilliardCue extends AbstractItem {
             points = 0
             strength.remove(key)
         }
-        hold(battle.observers.of(COLLIDED).add(({ unit: mover }) => {
+        hold(battle.observers.of(COLLIDED).add(({ unit: mover, struck }) => {
             if(points >= CUE_MOST || !(mover === unit || Inflict.isInflictedBy(battle, unit))) return
-            points++
+            points = Math.min(points + struck.length, CUE_MOST)
             strength.add(key, new Add(points))
         }))
         hold(unit.stepEnded.add(clear))
@@ -83,7 +83,7 @@ export class RamFist extends AbstractItem {
 
 export const RAM_FIST = new RamFist()
 
-/** A ram's horn: the unit a move of its unit runs into is shoved violently. */
+/** A ram's horn: each unit a move of its unit runs into is shoved violently. */
 export class RamHorn extends AbstractItem {
 
 
@@ -97,12 +97,17 @@ export class RamHorn extends AbstractItem {
 
     public init({ battle, unit, hold }: PlugContext): void {
         hold(battle.observers.of(BUMPED).add(({ unit: mover, struck }) => {
-            if(mover !== unit || !struck.alive) return
-            const direction = struck.position.minus(unit.position).normalized
-            if(!direction) return
-            Pushing.shoveViolently({
-                battle, by: unit, target: struck, direction, distance: HORN_SHOVE, damage: PUSH_DAMAGE,
+            if(mover !== unit) return
+            // EVERY WAY READ BEFORE THE FIRST PUSH MOVES ANYONE //
+            const ways = struck.map(target => {
+                return { target, direction: target.position.minus(unit.position).normalized }
             })
+            for(const { target, direction } of ways){
+                if(!target.alive || !direction) continue
+                Pushing.shoveViolently({
+                    battle, by: unit, target, direction, distance: HORN_SHOVE, damage: PUSH_DAMAGE,
+                })
+            }
         }))
     }
 }

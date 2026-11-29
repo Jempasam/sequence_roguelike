@@ -11,6 +11,8 @@
 #include <string.h>
 
 #define MAX_VOICES 64
+#define FADE_OUT 0.08
+#define FOREVER 0x7fffffff
 #define MAX_STAGES 8
 #define MAX_BLOCK 4096
 #define SILENCE 0.001
@@ -95,6 +97,9 @@ typedef struct {
     double step;
     long rendered;
     long total;
+    int loop;
+    long fade_left;
+    long fade_total;
     Stage stages[MAX_STAGES];
     int stage_count;
 } Voice;
@@ -517,8 +522,41 @@ int voice_open(int sound, float volume)
     voice->volume = volume;
     voice->position = 0;
     voice->rendered = 0;
+    voice->loop = 0;
+    voice->fade_left = -1;
+    voice->fade_total = 0;
     voice->stage_count = 0;
     return chosen;
+}
+
+/** Make a voice that has not started go on from the start of its sound again, until it is stopped. */
+void voice_loop(int index)
+{
+    if(index < 0 || index >= MAX_VOICES) return;
+    Voice *voice = &voices[index];
+    if(!voice->open || voice->started) return;
+    voice->loop = 1;
+}
+
+/** The age of a voice, which tells it from the one that took its place once it is over. */
+int voice_age(int index)
+{
+    if(index < 0 || index >= MAX_VOICES) return -1;
+    return (int)voices[index].age;
+}
+
+/**
+ * Fade a voice out, then close it. Does nothing when the voice is not the one of this age any more, since
+ * a voice cut off for a new one leaves its place to it.
+ */
+void voice_stop(int index, int age)
+{
+    if(index < 0 || index >= MAX_VOICES) return;
+    Voice *voice = &voices[index];
+    if(!voice->open || !voice->started || (int)voice->age != age || voice->fade_left >= 0) return;
+    long frames = (long)ceil(FADE_OUT * rate);
+    voice->fade_total = frames < 1 ? 1 : frames;
+    voice->fade_left = voice->fade_total;
 }
 
 /** Let a voice be heard, from the next block. */
@@ -531,7 +569,7 @@ void voice_start(int index)
     voice->step = (double)sound->rate / rate;
     double tail = 0;
     for(int i = 0; i < voice->stage_count; i++) tail += voice->stages[i].tail;
-    voice->total = (long)ceil(sound->frames / voice->step) + (long)ceil(tail * rate);
+    voice->total = voice->loop ? FOREVER : (long)ceil(sound->frames / voice->step) + (long)ceil(tail * rate);
     voice->started = 1;
 }
 
@@ -540,10 +578,11 @@ static void mix_voice(Voice *voice, int length)
 {
     Sound *sound = &sounds[voice->sound];
     for(int i = 0; i < length; i++){
+        if(voice->loop && voice->position >= sound->frames) voice->position = fmod(voice->position, sound->frames);
         double at = voice->position;
         int index = (int)at;
         if(index < sound->frames){
-            int next = index + 1 < sound->frames ? index + 1 : sound->frames - 1;
+            int next = index + 1 < sound->frames ? index + 1 : (voice->loop ? 0 : sound->frames - 1);
             float mix = (float)(at - index);
             left_voice[i] = sound->left[index] + (sound->left[next] - sound->left[index]) * mix;
             right_voice[i] = sound->right[index] + (sound->right[next] - sound->right[index]) * mix;
@@ -556,8 +595,10 @@ static void mix_voice(Voice *voice, int length)
     }
     for(int s = 0; s < voice->stage_count; s++) process(&voice->stages[s], left_voice, right_voice, length);
     for(int i = 0; i < length; i++){
-        left_mix[i] += left_voice[i] * voice->volume;
-        right_mix[i] += right_voice[i] * voice->volume;
+        float fade = voice->fade_left < 0 ? 1.0f : (float)voice->fade_left / (float)voice->fade_total;
+        if(voice->fade_left > 0) voice->fade_left--;
+        left_mix[i] += left_voice[i] * voice->volume * fade;
+        right_mix[i] += right_voice[i] * voice->volume * fade;
     }
     voice->rendered += length;
 }
@@ -586,7 +627,7 @@ float *engine_render(int frames)
         Voice *voice = &voices[i];
         if(!voice->open || !voice->started) continue;
         mix_voice(voice, frames);
-        if(voice->rendered >= voice->total) close_voice(voice);
+        if(voice->rendered >= voice->total || voice->fade_left == 0) close_voice(voice);
     }
     for(int i = 0; i < frames; i++){
         output[2 * i] = limit(left_mix[i]);

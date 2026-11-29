@@ -19,7 +19,7 @@ import { loadWood } from "./wood"
 import type { Wood } from "./wood"
 import { DEFAULT_LOOK, readSpriteLook } from "./spriteLook"
 import type { SpriteLook } from "./spriteLook"
-import { dataPathOf, FX_ROOT, loadPictures, shippedPictures } from "./visualPath"
+import { ARENA_ROOT, dataPathOf, FX_ROOT, loadPictures, shippedPictures } from "./visualPath"
 
 /** The giant floating hand standing for a party of none on the map: it is no unit, so no kit names it. */
 export const HAND_VISUAL: Visual = visual("units/hand")
@@ -35,6 +35,9 @@ const tetherKeys = (): string[] => shippedPictures("tethers")
 
 /** The pictures of the blows, played over the area they strike: every file under `fx/`. */
 const fxKeys = (): string[] => shippedPictures(FX_ROOT)
+
+/** The pictures of the arenas, stretched under a shaped arena: every file under `arena/`. */
+const arenaKeys = (): string[] => shippedPictures(ARENA_ROOT)
 
 /** The icons laid in the texts, as small as a letter: every file under `tiny_icon/`. */
 const tinyKeys = (): string[] => shippedPictures("tiny_icon")
@@ -188,7 +191,7 @@ export class UnitSprites {
         const halts = allHalts().map(halt => halt.icon.visual)
         const floors = ALL_FLOORS.map(floor => floor.icon.visual)
         const keys = [...new Set([
-            ...unitKeys(), ...iconKeys(), ...tetherKeys(), ...fxKeys(), ...tinyKeys(), ...statuses, ...things, ...halts, ...floors,
+            ...unitKeys(), ...iconKeys(), ...tetherKeys(), ...fxKeys(), ...arenaKeys(), ...tinyKeys(), ...statuses, ...things, ...halts, ...floors,
             EYE_OPEN, EYE_CLOSED, GOLD, ...ambientKeys(),
         ])]
         const fixed = [...CARD_BACK_PATHS, INVALID_CARD_PATH, PAPER_PATH, PATH_PICTURE, SHADE_PICTURE]

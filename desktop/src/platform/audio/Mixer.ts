@@ -34,9 +34,15 @@ export class Mixer {
     }
 
 
-    /** Start a sound, which joins the next blocks. */
-    public add(sound: PcmSound, stages: readonly DspStage[], volume: number): void {
-        this.#voices.push(new Voice(sound, stages, volume, this.rate, BLOCK))
+    /**
+     * Start a sound, which joins the next blocks.
+     *
+     * @returns The voice, which stops it with a fade out: a sound that loops goes on until then.
+     */
+    public add(sound: PcmSound, stages: readonly DspStage[], volume: number, loop = false): Voice {
+        const voice = new Voice(sound, stages, volume, this.rate, BLOCK, loop)
+        this.#voices.push(voice)
+        return voice
     }
 
     /** Write the next block into `out`, as interleaved left and right samples, and return it. */

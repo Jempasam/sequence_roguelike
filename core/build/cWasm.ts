@@ -4,7 +4,14 @@ import { fileURLToPath } from "node:url"
 import type { Plugin } from "vite"
 
 import { declarationsOf, moduleSourceOf } from "./cModule.ts"
-import { compileC } from "./compileC.ts"
+import { compileC, sourcesDigest } from "./compileC.ts"
+
+/** The hook of Vitest on a plugin, as far as it is used here: Vite alone ignores it. */
+interface VitestPlugin {
+    configureVitest(context: {
+        defineCacheKeyGenerator(generator: (module: { readonly id: string }) => string|undefined): void
+    }): void
+}
 
 /**
  * Import a C file as a module of its exports: `import { sum, memory } from "./sum.c"`.
@@ -14,10 +21,14 @@ import { compileC } from "./compileC.ts"
  * memory, and the declarations of the module are written to {@link GENERATED} for TypeScript.
  * A header included by the file reloads it when it changes.
  */
-export function cWasm(): Plugin {
+export function cWasm(): Plugin & VitestPlugin {
     return {
         name: "c-wasm",
         enforce: "pre",
+        configureVitest({ defineCacheKeyGenerator }){
+            // VITEST KEEPS A MODULE BY ITS OWN CONTENT: A HEADER OF A C FILE MUST COUNT TOO //
+            defineCacheKeyGenerator(({ id }) => id.endsWith(".c") ? sourcesDigest(resolve(id)) : undefined)
+        },
         async load(id){
             if(!id.endsWith(".c")) return null
             const file = resolve(id)

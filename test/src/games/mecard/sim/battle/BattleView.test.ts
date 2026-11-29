@@ -8,7 +8,9 @@ import { SECRET_CARD } from "@game/core-src/games/mecard/sim/card/subs/SecretCar
 import { FIRE } from "@game/core-src/games/mecard/sim/card/subs/spell/ElementCard"
 import { Heart } from "@game/core-src/games/mecard/sim/heart/Heart"
 import { RED_HEART } from "@game/core-src/games/mecard/sim/heart/subs/RedHeartKind"
-import { savedCard, secretizeSave } from "@game/core-src/games/mecard/sim/save/battleSave"
+import { loadBattle, savedCard, secretizeSave } from "@game/core-src/games/mecard/sim/save/battleSave"
+import type { BattleSave } from "@game/core-src/games/mecard/sim/save/battleSave"
+import { LOST_POSITION } from "@game/core-src/games/mecard/sim/battle/sight/sight"
 import type { Team } from "@game/core-src/games/mecard/sim/battle/Team"
 import type { Card } from "@game/core-src/games/mecard/sim/card/Card"
 
@@ -97,5 +99,30 @@ describe("Battle.secretize", () => {
         const { on } = twoSides()
         const other = twoSides().hero
         expect(() => on.secretize(other)).toThrow("not in this battle")
+    })
+
+    test("a foe behind a pillar with fog → sent far away, its hearts and hand kept, every index kept", () => {
+        const { on, hero, monster } = twoSides()
+        on.addPillar(new Vector2(3, 3), 0.5)
+        const copy = on.clone()
+        copy.secretize(copy.units[on.units.indexOf(hero)])
+        const foe = copy.units[on.units.indexOf(monster)]
+        expect(foe.position).toEqual(LOST_POSITION)
+        expect(foe.life).toBe(monster.life)
+        expect(foe.hand).toEqual(monster.hand)
+        expect(copy.units.map(each => each.name)).toEqual(on.units.map(each => each.name))
+        expect(copy.units[on.units.indexOf(hero)].position).toEqual(hero.position)
+    })
+})
+
+describe("the sight in a save", () => {
+    test("written as JSON → the fog and each range kept, no limit still no limit", () => {
+        const { on, monster } = twoSides()
+        on.fog = false
+        monster.stats.sightRange.base = 4
+        const loaded = loadBattle(JSON.parse(JSON.stringify(on.save())) as BattleSave)
+        expect(loaded.fog).toBe(false)
+        expect(loaded.units[0].sightRange).toBe(Infinity)
+        expect(loaded.units[1].sightRange).toBe(4)
     })
 })

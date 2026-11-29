@@ -112,10 +112,18 @@ describe("the snow on the heads", () => {
 
     test("a unit still → grains heap on its head", () => {
         const context = spaceOf([heroShown({ x: 40 })])
-        frames(startedAnimation("snow-cap", context)!, context, 60)
+        frames(startedAnimation("snow-cap", context)!, context, 80)
         const grains = positionsOf(context.alpha)
         expect(grains.length).toBeGreaterThan(5)
         for(const { y } of grains) expect(y).toBeLessThanOrEqual(84.5)
+    })
+
+    test("two units still → their heaps gather at different paces", () => {
+        const context = spaceOf([heroShown({ x: 40 }), heroShown({ x: 100 })])
+        frames(startedAnimation("snow-cap", context)!, context, 50)
+        const grains = positionsOf(context.alpha)
+        const left = grains.filter(({ x }) => x < 70).length
+        expect(left).not.toBe(grains.length - left)
     })
 
     test("the unit moves → the heap falls under its head", () => {

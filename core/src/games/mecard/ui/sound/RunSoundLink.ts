@@ -1,4 +1,5 @@
 import type { SoundPlayer } from "../../../../engine/audio"
+import type { Voice } from "../../../../platform"
 import type { Observable, Observer } from "../../sim/base/Observable"
 import { Rng } from "../../sim/base/Rng"
 import { Scope } from "../../../../lifetime"
@@ -14,6 +15,8 @@ import { BUMPED, WALKED } from "../../sim/battle/mecanic/walk/signals"
 import type { Unit } from "../../sim/battle/Unit"
 import type { Run } from "../../sim/run/Run"
 import type { Forwarded } from "../forward/Forwarded"
+import type { Ambient } from "../travel/ambient/Ambient"
+import { AMBIENT_CUES, soundsOfAmbient } from "./ambientSounds"
 import type { Cue } from "./Cue"
 import { FIGHT_CUES, soundOfFight } from "./fightSounds"
 import { HALT_CUES, soundOfHalt, soundOfImpact } from "./haltSounds"
@@ -102,7 +105,7 @@ function hurtCue(amount: number): Cue {
 const CUES: readonly Cue[] = [
     END, STEP, DRAW, PLAY, BOARD_STEP, TURN, BLINK, HIT_2, HIT_4, HIT_8, HIT_12, HEART_LOST, HEAL,
     STATUS_END, APPEAR, DEATH, BUMP, REFUSED, ROUND, GOLD, ...STATUS_CUES, ...HALT_CUES, ...FIGHT_CUES,
-    ...UNIT_CUES,
+    ...UNIT_CUES, ...AMBIENT_CUES,
 ]
 
 /**
@@ -137,25 +140,60 @@ export class RunSoundLink {
 
         /** What draws the units that speak, apart from the run so that its battles stay the same. */
         public readonly voices: Rng = new Rng(engine.rng.state),
+
+        /** What plays the ambient effects, whichever run is shown: none to hear none of them. */
+        public readonly ambient: Ambient|null = null,
     ){
         this.#engine = engine
         player.preload(CUES.map(cue => cue.path))
         this.#follow(engine)
+        if(ambient){
+            this.#ambientObservers = new Scope(
+                ambient.started.add(effect => this.#ambientStarted(effect)),
+                ambient.ended.add(effect => this.#ambientEnded(effect)),
+            )
+        }
     }
 
 
     /** Stop playing the sounds of the run. */
     public dispose(): void {
         this.#unregisterObservers()
+        this.#ambientObservers.remove()
+        for(const voice of [...this.#ambientLoops.values()].flat()) voice.stop()
+        this.#ambientLoops.clear()
     }
 
 
     #engine: Run
     #observers = new Scope()
+    #ambientObservers = new Scope()
+
+    /** What loops for the ambient effects that play, oldest first: one that stacks plays several at once. */
+    #ambientLoops = new Map<string, Voice[]>()
     #battleObservers: Observer[] = []
 
     /** The unit that plays first in each round the battle told and the screen has not shown yet. */
     #firstsOfRounds: Unit[] = []
+
+    /** An ambient effect starts: its sound is heard, and its loop begins, until it ends. */
+    #ambientStarted(effect: { readonly id: string }): void {
+        const { start, loop } = soundsOfAmbient(effect.id)
+        if(start) this.#play(start)
+        if(!loop) return
+        const voice = this.player.loop(EFFECTS_CHANNEL, loop.path, { volume: loop.volume })
+        this.#ambientLoops.set(effect.id, [...this.#ambientLoops.get(effect.id) ?? [], voice])
+    }
+
+    /** An ambient effect ends, over or stopped: its loop ends, the oldest one of it, and its end is heard. */
+    #ambientEnded(effect: { readonly id: string }): void {
+        const loops = this.#ambientLoops.get(effect.id)
+        const voice = loops?.shift()
+        if(loops?.length === 0) this.#ambientLoops.delete(effect.id)
+        voice?.stop()
+        const { end } = soundsOfAmbient(effect.id)
+        if(end) this.#play(end)
+    }
 
     #follow(run: Run): void {
         this.#engine = run

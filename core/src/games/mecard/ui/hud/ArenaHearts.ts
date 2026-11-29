@@ -49,17 +49,20 @@ export class ArenaHearts {
 
 
     /**
-     * Build the rows again, one for each unit, from its hearts as shown: after a heart or a unit changed.
+     * Build the rows again, one for each unit that shows, from its hearts as shown: after a heart or a unit
+     * changed, or one came into sight or left it.
      *
      * @returns What the hearts, statuses and processes tell while the pointer is over them.
      */
-    public rebuild(scene: BattleScene): Detail {
+    public rebuild(scene: BattleScene, shows: (unit: Unit) => boolean = () => true): Detail {
         const content = this.layer.content
         for(const child of [...content.children]) content.remove(child)
         this.#rows.clear()
         this.#statusRows.clear()
         const { litHeart } = scene
         for(const { unit, hearts } of scene.living){
+            // Nothing lies over a unit that does not show.
+            if(!shows(unit)) continue
             const list = new StatusProcessList(this.theme, this.sprites, scene, {
                 onStatusHover: this.onStatusHover,
                 onProcessHover: this.onProcessHover,

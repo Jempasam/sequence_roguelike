@@ -114,7 +114,7 @@ export type {
 export { startCosmos, startGame } from "./game"
 export { GAMEPAD_BUTTONS } from "./platform"
 export type {
-    AssetsPort, AudioPort, AudioStage, BiquadKind, ClipboardPort, FilterContext, PlayOptions, Sound, GamepadAxis, GamepadButton, GamepadState, GfxPort, InputPort, LoopPort,
+    AssetsPort, AudioPort, AudioStage, BiquadKind, ClipboardPort, FilterContext, PlayOptions, Sound, Voice, GamepadAxis, GamepadButton, GamepadState, GfxPort, InputPort, LoopPort,
     Cancel, NetPort, Platform, PlayerStorage, RawInputEvent, StoragePort, SyncLink, SyncPeer, SyncPort,
     SyncRole, SyncRoom, TimerPort,
 } from "./platform"

@@ -66,35 +66,37 @@ export function whileMoving(action: Action, watch: (ctx: UnitContext, move: Glid
     }
 }
 
-/** The unit a move ended against, and where the unit that moved touches it. */
+/** A unit a move ended against, and where the unit that moved touches it. */
 interface Hit {
     readonly struck: Unit
     readonly contact: Vector2
 }
 
 /**
- * What a move ended against, none when it ended in the open: the unit that would stop it going on, in touch
+ * What a move ended against, none when it ended in the open: the units that would stop it going on, in touch
  * with it where it ended.
  */
-function stoppedBy(unit: Unit, move: GlideSignal, way: Vector2): Hit|null {
+function stoppedBy(unit: Unit, move: GlideSignal, way: Vector2): Hit[] {
     const { to: contact, struck } = Walk.spot(unit.battle, unit, move.to.position, way, LOOK_AHEAD)
-    if(!struck || unit.hitbox.gap(move.to, struck.hitbox, struck) > CONTACT_SLACK) return null
-    return { struck, contact }
+    const touched = struck.filter(each => unit.hitbox.gap(move.to, each.hitbox, each) <= CONTACT_SLACK)
+    return touched.map(each => ({ struck: each, contact }))
 }
 
 export const COLLISION = new ModifierCard("Collision", [
-    "Joue l'action. Un déplacement arrêté contre une ", UNIT, " la ", VIOLENT_PUSH.as("pousse violemment"), " de ",
+    "Joue l'action. Un déplacement arrêté ", VIOLENT_PUSH.as("pousse violemment"), " chaque ", UNIT, " percutée de ",
     COLLISION_SHOVE, " ", DISTANCE, ", dans l'axe du choc. Choc : ", PUSH_DAMAGE, " ", DamageType.PHYSICAL, ".",
 ], Rarity.RARE, action => whileMoving(action, (ctx, move) => {
     const way = wayOf(move)
     if(!way) return
-    const hit = stoppedBy(ctx.unit, move, way)
-    if(!hit) return
-    const direction = Pushing.knockedWay(hit.struck, hit.contact, way)
-    Pushing.shoveViolently({
-        battle: ctx.battle, by: ctx.unit, target: hit.struck, direction, distance: COLLISION_SHOVE,
-        damage: PUSH_DAMAGE,
+    // EVERY WAY READ BEFORE THE FIRST PUSH MOVES ANYONE //
+    const knocked = stoppedBy(ctx.unit, move, way).map(({ struck, contact }) => {
+        return { target: struck, direction: Pushing.knockedWay(struck, contact, way) }
     })
+    for(const push of knocked){
+        Pushing.shoveViolently({
+            battle: ctx.battle, by: ctx.unit, ...push, distance: COLLISION_SHOVE, damage: PUSH_DAMAGE,
+        })
+    }
 }))
 
 export const DRAFT = new ModifierCard("Appel d'air", [
@@ -110,17 +112,17 @@ export const DRAFT = new ModifierCard("Appel d'air", [
 }))
 
 export const SKID = new ModifierCard("Dérapage", [
-    "Joue l'action. Un déplacement qui finit au contact d'une ", UNIT, " la ", VIOLENT_PUSH.as("pousse violemment"), " de ",
+    "Joue l'action. Un déplacement qui finit au contact ", VIOLENT_PUSH.as("pousse violemment"), " chaque ", UNIT, " touchée de ",
     SKID_SHOVE, " ", DISTANCE, ", dans le sens du déplacement. Choc : ", PUSH_DAMAGE, " ", DamageType.PHYSICAL, ".",
 ], Rarity.RARE, action => whileMoving(action, (ctx, move) => {
     const way = wayOf(move)
     if(!way) return
-    const hit = stoppedBy(ctx.unit, move, way)
-    if(!hit) return
-    Pushing.shoveViolently({
-        battle: ctx.battle, by: ctx.unit, target: hit.struck, direction: way, distance: SKID_SHOVE,
-        damage: PUSH_DAMAGE,
-    })
+    for(const { struck } of stoppedBy(ctx.unit, move, way)){
+        Pushing.shoveViolently({
+            battle: ctx.battle, by: ctx.unit, target: struck, direction: way, distance: SKID_SHOVE,
+            damage: PUSH_DAMAGE,
+        })
+    }
 }))
 
 /** An action followed by a violent push of each enemy unit it hurt, away from the unit that played it. */

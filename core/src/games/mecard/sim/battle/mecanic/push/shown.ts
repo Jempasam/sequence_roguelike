@@ -30,24 +30,24 @@ export function violentShoveShown(battle: Battle, asked: ViolentShove): Indicato
     const shown: Indicator[] = []
     const hurt: Unit[] = []
     const stood = new Map<Unit, Vector2>()
-    let current: Unit|null = asked.target
-    let direction = asked.direction
-    let through: readonly Unit[] = asked.through ?? []
+    const pending = [{ unit: asked.target, direction: asked.direction, through: asked.through ?? [] }]
     try {
-        while(current?.movable && !stood.has(current)){
-            const trip = spot(battle, current, current.position, direction, distance, through)
-            shown.push(Previews.arrow([current.position, trip.to], MOVE_WIDTH, CONTROL_COLOR))
-            stood.set(current, current.position)
-            current.position = trip.to
-            if(trip.distance >= distance - TRAVEL_SLACK) break
-            shown.push(Previews.label(trip.to, `choc ${damage}`, NOTE_COLOR))
-            hurt.push(current)
-            if(trip.struck){
-                hurt.push(trip.struck)
-                direction = knockedWay(trip.struck, trip.to, direction)
+        for(let next = pending.shift(); next; next = pending.shift()){
+            const { unit, direction, through } = next
+            if(!unit.movable || stood.has(unit)) continue
+            const trip = spot(battle, unit, unit.position, direction, distance, through)
+            shown.push(Previews.arrow([unit.position, trip.to], MOVE_WIDTH, CONTROL_COLOR))
+            stood.set(unit, unit.position)
+            unit.position = trip.to
+            if(trip.distance >= distance - TRAVEL_SLACK) continue
+            // THE UNIT STOPPED PAYS FOR EACH COLLISION, ONCE WHEN IT RUNS INTO NO UNIT //
+            const collisions = Math.max(1, trip.struck.length)
+            shown.push(Previews.label(trip.to, `choc ${damage * collisions}`, NOTE_COLOR))
+            hurt.push(unit)
+            for(const struck of trip.struck){
+                hurt.push(struck)
+                pending.push({ unit: struck, direction: knockedWay(struck, trip.to, direction), through: [] })
             }
-            current = trip.struck
-            through = []
         }
     } finally {
         for(const [unit, position] of stood) unit.position = position

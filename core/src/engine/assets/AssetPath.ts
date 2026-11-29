@@ -504,6 +504,117 @@ export type AssetPath =
     | "mecard/processes/taming.png"
     | "mecard/processes/taxidermy.png"
     | "mecard/processes/vanishing.png"
+    | "mecard/sounds/ambient_sounds/aurora-loop.ogg"
+    | "mecard/sounds/ambient_sounds/aurora.ogg"
+    | "mecard/sounds/ambient_sounds/avalanche.ogg"
+    | "mecard/sounds/ambient_sounds/bat-cloud-loop.ogg"
+    | "mecard/sounds/ambient_sounds/bats-loop.ogg"
+    | "mecard/sounds/ambient_sounds/bird-flock-loop.ogg"
+    | "mecard/sounds/ambient_sounds/blizzard-loop.ogg"
+    | "mecard/sounds/ambient_sounds/blizzard-out.ogg"
+    | "mecard/sounds/ambient_sounds/boat-fisher-loop.ogg"
+    | "mecard/sounds/ambient_sounds/boat-fisher-out.ogg"
+    | "mecard/sounds/ambient_sounds/boat-loop.ogg"
+    | "mecard/sounds/ambient_sounds/boss-eye.ogg"
+    | "mecard/sounds/ambient_sounds/butterflies.ogg"
+    | "mecard/sounds/ambient_sounds/campfire-loop.ogg"
+    | "mecard/sounds/ambient_sounds/campfire-out.ogg"
+    | "mecard/sounds/ambient_sounds/card-rain-loop.ogg"
+    | "mecard/sounds/ambient_sounds/cave-tremor-loop.ogg"
+    | "mecard/sounds/ambient_sounds/cave-tremor-out.ogg"
+    | "mecard/sounds/ambient_sounds/cave-tremor.ogg"
+    | "mecard/sounds/ambient_sounds/chimney-smoke-loop.ogg"
+    | "mecard/sounds/ambient_sounds/cloud-shadow-loop.ogg"
+    | "mecard/sounds/ambient_sounds/coin-magpie.ogg"
+    | "mecard/sounds/ambient_sounds/coin-toss.ogg"
+    | "mecard/sounds/ambient_sounds/cold-breath.ogg"
+    | "mecard/sounds/ambient_sounds/comet-loop.ogg"
+    | "mecard/sounds/ambient_sounds/constellation.ogg"
+    | "mecard/sounds/ambient_sounds/crows.ogg"
+    | "mecard/sounds/ambient_sounds/curious-butterfly.ogg"
+    | "mecard/sounds/ambient_sounds/dark-eyes.ogg"
+    | "mecard/sounds/ambient_sounds/defeated-ghost-loop.ogg"
+    | "mecard/sounds/ambient_sounds/defeated-ghost-out.ogg"
+    | "mecard/sounds/ambient_sounds/dozing-loop.ogg"
+    | "mecard/sounds/ambient_sounds/dozing-out.ogg"
+    | "mecard/sounds/ambient_sounds/dragon-shadow-loop.ogg"
+    | "mecard/sounds/ambient_sounds/dragon-shadow.ogg"
+    | "mecard/sounds/ambient_sounds/eclipse-loop.ogg"
+    | "mecard/sounds/ambient_sounds/eclipse-out.ogg"
+    | "mecard/sounds/ambient_sounds/eclipse.ogg"
+    | "mecard/sounds/ambient_sounds/embers.ogg"
+    | "mecard/sounds/ambient_sounds/explosion.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-enter-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-enter-out.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-group-enter-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-group-enter-out.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-group-leave-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-group-swap-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-leave-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-leave.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-stroll-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-swap-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fire-rain-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fireflies.ogg"
+    | "mecard/sounds/ambient_sounds/firefly-relay.ogg"
+    | "mecard/sounds/ambient_sounds/fireworks.ogg"
+    | "mecard/sounds/ambient_sounds/flame-pillar.ogg"
+    | "mecard/sounds/ambient_sounds/flies-loop.ogg"
+    | "mecard/sounds/ambient_sounds/footfall-puffs.ogg"
+    | "mecard/sounds/ambient_sounds/footprints.ogg"
+    | "mecard/sounds/ambient_sounds/giant-bubbles-loop.ogg"
+    | "mecard/sounds/ambient_sounds/giant-monster-shadow-loop.ogg"
+    | "mecard/sounds/ambient_sounds/giant-monster-shadow-out.ogg"
+    | "mecard/sounds/ambient_sounds/gust.ogg"
+    | "mecard/sounds/ambient_sounds/hail-loop.ogg"
+    | "mecard/sounds/ambient_sounds/hail-out.ogg"
+    | "mecard/sounds/ambient_sounds/head-lamp-loop.ogg"
+    | "mecard/sounds/ambient_sounds/head-lamp-out.ogg"
+    | "mecard/sounds/ambient_sounds/head-lamp.ogg"
+    | "mecard/sounds/ambient_sounds/item-eject.ogg"
+    | "mecard/sounds/ambient_sounds/juggling.ogg"
+    | "mecard/sounds/ambient_sounds/last-heart-soul.ogg"
+    | "mecard/sounds/ambient_sounds/lava-geyser.ogg"
+    | "mecard/sounds/ambient_sounds/leaping-fish.ogg"
+    | "mecard/sounds/ambient_sounds/leaping-frogs.ogg"
+    | "mecard/sounds/ambient_sounds/lightning.ogg"
+    | "mecard/sounds/ambient_sounds/lost-coin.ogg"
+    | "mecard/sounds/ambient_sounds/marsh-burst.ogg"
+    | "mecard/sounds/ambient_sounds/meteor-shower.ogg"
+    | "mecard/sounds/ambient_sounds/meteorite.ogg"
+    | "mecard/sounds/ambient_sounds/mine-cart-loop.ogg"
+    | "mecard/sounds/ambient_sounds/mine-cart-out.ogg"
+    | "mecard/sounds/ambient_sounds/party-chatter-loop.ogg"
+    | "mecard/sounds/ambient_sounds/perching-bird.ogg"
+    | "mecard/sounds/ambient_sounds/pet-pat.ogg"
+    | "mecard/sounds/ambient_sounds/petal-storm-loop.ogg"
+    | "mecard/sounds/ambient_sounds/petal-storm-out.ogg"
+    | "mecard/sounds/ambient_sounds/rain-loop.ogg"
+    | "mecard/sounds/ambient_sounds/rain-out.ogg"
+    | "mecard/sounds/ambient_sounds/rain-splashes.ogg"
+    | "mecard/sounds/ambient_sounds/rockfall.ogg"
+    | "mecard/sounds/ambient_sounds/sea-spout.ogg"
+    | "mecard/sounds/ambient_sounds/seagulls.ogg"
+    | "mecard/sounds/ambient_sounds/shooting-star.ogg"
+    | "mecard/sounds/ambient_sounds/shy-wisp.ogg"
+    | "mecard/sounds/ambient_sounds/sky-lanterns-loop.ogg"
+    | "mecard/sounds/ambient_sounds/sky-lanterns.ogg"
+    | "mecard/sounds/ambient_sounds/sky-whale-loop.ogg"
+    | "mecard/sounds/ambient_sounds/sky-whale-out.ogg"
+    | "mecard/sounds/ambient_sounds/sky-whale.ogg"
+    | "mecard/sounds/ambient_sounds/snow-cap.ogg"
+    | "mecard/sounds/ambient_sounds/snow-geese-loop.ogg"
+    | "mecard/sounds/ambient_sounds/spectre-rise.ogg"
+    | "mecard/sounds/ambient_sounds/steam-vent-loop.ogg"
+    | "mecard/sounds/ambient_sounds/steam-vent-out.ogg"
+    | "mecard/sounds/ambient_sounds/usable-eject.ogg"
+    | "mecard/sounds/ambient_sounds/volcano-smoke-loop.ogg"
+    | "mecard/sounds/ambient_sounds/weary-sweat-loop.ogg"
+    | "mecard/sounds/ambient_sounds/whirl-loop.ogg"
+    | "mecard/sounds/ambient_sounds/whistling-hero.ogg"
+    | "mecard/sounds/ambient_sounds/wisps.ogg"
+    | "mecard/sounds/ambient_sounds/witch-flight-loop.ogg"
+    | "mecard/sounds/ambient_sounds/witch-flight.ogg"
     | "mecard/sounds/blink.ogg"
     | "mecard/sounds/bump.ogg"
     | "mecard/sounds/card.wav"
@@ -674,6 +785,7 @@ export type AssetPath =
     | "mecard/sounds/statuses/giant.ogg"
     | "mecard/sounds/statuses/healing.ogg"
     | "mecard/sounds/statuses/heavy.ogg"
+    | "mecard/sounds/statuses/hidden.ogg"
     | "mecard/sounds/statuses/iron_shield.ogg"
     | "mecard/sounds/statuses/knight.ogg"
     | "mecard/sounds/statuses/lucidity.ogg"
@@ -871,6 +983,7 @@ export type AssetPath =
     | "mecard/statuses/giant.png"
     | "mecard/statuses/healing.png"
     | "mecard/statuses/heavy.png"
+    | "mecard/statuses/hidden.png"
     | "mecard/statuses/iron_shield.png"
     | "mecard/statuses/lucidity.png"
     | "mecard/statuses/mark.png"
@@ -1661,6 +1774,117 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/processes/taming.png",
     "mecard/processes/taxidermy.png",
     "mecard/processes/vanishing.png",
+    "mecard/sounds/ambient_sounds/aurora-loop.ogg",
+    "mecard/sounds/ambient_sounds/aurora.ogg",
+    "mecard/sounds/ambient_sounds/avalanche.ogg",
+    "mecard/sounds/ambient_sounds/bat-cloud-loop.ogg",
+    "mecard/sounds/ambient_sounds/bats-loop.ogg",
+    "mecard/sounds/ambient_sounds/bird-flock-loop.ogg",
+    "mecard/sounds/ambient_sounds/blizzard-loop.ogg",
+    "mecard/sounds/ambient_sounds/blizzard-out.ogg",
+    "mecard/sounds/ambient_sounds/boat-fisher-loop.ogg",
+    "mecard/sounds/ambient_sounds/boat-fisher-out.ogg",
+    "mecard/sounds/ambient_sounds/boat-loop.ogg",
+    "mecard/sounds/ambient_sounds/boss-eye.ogg",
+    "mecard/sounds/ambient_sounds/butterflies.ogg",
+    "mecard/sounds/ambient_sounds/campfire-loop.ogg",
+    "mecard/sounds/ambient_sounds/campfire-out.ogg",
+    "mecard/sounds/ambient_sounds/card-rain-loop.ogg",
+    "mecard/sounds/ambient_sounds/cave-tremor-loop.ogg",
+    "mecard/sounds/ambient_sounds/cave-tremor-out.ogg",
+    "mecard/sounds/ambient_sounds/cave-tremor.ogg",
+    "mecard/sounds/ambient_sounds/chimney-smoke-loop.ogg",
+    "mecard/sounds/ambient_sounds/cloud-shadow-loop.ogg",
+    "mecard/sounds/ambient_sounds/coin-magpie.ogg",
+    "mecard/sounds/ambient_sounds/coin-toss.ogg",
+    "mecard/sounds/ambient_sounds/cold-breath.ogg",
+    "mecard/sounds/ambient_sounds/comet-loop.ogg",
+    "mecard/sounds/ambient_sounds/constellation.ogg",
+    "mecard/sounds/ambient_sounds/crows.ogg",
+    "mecard/sounds/ambient_sounds/curious-butterfly.ogg",
+    "mecard/sounds/ambient_sounds/dark-eyes.ogg",
+    "mecard/sounds/ambient_sounds/defeated-ghost-loop.ogg",
+    "mecard/sounds/ambient_sounds/defeated-ghost-out.ogg",
+    "mecard/sounds/ambient_sounds/dozing-loop.ogg",
+    "mecard/sounds/ambient_sounds/dozing-out.ogg",
+    "mecard/sounds/ambient_sounds/dragon-shadow-loop.ogg",
+    "mecard/sounds/ambient_sounds/dragon-shadow.ogg",
+    "mecard/sounds/ambient_sounds/eclipse-loop.ogg",
+    "mecard/sounds/ambient_sounds/eclipse-out.ogg",
+    "mecard/sounds/ambient_sounds/eclipse.ogg",
+    "mecard/sounds/ambient_sounds/embers.ogg",
+    "mecard/sounds/ambient_sounds/explosion.ogg",
+    "mecard/sounds/ambient_sounds/fallback-enter-loop.ogg",
+    "mecard/sounds/ambient_sounds/fallback-enter-out.ogg",
+    "mecard/sounds/ambient_sounds/fallback-group-enter-loop.ogg",
+    "mecard/sounds/ambient_sounds/fallback-group-enter-out.ogg",
+    "mecard/sounds/ambient_sounds/fallback-group-leave-loop.ogg",
+    "mecard/sounds/ambient_sounds/fallback-group-swap-loop.ogg",
+    "mecard/sounds/ambient_sounds/fallback-leave-loop.ogg",
+    "mecard/sounds/ambient_sounds/fallback-leave.ogg",
+    "mecard/sounds/ambient_sounds/fallback-stroll-loop.ogg",
+    "mecard/sounds/ambient_sounds/fallback-swap-loop.ogg",
+    "mecard/sounds/ambient_sounds/fire-rain-loop.ogg",
+    "mecard/sounds/ambient_sounds/fireflies.ogg",
+    "mecard/sounds/ambient_sounds/firefly-relay.ogg",
+    "mecard/sounds/ambient_sounds/fireworks.ogg",
+    "mecard/sounds/ambient_sounds/flame-pillar.ogg",
+    "mecard/sounds/ambient_sounds/flies-loop.ogg",
+    "mecard/sounds/ambient_sounds/footfall-puffs.ogg",
+    "mecard/sounds/ambient_sounds/footprints.ogg",
+    "mecard/sounds/ambient_sounds/giant-bubbles-loop.ogg",
+    "mecard/sounds/ambient_sounds/giant-monster-shadow-loop.ogg",
+    "mecard/sounds/ambient_sounds/giant-monster-shadow-out.ogg",
+    "mecard/sounds/ambient_sounds/gust.ogg",
+    "mecard/sounds/ambient_sounds/hail-loop.ogg",
+    "mecard/sounds/ambient_sounds/hail-out.ogg",
+    "mecard/sounds/ambient_sounds/head-lamp-loop.ogg",
+    "mecard/sounds/ambient_sounds/head-lamp-out.ogg",
+    "mecard/sounds/ambient_sounds/head-lamp.ogg",
+    "mecard/sounds/ambient_sounds/item-eject.ogg",
+    "mecard/sounds/ambient_sounds/juggling.ogg",
+    "mecard/sounds/ambient_sounds/last-heart-soul.ogg",
+    "mecard/sounds/ambient_sounds/lava-geyser.ogg",
+    "mecard/sounds/ambient_sounds/leaping-fish.ogg",
+    "mecard/sounds/ambient_sounds/leaping-frogs.ogg",
+    "mecard/sounds/ambient_sounds/lightning.ogg",
+    "mecard/sounds/ambient_sounds/lost-coin.ogg",
+    "mecard/sounds/ambient_sounds/marsh-burst.ogg",
+    "mecard/sounds/ambient_sounds/meteor-shower.ogg",
+    "mecard/sounds/ambient_sounds/meteorite.ogg",
+    "mecard/sounds/ambient_sounds/mine-cart-loop.ogg",
+    "mecard/sounds/ambient_sounds/mine-cart-out.ogg",
+    "mecard/sounds/ambient_sounds/party-chatter-loop.ogg",
+    "mecard/sounds/ambient_sounds/perching-bird.ogg",
+    "mecard/sounds/ambient_sounds/pet-pat.ogg",
+    "mecard/sounds/ambient_sounds/petal-storm-loop.ogg",
+    "mecard/sounds/ambient_sounds/petal-storm-out.ogg",
+    "mecard/sounds/ambient_sounds/rain-loop.ogg",
+    "mecard/sounds/ambient_sounds/rain-out.ogg",
+    "mecard/sounds/ambient_sounds/rain-splashes.ogg",
+    "mecard/sounds/ambient_sounds/rockfall.ogg",
+    "mecard/sounds/ambient_sounds/sea-spout.ogg",
+    "mecard/sounds/ambient_sounds/seagulls.ogg",
+    "mecard/sounds/ambient_sounds/shooting-star.ogg",
+    "mecard/sounds/ambient_sounds/shy-wisp.ogg",
+    "mecard/sounds/ambient_sounds/sky-lanterns-loop.ogg",
+    "mecard/sounds/ambient_sounds/sky-lanterns.ogg",
+    "mecard/sounds/ambient_sounds/sky-whale-loop.ogg",
+    "mecard/sounds/ambient_sounds/sky-whale-out.ogg",
+    "mecard/sounds/ambient_sounds/sky-whale.ogg",
+    "mecard/sounds/ambient_sounds/snow-cap.ogg",
+    "mecard/sounds/ambient_sounds/snow-geese-loop.ogg",
+    "mecard/sounds/ambient_sounds/spectre-rise.ogg",
+    "mecard/sounds/ambient_sounds/steam-vent-loop.ogg",
+    "mecard/sounds/ambient_sounds/steam-vent-out.ogg",
+    "mecard/sounds/ambient_sounds/usable-eject.ogg",
+    "mecard/sounds/ambient_sounds/volcano-smoke-loop.ogg",
+    "mecard/sounds/ambient_sounds/weary-sweat-loop.ogg",
+    "mecard/sounds/ambient_sounds/whirl-loop.ogg",
+    "mecard/sounds/ambient_sounds/whistling-hero.ogg",
+    "mecard/sounds/ambient_sounds/wisps.ogg",
+    "mecard/sounds/ambient_sounds/witch-flight-loop.ogg",
+    "mecard/sounds/ambient_sounds/witch-flight.ogg",
     "mecard/sounds/blink.ogg",
     "mecard/sounds/bump.ogg",
     "mecard/sounds/card.wav",
@@ -1831,6 +2055,7 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/sounds/statuses/giant.ogg",
     "mecard/sounds/statuses/healing.ogg",
     "mecard/sounds/statuses/heavy.ogg",
+    "mecard/sounds/statuses/hidden.ogg",
     "mecard/sounds/statuses/iron_shield.ogg",
     "mecard/sounds/statuses/knight.ogg",
     "mecard/sounds/statuses/lucidity.ogg",
@@ -2028,6 +2253,7 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/statuses/giant.png",
     "mecard/statuses/healing.png",
     "mecard/statuses/heavy.png",
+    "mecard/statuses/hidden.png",
     "mecard/statuses/iron_shield.png",
     "mecard/statuses/lucidity.png",
     "mecard/statuses/mark.png",

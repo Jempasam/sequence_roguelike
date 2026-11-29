@@ -1,7 +1,8 @@
 import type { Vector2 } from "../../../base/Vector2"
-import type { Pose, UnitContext } from "../../Action"
+import type { UnitContext } from "../../Action"
 import type { Battle } from "../../Battle"
 import type { SignalKey } from "../../ObserverMap"
+import { Physics, WALL } from "../../physics/Physics"
 import { COLLISION_SLACK, STRIDES_PER_SECOND } from "../../rules"
 import type { Unit } from "../../Unit"
 import { canMove, relocate } from "../relocation/relocate"
@@ -15,44 +16,32 @@ export const WALK_SPEED = 4
 /** How far short of a length a move may add up and still have gone all of it: sums of strides drift. */
 export const TRAVEL_SLACK = 0.001
 
-/**
- * How far a moving unit goes between two checks of what is in its way, in meters. Small enough for a body
- * never to pass through another between two checks.
- */
-const TRAVEL_STEP = 0.05
-
-/** How finely a body already in contact backs out of it, in meters. */
-const BACK_OUT_STEP = 0.01
-
-/** How far beyond the end of a move its way is tried, for a body ending it inside the slack, in meters. */
-const LOOK_AHEAD = 1
-
 /** How fast a unit moved in one go is shown going, in meters per second. */
 const ONE_STRIDE_SPEED = 9
 
-/** Where a move ended, or would end. */
-export interface Trip {
-    /** Where the unit stops. */
-    readonly to: Vector2
-
+/** How far a move went, and what it ran into. */
+export interface Gone {
     /** How far the unit went, in meters. */
     readonly distance: number
 
-    /** The unit it ran into, none when none. */
-    readonly struck: Unit|null
+    /**
+     * Every unit the body of the unit touches as it is stopped, none for a move not stopped: what a collision
+     * befalls. A unit only brushed by a move stopped by a wall is one.
+     */
+    readonly struck: readonly Unit[]
+
+    /** The unit that truly stops it, one of those struck, none for none: a wall is no unit. */
+    readonly obstacle: Unit|null
 }
 
-/** How far a move went, and the unit it ran into, none when none. */
-export interface Gone {
-    readonly distance: number
-    readonly struck: Unit|null
-}
-
-/** Where a body stopped, and how far from where it left. */
-interface StoppedAt {
+/** Where a move ended, or would end. */
+export interface Trip extends Gone {
+    /** Where the unit stops. */
     readonly to: Vector2
-    readonly distance: number
 }
+
+/** How a move that runs into nothing, as one that does not happen, went. */
+const CLEAR = { struck: [], obstacle: null } as const
 
 /**
  * Move a unit along a direction at once, as far as it goes before something is in the way: a wall, a pillar,
@@ -61,19 +50,20 @@ interface StoppedAt {
  * @param forced - Is it moved by another, as a push is, whatever its mobility?
  * @param through - The bodies it goes through, none by default.
  * @param told - What the move is told as, a walk by default.
- * @returns How far it went, and the unit it ran into, none when none.
+ * @returns How far it went, and what it ran into.
  */
 export function move(
     battle: Battle, unit: Unit, direction: Vector2, distance: number, forced = false,
     through: readonly Unit[] = [], told: SignalKey<GlideSignal> = WALKED,
 ): Trip {
-    if(!forced && !canMove(battle, unit)) return { to: unit.position, distance: 0, struck: null }
+    if(!forced && !canMove(battle, unit)) return { to: unit.position, distance: 0, ...CLEAR }
     // What others move, a push, a wind, leaves the scenery where it stands.
-    if(forced && !unit.movable) return { to: unit.position, distance: 0, struck: null }
+    if(forced && !unit.movable) return { to: unit.position, distance: 0, ...CLEAR }
     const trip = spot(battle, unit, unit.position, direction, distance, through)
     if(trip.distance < distance) battle.events.push({ type: "blocked", unit })
-    if(!forced && trip.struck) battle.observers.of(BUMPED).notify({ unit, struck: trip.struck })
-    if(trip.struck) battle.observers.of(COLLIDED).notify({ unit, struck: trip.struck })
+    const { struck } = trip
+    if(!forced && struck.length > 0) battle.observers.of(BUMPED).notify({ unit, struck })
+    if(struck.length > 0) battle.observers.of(COLLIDED).notify({ unit, struck })
     const shift = unit.position.distance(trip.to)
     if(shift > 0) relocate(battle, unit, trip.to, shift / ONE_STRIDE_SPEED, told)
     return trip
@@ -91,6 +81,9 @@ export function move(
  * the slack is tried further: it is blocked too when going on would be, so a move made stride by stride
  * never ends one against what stops the next.
  *
+ * Blocked, it runs into every unit its true body touches at the last point of its way not refused, farther
+ * than where it stops: the unit that blocks it is one, as are those brushed there.
+ *
  * @param through - The bodies it goes through, none by default: walls and the other bodies still block.
  */
 export function spot(
@@ -98,44 +91,24 @@ export function spot(
 ): Trip {
     // Nothing moves while the way is tried: what blocks it is read once.
     const bodies = battle.bodies
-    const scenery = bodies.filter(body => !body.touchable)
-    const { hitbox } = unit
-    const stands = (point: Vector2): Pose => ({ position: point, direction: unit.direction })
-    const overlaps = (body: Unit, point: Vector2, slack: number): boolean => {
-        return hitbox.gap(stands(point), body.hitbox, body) < -slack
-    }
-    const inWall = (point: Vector2): boolean => unit.bounded && hitbox.crossesWalls(stands(point), battle.arena)
-    const clear = (point: Vector2, slack: number): boolean => unit.tangible
-        ? !inWall(point) && !bodies.some(body => {
-            return body !== unit && !through.includes(body) && overlaps(body, point, slack)
-        })
-        : !inWall(point) && !scenery.some(body => body !== unit && overlaps(body, point, slack))
-    const steps = Math.max(1, Math.ceil(distance / TRAVEL_STEP))
-    let reached = from
-    let travelled = 0
-    let contact = clear(from, 0) ? { to: from, distance: 0 } : null
-    const blockedAt = (point: Vector2): Trip => {
-        const struck = battle.touchables.find(other => {
-            return other !== unit && !through.includes(other) && overlaps(other, point, COLLISION_SLACK)
-        }) ?? null
-        return { ...contact ?? backedOut(from, direction, free => clear(free, 0)), struck }
-    }
-    for(let i = 1; i <= steps; i++){
-        const next = from.plus(direction.times(distance * i / steps))
-        if(!clear(next, COLLISION_SLACK)) return blockedAt(next)
-        reached = next
-        travelled = distance * i / steps
-        if(clear(next, 0)) contact = { to: next, distance: travelled }
-    }
-    // LOOK AHEAD //
-    if(distance > 0 && !clear(reached, 0)){
-        for(let ahead = TRAVEL_STEP; ahead <= LOOK_AHEAD; ahead += TRAVEL_STEP){
-            const next = from.plus(direction.times(distance + ahead))
-            if(!clear(next, COLLISION_SLACK)) return blockedAt(next)
-            if(clear(next, 0)) break
-        }
-    }
-    return { to: reached, distance: travelled, struck: null }
+    const others = bodies.filter(body => body !== unit && !through.includes(body))
+    const blockers = unit.tangible ? others : bodies.filter(body => body !== unit && !body.touchable)
+    return Physics.scope(() => {
+        const group = Physics.create({ bodies: blockers, arena: battle.arena })
+        const { to, distance: gone, blockedAt, lastOpen } = Physics.cast(
+            group, unit, from, direction, distance, unit.bounded,
+        )
+        if(!blockedAt || !lastOpen) return { to, distance: gone, ...CLEAR }
+        const strikables = Physics.create({ bodies: others.filter(body => body.touchable) })
+        const { hitbox } = unit
+        // WHAT STOPS IT, WHERE IT COULD NOT STAND //
+        const refused = { position: blockedAt, direction: unit.direction }
+        const found = Physics.overlap(strikables, hitbox, refused, COLLISION_SLACK, false)
+        // WHAT IT RUNS INTO, WHERE IT LAST PASSED //
+        const passed = { position: lastOpen, direction: unit.direction }
+        const struck = Physics.overlapAll(strikables, hitbox, passed)
+        return { to, distance: gone, struck, obstacle: found === WALL ? null : found }
+    })
 }
 
 /** The strides a move of a length of time is made of, at least one. */
@@ -151,7 +124,7 @@ export function strides(seconds: number): number {
  * @param forced - Is it moved by another, whatever its mobility?
  * @param through - The bodies it goes through, none by default.
  * @param told - What the move is told as, a walk by default.
- * @returns How far it went, and the unit it ran into, none when none.
+ * @returns How far it went, and what it ran into.
  */
 export function travel(
     { battle, unit }: UnitContext, direction: Vector2, distance: number, speed = WALK_SPEED, forced = false,
@@ -165,22 +138,12 @@ export function travel(
         for(let done = 0; done < count && unit.alive; done++){
             const moved = move(battle, unit, direction, stride, forced, through, told)
             gone += moved.distance
-            if(moved.distance < stride - TRAVEL_SLACK) return { distance: gone, struck: moved.struck }
+            if(moved.distance < stride - TRAVEL_SLACK){
+                return { distance: gone, struck: moved.struck, obstacle: moved.obstacle }
+            }
         }
-        return { distance: gone, struck: null }
+        return { distance: gone, ...CLEAR }
     } finally {
         battle.glide.tell()
     }
-}
-
-/**
- * Where a body overlapping an obstacle by less than the slack stops, blocked: backed along its way until it
- * touches nothing, or where it stood when it cannot be. Backing is not going: its distance is none.
- */
-function backedOut(from: Vector2, direction: Vector2, clear: (point: Vector2) => boolean): StoppedAt {
-    for(let back = BACK_OUT_STEP; back <= COLLISION_SLACK; back += BACK_OUT_STEP){
-        const to = from.minus(direction.times(back))
-        if(clear(to)) return { to, distance: 0 }
-    }
-    return { to: from, distance: 0 }
 }

@@ -46,7 +46,7 @@ export interface Shoved extends Gone {
 }
 
 /** How a shove that moves nobody goes. */
-const UNMOVED: Shoved = { distance: 0, struck: null, stopped: false }
+const UNMOVED: Shoved = { distance: 0, struck: [], obstacle: null, stopped: false }
 
 /**
  * Shove a unit along a direction, whatever its mobility, hurting nobody. What others cannot move, the
@@ -66,7 +66,8 @@ export function shove(
         const gone = atOnce
             ? move(battle, target, direction, distance, true, through, SHOVED)
             : travel({ battle, unit: target }, direction, distance, speed, true, through, SHOVED)
-        return { distance: gone.distance, struck: gone.struck, stopped: gone.distance < distance - TRAVEL_SLACK }
+        const { distance: went, struck, obstacle } = gone
+        return { distance: went, struck, obstacle, stopped: went < distance - TRAVEL_SLACK }
     } finally {
         target.shoving = shoving
     }

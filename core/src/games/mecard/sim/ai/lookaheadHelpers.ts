@@ -1,10 +1,14 @@
 import type { Battle } from "../battle/Battle"
+import { isLost } from "../battle/sight/sight"
 import type { Team } from "../battle/Team"
 import type { Unit } from "../battle/Unit"
+import { playedUnlimited } from "../card/Card"
 import type { Card } from "../card/Card"
-import type { CardChain } from "../card/CardChain"
+import { CardChain } from "../card/CardChain"
+import type { StatusType } from "../status/Status"
+import type { Removable } from "../base/Observable"
 
-import { DeckAi } from "./Bot"
+import { DeckAi, deckChain } from "./Bot"
 import { SECRET_CARD } from "../card/subs/SecretCard"
 import { loadBattle, saveBattle, savedCard } from "../save/battleSave"
 
@@ -15,6 +19,93 @@ import type { BattlePlan } from "./UnitController"
 
 /** What guesses a unit to play its hand from left to right, when its own AI cannot be asked. */
 const DECK = new DeckAi()
+
+/** What a card in hand, a status or a process weighs in a chain tried on a copy: a tenth of a heart. */
+export const NUDGE = 0.1
+
+/** What using a usable costs in a chain tried on a copy: below anything else, so any good it does wins. */
+export const USABLE_COST = 0.01
+
+/** The most rounds of a status that count in what it is worth: a longer one weighs as much as this. */
+const STATUS_CAP = 5
+
+/**
+ * What a status gained by a unit is worth, by what it is to the unit and whose the unit is: a bonus for a
+ * positive one on an ally and a negative one on a foe, a cost the other way round.
+ */
+export const STATUS_SIDES = {
+    ally: { positive: 1, neutral: 0.5, negative: -1 },
+    foe: { positive: -1, neutral: 0, negative: 1 },
+} as const
+
+/**
+ * What a status of a level lasts is worth, in {@link NUDGE}: nothing up to `threshold` rounds, a unit more
+ * for each round after, up to {@link STATUS_CAP} of them.
+ */
+function lasting(level: number, threshold: number): number {
+    return NUDGE * Math.min(Math.max(level - threshold, 0), STATUS_CAP)
+}
+
+/**
+ * Weigh the status of any unit of a copy of a battle, gained while an ally of a unit acts (the unit itself at
+ * first, for its usables): by how long it lasts, a bonus or a cost by its polarity and whose unit it is
+ * ({@link STATUS_SIDES}). Called before the usables are used and the round played.
+ *
+ * @param mine - The unit that weighs, in the copy.
+ * @param threshold - Rounds a status must last for the first one to count.
+ * @param add - Told each amount, as it is gained.
+ * @returns What listens to the copy, to remove once the battle tried is over.
+ */
+export function watchStatuses(
+    copy: Battle, mine: Unit, threshold: number, add: (amount: number) => void,
+): Removable[] {
+    const levels = new Map<Unit, Map<StatusType, number>>()
+    for(const each of copy.units){
+        levels.set(each, new Map([...each.statuses].map(([type, status]) => [type, status.level])))
+    }
+    let acting: Unit|null = mine
+    const gained = (holder: Unit, type: StatusType, level: number): void => {
+        const held = levels.get(holder) ?? new Map<StatusType, number>()
+        levels.set(holder, held)
+        const before = held.get(type) ?? 0
+        held.set(type, level)
+        if(level <= before || !acting || acting.team !== mine.team) return
+        const side = STATUS_SIDES[holder.team === mine.team ? "ally" : "foe"]
+        add(side[type.polarity] * (lasting(level, threshold) - lasting(before, threshold)))
+    }
+    return [
+        copy.signals.cardActivated.add(({ unit: actor }) => { acting = actor }),
+        copy.signals.statusAdded.add(({ unit: holder, type, level }) => gained(holder, type, level)),
+        copy.signals.statusLeveled.add(({ unit: holder, type, level }) => gained(holder, type, level)),
+    ]
+}
+
+/** What a unit plays when it only reads its hand from left to right, the secret card left out. */
+export function deckPlan(unit: Unit): BattlePlan {
+    return { chain: deckChain(unit, known(unit.hand)) }
+}
+
+/**
+ * Play the round after the one a copy just played: every unit given a plan, each deciding before any commits.
+ */
+export function playNextRound(copy: Battle, planOf: (copy: Battle, unit: Unit) => BattlePlan): void {
+    copy.startRound()
+    const units = [...copy.initiative]
+    const plans = units.map(each => planOf(copy, each))
+    units.forEach((each, at) => copy.commitPlan(each, plans[at]))
+    copy.endPreparation()
+    copy.playRound()
+}
+
+/**
+ * The cards a unit may play from its hand this round: its hand, and those of its chain not played unlimited,
+ * the secret card left out.
+ */
+export function handCards(unit: Unit, battle: Battle): Card[] {
+    const plan = battle.planOf(unit)?.cards ?? []
+    const free = playedUnlimited(plan, unit.unlimited)
+    return known([...plan.filter((_, index) => !free[index]), ...unit.hand])
+}
 
 /** The cards a lookahead may play of some: all but the secret card, which it never plays. */
 export function known(cards: readonly Card[]): Card[] {
@@ -119,6 +210,11 @@ export function guessOthers(view: Battle, mine: Unit, level: number, memo: Predi
     const plans = new Map<number, BattlePlan>()
     for(const other of view.initiative) {
         if(other === mine || view.planOf(other)) continue
+        // A unit lost to the view is not guessed: nobody knows where it stands, and it plays nothing here.
+        if(isLost(other)){
+            plans.set(view.units.indexOf(other), { chain: new CardChain() })
+            continue
+        }
         let plan: BattlePlan|null = null
         try {
             plan = memo.planOf(view, other, level)

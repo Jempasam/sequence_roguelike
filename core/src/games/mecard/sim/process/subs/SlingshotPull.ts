@@ -20,8 +20,8 @@ export const SLINGSHOT_METERS_PER_HEART = 2
 
 /**
  * A unit tied to a slingshot: as the round ends, it is flown toward the slingshot, and past it, for twice the
- * distance that parted them. The unit it runs into is pushed the same way for the same distance, and both
- * pay a heart for each meters of the flight a collision cut short.
+ * distance that parted them. Each unit it runs into is pushed the same way for the same distance, and for
+ * each of those collisions both pay a heart for each meters of the flight it cut short.
  */
 export class SlingshotPull extends AbstractProcess {
 
@@ -33,7 +33,7 @@ export class SlingshotPull extends AbstractProcess {
         super("lance-pierre", visual("processes/hook", { color: [0.85, 0.7, 0.45] }),
             [
                 "À la fin du ", BATTLE_ROUND, ", est propulsé vers le lance-pierre sur le double de la distance qui le",
-                " sépare de lui : l'unité touchée est repoussée de même, 1 dégât par 2 m de collision.",
+                " sépare de lui : chaque unité touchée est repoussée de même, 1 dégât par 2 m de collision.",
             ],
         )
     }
@@ -61,7 +61,7 @@ export class SlingshotPull extends AbstractProcess {
             if(way){
                 const asked = toward.length * SLINGSHOT_FACTOR
                 const trip = Walk.move(battle, unit, way, asked, true)
-                if(trip.struck) hit(battle, unit, trip.struck, way, asked, asked - trip.distance)
+                for(const struck of trip.struck) hit(battle, unit, struck, way, asked, asked - trip.distance)
             }
         }
         battle.vanish(slingshot)

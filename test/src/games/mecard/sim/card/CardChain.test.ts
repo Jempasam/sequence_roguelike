@@ -55,6 +55,25 @@ describe("CardChain.problems", () => {
     })
 })
 
+describe("CardChain.hasActionLeft", () => {
+    test("no card, an element alone → none", () => {
+        expect(chain().hasActionLeft()).toBe(false)
+        expect(chain(FIRE).hasActionLeft()).toBe(false)
+    })
+
+    test("an action after a card missing its input → one, the cursor left where it is", () => {
+        const row = chain(SPELL, STEP)
+        expect(row.hasActionLeft()).toBe(true)
+        expect(row.cursor).toBe(0)
+    })
+
+    test("the cursor past the last action → none", () => {
+        const row = chain(STEP, FIRE)
+        row.cursor = 1
+        expect(row.hasActionLeft()).toBe(false)
+    })
+})
+
 describe("resolve", () => {
     test("repeat ×2 of an attack → 1 step, the attack played twice in it", () => {
         expect(resolve([REPEAT_2, SLASH], drawing(0)).chain.actionsLeft()).toHaveLength(1)

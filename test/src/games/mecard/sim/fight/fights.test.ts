@@ -373,6 +373,25 @@ describe("the ghost fight", () => {
         expect(run.heroes).toHaveLength(2)
     })
 
+    test("a game written with every heart empty → its ghosts start alive in the fight", () => {
+        const past = startedRun(2)
+        past.travel.depth = 2
+        for(const hero of past.heroes) for(const heart of hero.hearts) heart.isEmpty = true
+        const run = startedRun(1, undefined, undefined, [ghostOfEntry(historyEntry(past, 2, 0))])
+        const fight = GHOST_FIGHT.create(run, { layer: 5, across: 0.5 })
+        const foes = fight.battle.units.filter(unit => unit.team === run.monstersTeam)
+        expect(foes.length).toBeGreaterThan(0)
+        expect(foes.every(unit => unit.alive)).toBe(true)
+    })
+
+    test("a game with an empty party → never available, never drawn", () => {
+        const empty: Ghost = { depth: 2, party: () => [] }
+        expect(GHOST_FIGHT.available?.({ depth: 2, ghosts: [empty] })).toBe(false)
+        const run = startedRun(1, undefined, undefined, [empty])
+        const fight = GHOST_FIGHT.create(run, { layer: 5, across: 0.5 })
+        expect(fight.battle.units.every(unit => unit.team !== run.monstersTeam)).toBe(true)
+    })
+
     test("made on a high floor → the ghosts stand as they fell, with no power", () => {
         const run = startedRun(1, undefined, undefined, [ghostOf(2)])
         run.travel.enterFloor(ALL_FLOORS[0].create(9))

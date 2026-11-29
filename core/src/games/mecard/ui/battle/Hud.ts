@@ -87,6 +87,9 @@ const HIGHLIGHT = new Color(0.75, 0.4, 0.2, 0.55)
 /** The outline of the sprite of the unit selected or highlighted. */
 const PICTURE_EDGE = new Color(1, 1, 1)
 
+/** What the picture of a unit the players do not see is multiplied by. */
+const UNSEEN_TINT = new Color(0.4, 0.4, 0.45, 0.7)
+
 /** How fast the list of the units goes to the unit followed, in virtual pixels per second. */
 const FOLLOW_SPEED = 240
 
@@ -150,6 +153,9 @@ export interface HudHost {
 
     /** May the players not plan a unit? */
     isLocked(unit: Unit): boolean
+
+    /** Does a unit show on the arena? One the players do not see is listed all the same, told apart. */
+    isSeen(unit: Unit): boolean
 
     /** Hear that the pointer came over what stands for a unit in the panels, or left it. */
     hoverUnit(unit: Unit, over: boolean): void
@@ -618,6 +624,8 @@ export class Hud {
             const head = new Box("row", { gap: 2, align: "center" })
             const steps = mode === "playing" ? ` [${shown?.steps ?? 0}]` : ""
             head.add(this.#label(`${unit.name}${steps}`, colorOf(unit)))
+            const seen = this.host.isSeen(unit)
+            if(!seen) head.add(this.#label("hors de vue", DIM_TEXT))
             const hearts = this.#hearts(unit)
             const crowded = unit.hearts.maxHearts > HEARTS_BESIDE_NAME
             if(!crowded) head.add(hearts)
@@ -641,6 +649,7 @@ export class Hud {
             else if(showing === "chain" || showing === "plan") block.add(this.#scrolled(unit, this.#looked(unit, roots, "mini")))
             column.add(this.#standingFor(unit, withPicture(this.host.sprites, unit.sprite, block, 2, 1, image => {
                 if(unit === this.host.active) image.edge = PICTURE_EDGE
+                if(!seen) image.tint = UNSEEN_TINT
                 this.#pictures.set(unit, [...this.#pictures.get(unit) ?? [], image])
             })))
         })

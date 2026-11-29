@@ -18,7 +18,7 @@ export class Frenzy extends RoundStatus {
     protected plug({ battle, unit }: UnitContext): Observer[] {
         return [unit.stepStarted.add(() => {
             let closest: { distance: number, toward: typeof unit.direction }|null = null
-            for(const other of battle.living){
+            for(const other of battle.seenBy(unit.team, battle.living)){
                 if(other === unit) continue
                 const offset = other.position.minus(unit.position)
                 const toward = offset.normalized

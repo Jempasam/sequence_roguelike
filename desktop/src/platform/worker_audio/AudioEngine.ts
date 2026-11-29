@@ -12,6 +12,12 @@ const STAGES: Record<StageMethod, (voice: number, ...args: number[]) => void> = 
     distortion: engine.stage_distortion,
 }
 
+/** A voice of the engine: its place, and its age, which tells it from the one that takes its place. */
+export interface EngineVoice {
+    readonly index: number
+    readonly age: number
+}
+
 /**
  * The audio engine written in C, as TypeScript uses it: sounds are kept, played through stages, and
  * rendered in blocks of interleaved stereo float samples.
@@ -53,12 +59,23 @@ export class AudioEngine {
         return id
     }
 
-    /** Play a sound once, through some stages and at a volume. */
-    public play(sound: number, volume: number, stages: readonly StageCall[]): void {
+    /**
+     * Play a sound through some stages and at a volume: once, or until it is stopped when it loops.
+     *
+     * @returns Which voice sounds it, to stop it with, or none when the sound is unknown.
+     */
+    public play(sound: number, volume: number, stages: readonly StageCall[], loop = false): EngineVoice|null {
         const voice = engine.voice_open(sound, volume)
-        if(voice < 0) return
+        if(voice < 0) return null
+        if(loop) engine.voice_loop(voice)
         for(const { method, args } of stages) STAGES[method](voice, ...args)
         engine.voice_start(voice)
+        return { index: voice, age: engine.voice_age(voice) }
+    }
+
+    /** Fade a voice out then end it. Nothing happens when its place is another voice's by now. */
+    public stop({ index, age }: EngineVoice): void {
+        engine.voice_stop(index, age)
     }
 
     /**

@@ -1,6 +1,7 @@
 import type { Painter } from "../../../../../engine/gpu"
 import { MAX_STEP, ParticleSystem } from "../../../../../engine/particles"
 import type { Random } from "../../../../../engine/particles"
+import type { Observable } from "../../../../../lifetime"
 import type { AmbientContext } from "./AmbientContext"
 import type { AmbientEffect } from "./AmbientEffect"
 import type { AmbientOutcome } from "./AmbientPool"
@@ -49,6 +50,12 @@ export class Ambient {
         this.#effects = runAmbient(random, report)
     }
 
+
+    /** An effect starts, told with it. */
+    public get started(): Observable<AmbientEffect> { return this.#effects.started }
+
+    /** An effect ends, over or stopped, told with it. */
+    public get ended(): Observable<AmbientEffect> { return this.#effects.ended }
 
     /** Are there particles alive? */
     public get active(): boolean {

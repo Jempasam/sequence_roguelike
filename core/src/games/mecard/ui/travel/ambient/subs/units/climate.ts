@@ -24,7 +24,7 @@ const COLD_BREATH = sceneEffect({
 const SNOW_CAP = sceneEffect({
     id: "snow-cap", category: "unit", needs: ["COLD"], outdoors: true, weight: 3,
     scene: cap({
-        among: bodies, grain: { colors: [0xffffff, 0xdfefff], size: [2, 3] }, gathering: 5, duration: 8,
+        among: bodies, grain: { colors: [0xffffff, 0xdfefff], size: [2, 3] }, gathering: [3, 8], duration: 20,
     }),
 })
 

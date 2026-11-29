@@ -1,4 +1,6 @@
 import { Vector2 } from "../base/Vector2"
+import { ArenaTemplate } from "../arena/ArenaTemplate"
+import { layWalls } from "../arena/walls"
 import { Arena } from "../battle/Arena"
 import { Battle } from "../battle/Battle"
 import type { Unit } from "../battle/Unit"
@@ -13,6 +15,9 @@ import type { Run } from "../run/Run"
 
 import type { Fight, FightResult, MonsterPose } from "./Fight"
 import type { FightType } from "./FightType"
+
+/** How many spots the monsters of a fight in a shaped arena are given to start on. */
+const MAX_SHAPED_MONSTERS = 12
 
 /**
  * The fight of the party against some monsters, in an arena with the hazards its type lays out, every
@@ -40,8 +45,18 @@ export class StandardFight implements Fight {
         place: Spot,
     ){
         const { rng, heroesTeam, monstersTeam, heroes } = run
-        const starts = partyStarts(heroes.length)
-        const battle = new Battle(new Arena(ARENA_SIZE, ARENA_SIZE), rng.int(2 ** 31))
+        const shape = type.arena
+        const arena = shape
+            ? Arena.shaped(new ArenaTemplate(shape.rows), shape.look ?? null)
+            : new Arena(ARENA_SIZE, ARENA_SIZE)
+        const { template } = arena
+        const starts = template ? template.starts(true, heroes.length) : partyStarts(heroes.length)
+        const monsterStarts = template ? template.starts(false, MAX_SHAPED_MONSTERS) : []
+        const monsterStartAt = (index: number): Vector2 => {
+            return template ? monsterStarts[index] ?? template.middle() : monsterStart(index)
+        }
+        const battle = new Battle(arena, rng.int(2 ** 31))
+        layWalls(battle)
         battle.bot = run.bot
         heroes.forEach((hero, index) => {
             const unit = battle.add(heroSpec(hero, heroesTeam, starts[index], Vector2.UP))
@@ -56,7 +71,7 @@ export class StandardFight implements Fight {
             const unit = battle.add({
                 name: fighter.name, sprite: fighter.sprite, team: monstersTeam,
                 controller: pose.controller ?? "bot",
-                position: pose.position ?? monsterStart(index), direction: pose.direction ?? Vector2.DOWN,
+                position: pose.position ?? monsterStartAt(index), direction: pose.direction ?? Vector2.DOWN,
                 hearts: fighter.hearts, decks: fighter.decks, unlimited: fighter.unlimited, items: fighter.items,
                 usables: fighter.usables, bases: { showChain: true, showHand: true, ...fighter.bases },
             })
@@ -70,7 +85,7 @@ export class StandardFight implements Fight {
                 const index = placed++
                 monsters.push(monster)
                 const foe = foeOf(monster, `${monster.name} ${monsters.length}`, level)
-                const position = pose.position ?? monsterStart(index)
+                const position = pose.position ?? monsterStartAt(index)
                 const unit = battle.add({
                     ...heroSpec(foe, monstersTeam, position, pose.direction ?? Vector2.DOWN),
                     controller: pose.controller ?? "bot",

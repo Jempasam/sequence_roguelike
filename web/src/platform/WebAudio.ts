@@ -1,7 +1,10 @@
-import type { AudioPort, AudioStage, BiquadKind, PlayOptions, Sound } from "@game/core"
+import type { AudioPort, AudioStage, BiquadKind, PlayOptions, Sound, Voice } from "@game/core"
 
 /** How many points the curve of a distortion holds. */
 const CURVE_POINTS = 1024
+
+/** How long a voice stopped takes to fade out, in seconds. */
+const FADE_OUT = 0.08
 
 /** A sound the browser decoded. */
 class WebSound implements Sound {
@@ -50,12 +53,13 @@ export class WebAudio implements AudioPort {
         return this.context.decodeAudioData(bytes.slice().buffer).then(buffer => new WebSound(buffer))
     }
 
-    public play(sound: Sound, { volume, stages }: PlayOptions): void {
+    public play(sound: Sound, { volume, stages, loop = false }: PlayOptions): Voice {
         if(!(sound instanceof WebSound)) throw new Error("This sound was not decoded by the browser audio.")
         const { context } = this
         void context.resume()
         const source = context.createBufferSource()
         source.buffer = sound.buffer
+        source.loop = loop
         const master = context.createGain()
         master.gain.value = volume
         let last: AudioNode = source
@@ -67,6 +71,18 @@ export class WebAudio implements AudioPort {
         last.connect(master)
         master.connect(context.destination)
         source.start()
+        let stopped = false
+        return {
+            stop: () => {
+                if(stopped) return
+                stopped = true
+                const now = context.currentTime
+                master.gain.cancelScheduledValues(now)
+                master.gain.setValueAtTime(master.gain.value, now)
+                master.gain.linearRampToValueAtTime(0, now + FADE_OUT)
+                source.stop(now + FADE_OUT)
+            },
+        }
     }
 
     public biquad(kind: BiquadKind, frequency: number, quality: number, gain: number): AudioStage {

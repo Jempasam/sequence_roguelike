@@ -65,7 +65,10 @@ export class Vector2 {
 
     /** How far another point lies. */
     public distance(other: Vector2): number {
-        return other.minus(this).length
+        // THE LENGTH OF THE MOVE TO IT, WITHOUT MAKING THE MOVE //
+        const x = other.x - this.x
+        const y = other.y - this.y
+        return Math.sqrt(x * x + y * y)
     }
 
     /** The dot product: the length of the other along this one, when this one is a meter long. */

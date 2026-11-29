@@ -467,8 +467,8 @@ const ATTRIBUTE_VALUE: Arg<MecardContext, number|boolean> = {
             if(["non", "false", "0"].includes(lower)) return false
             return new Error("La valeur : oui ou non.")
         }
-        const value = Number(word)
-        return Number.isFinite(value) ? value : new Error("La valeur : un nombre.")
+        const value = word.toLowerCase() === "infini" ? Infinity : Number(word)
+        return Number.isFinite(value) || value === Infinity ? value : new Error("La valeur : un nombre.")
     },
 }
 
@@ -770,6 +770,19 @@ function battleCommands(): Record<string, Command<MecardContext, unknown>> {
                     ctx.playBattle(type.create(ctx.run, { layer: 0, across: 0.5 }).battle)
                     ctx.print(`Combat : ${type.name}.`)
                 }),
+            fog: group("battle fog", "le brouillard de guerre : les obstacles font de l'ombre.", {
+                on: command("battle fog on : les piliers, murs et arbres cachent ce qui est derrière.", [],
+                    (ctx: MecardContext) => {
+                        ctx.battle.fog = true
+                        ctx.print("Brouillard de guerre. La portée et l'angle de vue se règlent avec attr set.")
+                        ctx.refresh()
+                    }),
+                off: command("battle fog off : les obstacles ne cachent plus rien.", [], (ctx: MecardContext) => {
+                    ctx.battle.fog = false
+                    ctx.print("Plus de brouillard de guerre.")
+                    ctx.refresh()
+                }),
+            }),
             win: command("battle win : tue les ennemis qui décident de la victoire.", [], (ctx: MecardContext) => {
                 endBy(ctx, unit => !isAlly(ctx, unit))
                 ctx.print("Les ennemis sont tombés.")

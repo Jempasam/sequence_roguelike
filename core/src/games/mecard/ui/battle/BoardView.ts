@@ -6,12 +6,16 @@ import { TextLayout } from "../../../../engine/text"
 import type { BitmapFont } from "../../../../engine/text"
 import * as Areas from "../../sim/battle/area/Areas"
 import { Vector2 } from "../../sim/base/Vector2"
+import { isArenaWall } from "../../sim/arena/walls"
+import { arenaKey } from "../look/visualPath"
 import { Disk } from "../../sim/battle/hitbox/Disk"
 import type { Hitbox } from "../../sim/battle/hitbox/Hitbox"
 import type { Indicator } from "../../sim/battle/preview/Preview"
 import type { Battle } from "../../sim/battle/Battle"
 import type { Unit } from "../../sim/battle/Unit"
 
+import { BattleSight } from "./BattleSight"
+import { Fog } from "./Fog"
 import { colorOf, NOTICE_EDGE } from "../look/colors"
 import { frameSprite } from "../look/FxSprites"
 import type { FxResolved } from "../look/FxSprites"
@@ -47,10 +51,18 @@ const ARROW_HEAD = 5
 /** The ink of the grid, as the paths of the map of the journey. */
 const GRID = new Color(0.3, 0.2, 0.13, 0.35)
 const INK = new Color(0.1, 0.06, 0.03)
+
+/** The floor and the walls of a shaped arena that has no picture. */
+const SHAPE_FLOOR = new Color(0.55, 0.45, 0.32, 0.55)
+const SHAPE_WALL = new Color(0.2, 0.14, 0.1)
 const NOTICED = NOTICE_EDGE
 
 /** The dot of a hazard in the tactical view. */
 const TACTICAL_MARK = new Color(1, 1, 1, 0.6)
+
+/** The edge of the zone the unit hovered sees, and how thick it is in pixels. */
+const FIELD_EDGE = new Color(1, 0.93, 0.7, 0.8)
+const FIELD_THICKNESS = 1
 
 /** The color of the hitbox of a thing without a team: pillars, walls, the ground. */
 const NEUTRAL = new Color(1, 1, 1)
@@ -149,6 +161,12 @@ export class BoardView {
     /** Is the arena drawn as a plan: no shade, no picture, each body as its disc alone? */
     public tactical = false
 
+    /** What the players see: what it does not show is neither drawn nor clicked. All shows until updated. */
+    public readonly sight = new BattleSight()
+
+    /** The fog of war laid over the ground, prepared before each frame from what is seen. */
+    public readonly fog = new Fog()
+
     constructor(
         font: BitmapFont, white: Sprite,
 
@@ -231,6 +249,7 @@ export class BoardView {
         let best = Infinity
         for(const shown of this.scene.living){
             const { unit } = shown
+            if(!this.sight.seen(unit)) continue
             const onBody = unit.hitbox.gapToDisk(shown, new Disk(1 / meter), { position: at, direction: shown.direction }) <= 0
             const onZone = unit.zone !== null && Areas.checkPoint(unit.zone, at)
             if(!onBody && !onZone) continue
@@ -251,10 +270,16 @@ export class BoardView {
         // The shapes are cut from the white of the font texture, so they batch with the letters.
         painter.setWhitePixel(this.#white)
         this.#drawFloor(painter, battle)
-        this.#drawHazards(painter)
+        const sighted = this.scene.living.map(shown => this.#sighted(shown))
+        const showing = sighted.filter(shown => shown.opacity > 0 && !isArenaWall(shown.unit))
+        this.#drawHazards(painter, showing)
+        // Over the ground, under whoever stands on it.
+        painter.setBlend("alpha")
+        this.fog.draw(painter, this.#left, this.#top)
+        painter.setBlend("cutout")
         // The shades and the hitboxes lie under the sprites, which stand on them.
         const { width, height } = battle.arena
-        const standing = drawOrder(this.scene.living)
+        const standing = drawOrder(showing)
         painter.push()
         painter.clip(this.#left, this.#top, width * this.#meter, height * this.#meter)
         painter.setBlend("alpha")
@@ -266,8 +291,11 @@ export class BoardView {
         painter.clip(this.#left, this.#top, width * this.#meter, height * this.#meter)
         painter.setBlend("alpha")
         for(const strike of this.scene.strikes) this.#drawStrike(painter, strike)
-        for(const impact of this.scene.impacts) this.#drawImpact(painter, impact)
+        for(const impact of this.scene.impacts){
+            if(this.sight.seen(impact.unit)) this.#drawImpact(painter, impact)
+        }
         painter.setBlend("alpha")
+        this.#drawField(painter)
         for(const shown of this.scene.indicators) this.#drawIndicator(painter, shown, 1)
         for(const indicator of this.indicators) this.#drawIndicator(painter, indicator, 1)
         this.#drawNotice(painter)
@@ -289,6 +317,28 @@ export class BoardView {
 
     /** The size of the arena fitted, in meters. */
     #size = { width: 0, height: 0 }
+
+    /** A unit of the scene as the players see it: faded as it goes out of sight, lit as it comes back. */
+    #sighted(shown: SceneUnit): SceneUnit {
+        const opacity = this.sight.opacity(shown.unit) * shown.opacity
+        const flash = Math.max(shown.flash, this.sight.flash(shown.unit))
+        return opacity === shown.opacity && flash === shown.flash ? shown : { ...shown, opacity, flash }
+    }
+
+    /** Outline the zone the unit hovered sees, when something limits the sight of its team. */
+    #drawField(painter: Painter): void {
+        const unit = this.highlighted
+        const field = unit ? this.sight.fields?.get(unit) : undefined
+        const shown = unit ? this.scene.of(unit) : undefined
+        if(!field || !shown) return
+        // All around, the first point, the eye, is no corner of the outline.
+        const points = (shown.sightAngle >= 360 ? field.slice(1) : field).map(point => {
+            const [x, y] = this.#pixels(point)
+            return { x, y }
+        })
+        painter.setTint(FIELD_EDGE)
+        painter.multiLine(points, FIELD_THICKNESS, true)
+    }
 
     /**
      * What lies under a unit: its shade, then its hitbox, the exact shape it is hit and clicked by, seen through,
@@ -358,7 +408,7 @@ export class BoardView {
         for(const { from, to, visual } of this.scene.tethers){
             const a = this.scene.of(from)
             const b = this.scene.of(to)
-            if(!a?.alive || !b?.alive) continue
+            if(!a?.alive || !b?.alive || !this.sight.seen(from) || !this.sight.seen(to)) continue
             const [ax, ay] = this.#pixels(a.position)
             const [bx, by] = this.#pixels(b.position)
             painter.setTint(this.#coloredBy(visual, 1))
@@ -368,7 +418,38 @@ export class BoardView {
         }
     }
 
+    /**
+     * The look of a shaped arena: its picture stretched over its box and the margin of its template, the
+     * walls drawn by the cells when it has none, so a wall is never invisible.
+     */
+    #drawShape(painter: Painter, battle: Battle): void {
+        const { template, look, width, height } = battle.arena
+        if(!template) return
+        const meter = this.#meter
+        const picture = look ? this.sprites.of(look.with({ visual: arenaKey(look.visual) })) : null
+        painter.setBlend("alpha")
+        if(picture && look){
+            const { left, top, right, bottom } = template.margin
+            painter.setTint(this.#coloredBy(look, 1))
+            painter.push()
+            painter.translate(this.#left - left * meter, this.#top - top * meter)
+            painter.scale((width + left + right) * meter / picture.width, (height + top + bottom) * meter / picture.height)
+            painter.sprite(picture, 0, 0)
+            painter.pop()
+            painter.setBlend("cutout")
+            return
+        }
+        painter.setTint(SHAPE_FLOOR)
+        painter.rect(this.#left, this.#top, width * meter, height * meter)
+        painter.setTint(SHAPE_WALL)
+        for(const wall of template.walls()){
+            painter.rect(this.#left + wall.x * meter, this.#top + wall.y * meter, wall.width * meter, wall.height * meter)
+        }
+        painter.setBlend("cutout")
+    }
+
     #drawFloor(painter: Painter, battle: Battle): void {
+        this.#drawShape(painter, battle)
         const { width, height } = battle.arena
         const meter = this.#meter
         // No floor of its own: the paper under the arena shows, the grid lying on it.
@@ -414,14 +495,15 @@ export class BoardView {
      * The bodies lying on the ground, under those standing: each as its picture, or as a dot of the color its
      * visual gives where it has none.
      */
-    #drawHazards(painter: Painter): void {
-        for(const shown of this.scene.living){
-            const { unit, position } = shown
+    #drawHazards(painter: Painter, showing: readonly SceneUnit[]): void {
+        for(const shown of showing){
+            const { unit, position, opacity } = shown
             if(!unit.zone) continue
             const [x, y] = this.#pixels(position)
             if(this.tactical){
                 painter.setBlend("alpha")
-                painter.setTint(TACTICAL_MARK)
+                const { r, g, b, a } = TACTICAL_MARK
+                painter.setTint(this.#faded.set(r, g, b, a * opacity))
                 painter.circle(x, y, Math.max(3, unit.radius * this.#meter))
                 painter.setBlend("cutout")
                 continue
@@ -431,14 +513,14 @@ export class BoardView {
                 const [r, g, b] = unit.sprite.color
                 this.#drawShade(painter, shown, unit.hitbox)
                 painter.setBlend("alpha")
-                painter.setTint(this.#faded.set(r, g, b, 1))
+                painter.setTint(this.#faded.set(r, g, b, opacity))
                 painter.circle(x, y, 3)
                 painter.setBlend("cutout")
                 continue
             }
             this.#drawShade(painter, shown, unit.hitbox)
             painter.setBlend("alpha")
-            painter.setTint(this.#coloredBy(unit.sprite, 1))
+            painter.setTint(this.#coloredBy(unit.sprite, opacity))
             const scale = this.#spriteScale(1)
             painter.push()
             const left = Math.round(x - sprite.width * scale / 2)
@@ -526,7 +608,7 @@ export class BoardView {
     #drawNotice(painter: Painter): void {
         const notice = this.scene.notice
         const shown = notice ? this.scene.of(notice.unit) : undefined
-        if(!notice || !shown) return
+        if(!notice || !shown || !this.sight.seen(notice.unit)) return
         const [cx, cy] = this.#pixels(shown.position)
         const radius = shown.unit.radius * this.#meter + 2
         const edge = Array.from({ length: HITBOX_SIDES }, (_, side) => {

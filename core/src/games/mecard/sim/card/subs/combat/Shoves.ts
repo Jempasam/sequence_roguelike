@@ -182,7 +182,7 @@ function rammed(battle: Battle, unit: Unit, target: Unit, stop: Pose): ViolentSh
 }
 
 export const BATTERING_RAM = new ActionCard("Bélier", [
-    WALK.as("Fonce"), " de ", RAM_LENGTH, "×", AGILITE, " ", DISTANCE, " devant. La première ", UNIT, " rencontrée est ",
+    WALK.as("Fonce"), " de ", RAM_LENGTH, "×", AGILITE, " ", DISTANCE, " devant. Chaque ", UNIT, " percutée est ",
     VIOLENT_PUSH.as("poussée violemment"), " sur ", PROJECTION_DISTANCE, "×", PORTEE, " ", DISTANCE,
     ", dans l'axe du choc. Choc : ", IMPACT_DAMAGE, "+", FORCE, " ", DamageType.PHYSICAL, ".",
 ], Rarity.RARE, {
@@ -190,11 +190,13 @@ export const BATTERING_RAM = new ActionCard("Bélier", [
         const { battle, unit } = ctx
         const length = RAM_LENGTH * unit.stats.move.value
         const gone = Walk.travel(ctx, unit.direction, length)
-        if(!gone.struck){
+        if(gone.struck.length === 0){
             hold(battle, WORD_TIME, [Previews.label(unit.position, "personne percutée", NOTE_COLOR)])
             return
         }
-        Pushing.shoveViolently(rammed(battle, unit, gone.struck, unit))
+        // EVERY WAY READ BEFORE THE FIRST PUSH MOVES ANYONE //
+        const pushes = gone.struck.map(target => rammed(battle, unit, target, unit))
+        for(const push of pushes) Pushing.shoveViolently(push)
     },
     preview: ({ battle, unit, pose }) => {
         const length = RAM_LENGTH * unit.stats.move.value
@@ -202,8 +204,9 @@ export const BATTERING_RAM = new ActionCard("Bélier", [
         const run = Previews.arrow([pose.position, trip.to], MOVE_WIDTH, CONTROL_COLOR)
         const landing = { position: trip.to, direction: pose.direction }
         const disc = Previews.body(unit, trip.to, pose.direction)
-        if(!trip.struck) return Previews.still(landing, run, disc)
-        const pushed = Pushing.violentShoveShown(battle, rammed(battle, unit, trip.struck, landing))
+        const pushed = trip.struck.flatMap(target => {
+            return Pushing.violentShoveShown(battle, rammed(battle, unit, target, landing))
+        })
         return Previews.still(landing, run, disc, ...pushed)
     },
 })

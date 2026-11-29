@@ -2,6 +2,7 @@ import type { Text } from "../../../../semantic"
 import { colored } from "../base/Rgba"
 import { visual } from "../base/Visual"
 import { BEST_AI } from "../ai/catalog"
+import { Heart } from "../heart/Heart"
 import type { Spot } from "../run/Journey"
 import type { Run } from "../run/Run"
 
@@ -19,7 +20,7 @@ export const GHOST_REACH = 3
 
 /** The games of the past a party standing on a place may meet: those that went at most {@link GHOST_REACH} places further. */
 export function ghostsFor(ghosts: readonly Ghost[], depth: number): Ghost[] {
-    return ghosts.filter(each => each.depth <= depth + GHOST_REACH)
+    return ghosts.filter(each => each.depth <= depth + GHOST_REACH && each.party().length > 0)
 }
 
 /**
@@ -55,7 +56,11 @@ class GhostFightType implements FightType {
             populate: (stage: FightStage) => {
                 for(const hero of met.party()){
                     stage.addHero(
-                        { ...hero, bases: { ...hero.bases, showChain: this.category !== AMBUSH } },
+                        {
+                            ...hero,
+                            hearts: hero.hearts.map(heart => new Heart(heart.kind)),
+                            bases: { ...hero.bases, showChain: this.category !== AMBUSH },
+                        },
                         { controller: BEST_AI(stage.rng) },
                     )
                 }

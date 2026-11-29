@@ -46,8 +46,10 @@ export class PotionCoatingStatus extends RoundStatus {
     protected plug({ battle, unit }: UnitContext): Observer[] {
         return [
             battle.observers.of(COLLIDED).add(({ unit: mover, struck }) => {
-                const other = mover === unit ? struck : struck === unit ? mover : null
-                if(other?.alive) pour(battle, this.dose, other, levelOf(this.dose, unit.owner ?? unit))
+                const others = mover === unit ? struck : struck.includes(unit) ? [mover] : []
+                for(const other of others){
+                    if(other.alive) pour(battle, this.dose, other, levelOf(this.dose, unit.owner ?? unit))
+                }
             }),
         ]
     }

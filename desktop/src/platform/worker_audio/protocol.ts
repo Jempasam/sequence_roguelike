@@ -31,15 +31,26 @@ export interface DecodeRequest {
 
 /** Play a sound kept, through some stages. */
 export interface PlayRequest {
+    /** The number the main thread gave this voice, to stop it with. */
+    readonly voice: number
     readonly sound: number
     readonly volume: number
     readonly stages: readonly StageCall[]
+
+    /** Whether the sound starts again as it ends, until the voice is stopped. */
+    readonly loop: boolean
+}
+
+/** Stop a voice, with a fade out. */
+export interface StopRequest {
+    readonly voice: number
 }
 
 /** The messages the main thread sends the worker, by the name of the port they are sent on. */
 export interface WorkerRequests {
     readonly decode: DecodeRequest
     readonly play: PlayRequest
+    readonly stop: StopRequest
 }
 
 /** A sound decoded and kept by the worker. */

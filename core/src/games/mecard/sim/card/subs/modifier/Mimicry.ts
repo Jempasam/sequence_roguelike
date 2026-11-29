@@ -34,14 +34,18 @@ const reflecting: Action = {
             hold(battle, SHORT_TIME, [Previews.label(unit.position, "rien à refléter", NOTE_COLOR)])
             return
         }
-        const around = battle.enemiesOf(unit).filter(enemy => unit.hitbox.gap(unit, enemy.hitbox, enemy) <= REFLECTION_RADIUS)
+        const around = battle.opponentsOf(unit).filter(enemy => {
+            return unit.hitbox.gap(unit, enemy.hitbox, enemy) <= REFLECTION_RADIUS
+        })
         for(const enemy of around){
             Steps.insert(battle, enemy, [echoOf(copied)], { word: "reflet" })
         }
         hold(battle, SHORT_TIME, around.map(enemy => Previews.arrow([unit.position, enemy.position], MOVE_WIDTH / 2, MOVE_COLOR)))
     },
     preview: ({ battle, unit, pose }) => {
-        const around = battle.enemiesOf(unit).filter(enemy => unit.hitbox.gap(pose, enemy.hitbox, enemy) <= REFLECTION_RADIUS)
+        const around = battle.opponentsOf(unit).filter(enemy => {
+            return unit.hitbox.gap(pose, enemy.hitbox, enemy) <= REFLECTION_RADIUS
+        })
         return Previews.still(pose, ...around.map(enemy => Previews.arrow([pose.position, enemy.position], MOVE_WIDTH / 2, MOVE_COLOR)))
     },
 }

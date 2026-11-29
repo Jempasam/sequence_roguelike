@@ -16,6 +16,7 @@ import { INVOCATION } from "../../sim/battle/mecanic/summon/keyword"
 import { SWAPPING } from "../../sim/battle/mecanic/swap/keyword"
 import { TELEPORT } from "../../sim/battle/mecanic/teleport/keyword"
 import { TURN } from "../../sim/battle/mecanic/turn/keyword"
+import { HIDDEN } from "../../sim/battle/mecanic/visibility/keyword"
 import { WALK } from "../../sim/battle/mecanic/walk/keyword"
 import { FIRE_ELEMENT } from "../../sim/element/subs/Fire"
 import { DamageType } from "../../sim/battle/DamageType"
@@ -138,6 +139,10 @@ const KEYWORD_HELP: ReadonlyMap<Keyword, Text> = new Map<Keyword, Text>([
         "Apparaître à un point, ou juste à côté s'il est pris. Sans place, la ", TELEPORT, " rate.",
     ]],
     [SWAPPING, ["Deux ", UNIT.as("unités"), " prennent la place l'une de l'autre."]],
+    [HIDDEN, [
+        "Une ", UNIT, " ", HIDDEN.as("cachée"), " n'est pas vue des autres équipes : rien ne la vise d'elle-même.",
+        " Les zones et les tirs en ligne la touchent toujours.",
+    ]],
     [SKIP_TURN, [
         "Une ", UNIT, " qui doit ", SKIP_TURN, " ne joue rien : ce qu'elle avait à jouer attend son",
         " tour suivant.",
@@ -147,9 +152,10 @@ const KEYWORD_HELP: ReadonlyMap<Keyword, Text> = new Map<Keyword, Text>([
         CARTE.as("cartes"), " ne font rien ce ", BATTLE_ROUND, ".",
     ]],
     [VIOLENT_PUSH, [
-        "Arrêtée en route, l'", UNIT, " prend les dégâts du choc. Celle qu'elle heurte les prend aussi, puis est",
-        " ", VIOLENT_PUSH.as("poussée violemment"), " à son tour, de la même distance, dans l'axe du choc, et ainsi",
-        " de suite. Un mur ou un pilier arrête la chaîne, et chaque ", UNIT, " n'y est poussée qu'une fois.",
+        "Arrêtée en route, l'", UNIT, " prend les dégâts d'un choc pour chaque unité qu'elle heurte. Celles-ci les",
+        " prennent aussi, puis sont ", VIOLENT_PUSH.as("poussées violemment"), " à leur tour, de la même distance,",
+        " dans l'axe du choc, et ainsi de suite. Contre un mur ou un pilier seul, elle les prend une fois. Chaque ",
+        UNIT, " n'est poussée qu'une fois.",
     ]],
     [PERFECT_CLONE, [
         "Un ", PERFECT_CLONE, " a la même chaîne, pour ce qui reste à jouer, le même ", DECK, ", la même main,",

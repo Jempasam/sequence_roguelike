@@ -187,7 +187,75 @@ describe("effects started at once", () => {
     })
 })
 
+describe("the observers of a pool", () => {
+
+    /** What a pool told, in order: `+id` for a start, `-id` for an end. */
+    function told(pool: AmbientPool): string[] {
+        const events: string[] = []
+        pool.started.add(effect => events.push(`+${effect.id}`))
+        pool.ended.add(effect => events.push(`-${effect.id}`))
+        return events
+    }
+
+    test("an effect starts → started gets that effect", () => {
+        const lived = livedOf()
+        const effect = lasting("a", 1000, lived)
+        const pool = new AmbientPool([], seededRandom(1), [100, 100], 1, REPORT)
+        const started: AmbientEffect[] = []
+        pool.started.add(each => started.push(each))
+        pool.trigger(contextOf(), [effect])
+        expect(started).toEqual([effect])
+    })
+
+    test("an animation is over → ended gets the same effect, after started", () => {
+        const lived = livedOf()
+        const pool = new AmbientPool([], seededRandom(1), [100, 100], 1, REPORT)
+        const events = told(pool)
+        pool.trigger(contextOf(), [lasting("a", 2, lived)])
+        expect(events).toEqual(["+a"])
+        run(pool, lived, 3)
+        expect(events).toEqual(["+a", "-a"])
+    })
+
+    test("stop → ended is told for what played, once", () => {
+        const lived = livedOf()
+        const pool = new AmbientPool([lasting("a", 1000, lived)], seededRandom(1), [1, 1], 2, REPORT)
+        const events = told(pool)
+        run(pool, lived, 5)
+        pool.stop()
+        pool.stop()
+        expect(events).toEqual(["+a", "-a"])
+    })
+
+    test("an effect unplayable or that cannot → nothing is told", () => {
+        const lived = livedOf()
+        const pool = new AmbientPool([], seededRandom(1), [100, 100], 1, REPORT)
+        const events = told(pool)
+        const cannot = new AmbientEffect({
+            id: "cannot", category: "backdrop", spacing: 0, stackable: false, isPlayable: () => true,
+            weight: () => 1,
+            effect: { create: () => null },
+        })
+        pool.trigger(contextOf(), [lasting("a", 1, lived, { isPlayable: () => false }), cannot])
+        expect(events).toEqual([])
+    })
+})
+
 describe("the pools of a run", () => {
+
+    test("an effect starts and ends in a pool → the run tells it, whichever the pool", () => {
+        const lived = livedOf()
+        const held = lasting("held", 1000, lived)
+        const first = new AmbientPool([], seededRandom(1), [100, 100], 1, REPORT)
+        const second = new AmbientPool([held], seededRandom(2), [100, 100], 1, REPORT)
+        const ambient = new RunAmbient([first, second])
+        const events: string[] = []
+        ambient.started.add(effect => events.push(`+${effect.id}`))
+        ambient.ended.add(effect => events.push(`-${effect.id}`))
+        ambient.trigger(contextOf(), [held])
+        ambient.stop()
+        expect(events).toEqual(["+held", "-held"])
+    })
 
     test("two pools → each keeps its own limit, so both play at once", () => {
         const lived = livedOf()

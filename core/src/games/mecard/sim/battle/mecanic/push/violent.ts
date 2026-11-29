@@ -24,11 +24,12 @@ export function knockedWay(struck: Unit, at: Vector2, direction: Vector2): Vecto
 }
 
 /**
- * Shove a unit violently: stopped short, it takes the damage, and so does the unit that stopped it, which is
- * then shoved violently in turn, as far, the way {@link knockedWay} gives, and so on. A wall or a pillar ends
- * the chain, and so does a unit that died, cannot be moved, or was shoved already in it. The bodies the first
- * unit goes through are its own: the others go through nothing. The way the next one goes is read before the
- * damage, whose reactions may move anyone.
+ * Shove a unit violently: stopped short, it collides with every unit it runs into, each collision taking the
+ * damage from both, and those are then shoved violently in turn, as far, the way {@link knockedWay} gives,
+ * and so on. Stopped by a wall or a pillar alone, it takes the damage once. A unit that died, cannot be
+ * moved, or was shoved already is not shoved again. The bodies the first unit goes through are its own: the
+ * others go through nothing. The ways the next ones go are read before the damage, whose reactions may move
+ * anyone.
  *
  * @returns How the shove of the first unit went.
  */
@@ -39,20 +40,26 @@ export function shoveViolently(wanted: ViolentShove): Shoved {
     const { target, by, damage } = asked
     const first = shove(asked)
     const shoved = new Set<Unit>([target])
-    let current = target
-    let direction = asked.direction
-    let outcome = first
-    while(outcome.stopped){
-        const { struck } = outcome
-        const way = struck && knockedWay(struck, current.position, direction)
-        if(struck) asked.battle.observers.of(SHOCKED).notify({ unit: current, struck })
-        current.hearts.damage(damage, DamageType.PHYSICAL, by)
-        struck?.hearts.damage(damage, DamageType.PHYSICAL, by)
-        if(!struck?.alive || !way || !struck.movable || shoved.has(struck)) break
-        shoved.add(struck)
-        current = struck
-        direction = way
-        outcome = shove({ ...asked, target: current, direction, through: [] })
+    // THE UNITS SHOVED, DEALT WITH IN THE ORDER THEY WERE //
+    const pending = [{ current: target, direction: asked.direction, outcome: first }]
+    for(let next = pending.shift(); next; next = pending.shift()){
+        const { current, direction, outcome } = next
+        if(!outcome.stopped) continue
+        const hits = outcome.struck.map(struck => {
+            return { struck, way: knockedWay(struck, current.position, direction) }
+        })
+        if(hits.length === 0) current.hearts.damage(damage, DamageType.PHYSICAL, by)
+        for(const { struck } of hits){
+            asked.battle.observers.of(SHOCKED).notify({ unit: current, struck })
+            current.hearts.damage(damage, DamageType.PHYSICAL, by)
+            struck.hearts.damage(damage, DamageType.PHYSICAL, by)
+        }
+        for(const { struck, way } of hits){
+            if(!struck.alive || !struck.movable || shoved.has(struck)) continue
+            shoved.add(struck)
+            const gone = shove({ ...asked, target: struck, direction: way, through: [] })
+            pending.push({ current: struck, direction: way, outcome: gone })
+        }
     }
     return first
 }

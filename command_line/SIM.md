@@ -162,6 +162,38 @@ Casse, accents et blancs sont ignorés. Réservés : `, * = ( )`. Noms exacts : 
 | `smart10_smartfuture` | `smart10` dont le 2ᵉ round des essais est joué par `smart3` en depth 0 pour chaque unité, au lieu de l'IA du deck |
 | `smart10_safe`, `smart10_unsafe` | `smart10` qui garde le pire (safe) ou le meilleur (unsafe) de ses scores par niveau, au lieu de la moyenne |
 | `smart[:K]` | alias du dernier `smartN` : `smart8` aujourd'hui, redéfini à chaque nouvelle version. Le nom réel (`smart8:6`) reste celui des tableaux et des journaux |
+| `funnel` | regarde toutes les chaînes, les trie par heuristiques, puis sur un combat imaginé, et joue les meilleures sur une copie du combat ; réglable, voir ci-dessous |
+| `funnel_heuristic` | `funnel(nbChainIsValid:100;nbChainCanBeGood:50;nbChainSeemsGood:1)` : très léger, choisit par ses seules heuristiques |
+| `funnel_no_future` | `funnel(nbChainIsGood:1)` : ne joue que le round en cours |
+| `funnel_small` | `funnel(nbChainIsValid:10000;nbChainCanBeGood:100;nbChainSeemsGood:20)` |
+| `funnel_tiny` | `funnel(nbChainIsValid:5000;nbChainCanBeGood:50;nbChainSeemsGood:10;nbChainIsGood:3)` |
+| `funnel_random` | `funnel(nbChainIsValid:5000)` : tire au sort ses chaînes au-delà |
+| `funnel_ultra_random` | `funnel(nbChainIsValid:1000)` |
+| `funnel_low_sim` | `funnel(nbChainSeemsGood:20)` : moins de chaînes jouées sur une copie du combat |
+| `funnel_ultra_low_sim` | `funnel(nbChainSeemsGood:10)` |
+| `funnel_brute` | `funnel` sans aucune limite : tout est joué sur une copie du combat. Très lent, sert à juger les heuristiques |
+
+### Réglages de `funnel`
+
+Entre parenthèses, séparés par `;`, la valeur après `:` (pas de `,` ni de `=`, déjà pris par `--ai`). Mettre l'argument entre guillemets : `--ai "smart8,funnel(nbChainSeemsGood:20;turnVariants:enemy+back)"`. Le nom des tableaux reprend le réglage.
+
+La recherche passe par quatre étapes : la carte ou la chaîne peut-elle s'assembler (`IsValid`), peut-elle être bonne sans regarder les positions (`CanBeGood`), paraît-elle bonne sur un combat imaginé (`SeemsGood`), est-elle bonne une fois jouée (`IsGood`). Chaque `nb` est le nombre de candidats qui **sortent** d'une étape ; une étape qui n'en a pas davantage est sautée.
+
+| Réglage | Sens | Défaut |
+|---|---|---|
+| `nbCardCanBeGood` | cartes gardées | 10 |
+| `nbChainIsValid` | chaînes valides examinées au plus, tirées au hasard au-delà | 300 |
+| `nbChainCanBeGood` | chaînes gardées par les heuristiques sans positions | 100 |
+| `nbChainSeemsGood` | chaînes gardées sur le combat imaginé ; 1 : aucune n'est jouée pour choisir | 60 |
+| `nbChainIsGood` | chaînes gardées après un round joué ; 1 : pas de second round | 5 |
+| `nbChainCanBeGoodPerCardSet` | variété : ordres gardés pour les mêmes cartes | `inf` |
+| `nbChainSeemsGoodPerSequence` | variété : variantes gardées pour les mêmes cartes dans le même ordre | `inf` |
+| `turnVariants` | rotations essayées, jointes par `+` : `enemy`, `enemyNext`, `enemyLater`, `away`, `enemyPath`, `ally`, `back`, `right`, `left`, `all` (les 32 directions) | toutes sauf `enemyPath` et `all` |
+| `positions` | `start`, ou `simulated` (positions pas à pas d'un round joué sans rien faire) | `simulated` |
+| `guessDepth` | profondeur de prédiction des autres | 1 |
+| `weights.<signal>` | poids d'un signal ; la liste est donnée par `sim --help ai` | voir `FunnelParameters.ts` |
+
+`funnel` mesure chaque carte la première fois qu'il la rencontre avec des stats de portée et de déplacement données (une centaine de petits combats), puis garde la mesure en mémoire, partagée par toutes les IA (chaque thread de `--jobs` a la sienne).
 
 Comme dans le jeu, les héros (kits, recrues, définitions de kits) jouent gratuitement, une fois par round, `Avancer` et une rotation `Tourner`. Les monstres n'en ont pas. Ces cartes prennent une place dans la chaîne. Un monstre **adversaire** a le corps qu'une carte du jeu lui donne (cœurs du niveau `--level`, deck dans l'ordre) ; un monstre **allié** a le même corps, au niveau 1 ; un familier allié a son deck mélangé. Des deux côtés, un monstre garde ses objets et ses usables.
 

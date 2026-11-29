@@ -26,6 +26,7 @@ import { EXPLOSIVE } from "../../sim/status/subs/Explosive"
 import { FLEETING } from "../../sim/status/subs/Fleeting"
 import { FRENZIED } from "../../sim/status/subs/Frenzy"
 import { HEALING } from "../../sim/status/subs/Healing"
+import { HIDDEN_STATUS } from "../../sim/status/subs/Hidden"
 import { LUCIDITY } from "../../sim/status/subs/Lucidity"
 import { MOMENTUM } from "../../sim/status/subs/Momentum"
 import { OVERHEATED } from "../../sim/status/subs/Overheat"
@@ -89,6 +90,7 @@ const STATUS_SOUNDS: ReadonlyMap<StatusType, Cue> = new Map([
     [HEAVY, statusCue("heavy")],
     [CRACKED, statusCue("crack")],
     [IRON_SHIELDED, statusCue("iron_shield")],
+    [HIDDEN_STATUS, statusCue("hidden")],
     [CHESS_PIECE, statusCue("chess_piece")],
     [PAWN_PIECE, statusCue("pawn")],
     [ROOK_PIECE, statusCue("rook")],

@@ -1,5 +1,6 @@
 import { Animator } from "../../../../../engine/animation"
 import type { Random } from "../../../../../engine/particles"
+import { signal } from "../../../../../lifetime"
 import type { AmbientContext } from "./AmbientContext"
 import type { AmbientEffect } from "./AmbientEffect"
 
@@ -36,6 +37,12 @@ export class AmbientPool {
         this.#countdown = this.#wait()
     }
 
+
+    /** An effect starts: told with it, before its animation first moves. */
+    public readonly started = signal<AmbientEffect>()
+
+    /** An effect ends, over or stopped: told with it, after each start. */
+    public readonly ended = signal<AmbientEffect>()
 
     /** How many animations are playing. */
     public get playing(): number {
@@ -131,11 +138,13 @@ export class AmbientPool {
         if(!animation) return false
         this.#running.set(effect, (this.#running.get(effect) ?? 0) + 1)
         if(effect.stackable) this.#ready.set(effect, effect.spacing)
+        this.started.notify(effect)
         this.#animator.play(animation, () => {
             const left = (this.#running.get(effect) ?? 1) - 1
             if(left > 0) this.#running.set(effect, left)
             else this.#running.delete(effect)
             if(!effect.stackable) this.#ready.set(effect, effect.spacing)
+            this.ended.notify(effect)
         })
         return true
     }

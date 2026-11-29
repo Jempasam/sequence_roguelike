@@ -27,7 +27,7 @@ Types (sources) : `monster`, `pet`, `kit`, `booster`, `module`, `beast`. Cibles 
 
 Astuce : `npm run cli --silent -- list cards` supprime les lignes d'en-tête de npm (`> cli`, `> node ...`).
 
-`npm run cli` construit d'abord un bundle JavaScript avec esbuild (`command_line/dist/`, moins d'une seconde), puis le lance : deux fois plus rapide que de lire les sources TypeScript avec tsx, `sim` surtout. Les threads de `--jobs` lancent `dist/worker.mjs`. `npm run start:tsx -w @game/command_line -- …` lance encore les sources directement.
+`npm run cli` construit d'abord un bundle JavaScript avec Vite (`command_line/dist/`), qui compile aussi les fichiers C comme le moteur physique des combats, puis le lance. Les threads de `--jobs` lancent `dist/worker.mjs`.
 
 ## Catalogues
 

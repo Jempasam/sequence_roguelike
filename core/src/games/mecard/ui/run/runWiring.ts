@@ -4,6 +4,7 @@ import type { Run } from "../../sim/run/Run"
 
 import type { Forwarded } from "../forward/Forwarded"
 import { RunSoundLink } from "../sound/RunSoundLink"
+import type { Ambient } from "../travel/ambient/Ambient"
 import { ALL_RUN_LOCKS, NO_RUN_LOCKS } from "./RunScreen"
 import type { RunLocks, RunScreen } from "./RunScreen"
 
@@ -26,10 +27,10 @@ export function locksForOwner(isGuests: (unit: Seatable) => boolean): RunLocks {
  * @returns What stops it.
  */
 export function viewRun(
-    run: Run, screen: RunScreen, sounds: SoundPlayer|null, forwarded: Forwarded,
+    run: Run, screen: RunScreen, sounds: SoundPlayer|null, forwarded: Forwarded, ambient: Ambient|null = null,
 ): { dispose(): void } {
     if(!sounds) return { dispose: () => {} }
-    const link = new RunSoundLink(run, sounds, forwarded)
+    const link = new RunSoundLink(run, sounds, forwarded, undefined, ambient)
     const stop = screen.follow(link)
     return {
         dispose: () => {

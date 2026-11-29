@@ -281,9 +281,9 @@ export const GUIDE: readonly GuideBlock[] = [
         + "sol montrent la taille réelle de chaque corps, pour juger les distances.",
     ),
     paragraph(concat(
-        "Une ", VIOLENT_PUSH, " ne s'arrête pas là : l'", UNIT, " stoppée blesse celle qu'elle heurte, se blesse, ",
-        "et la pousse à son tour de la même distance, dans l'axe du choc. Heurtée de biais, elle part de biais : ",
-        "comme au billard.",
+        "Une ", VIOLENT_PUSH, " ne s'arrête pas là : l'", UNIT, " stoppée blesse chaque unité qu'elle heurte, se ",
+        "blesse pour chacune, et les pousse à leur tour de la même distance, dans l'axe du choc. Heurtée de biais, ",
+        "une unité part de biais : comme au billard.",
     )),
 
     //// 7. Hearts ////

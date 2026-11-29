@@ -70,7 +70,7 @@ export class SaltGlass extends AbstractItem {
 /** The unit nearest to a unit within the range of the glass, none when nobody is that close. */
 function nearestTo(battle: Battle, unit: Unit): Unit|null {
     let nearest: Unit|null = null
-    for(const other of battle.touchables){
+    for(const other of battle.seenBy(unit.team, battle.touchables)){
         if(other === unit || other.position.distance(unit.position) > SALT_RANGE) continue
         if(!nearest || other.position.distance(unit.position) < nearest.position.distance(unit.position)) nearest = other
     }

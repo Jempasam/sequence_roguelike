@@ -260,6 +260,7 @@ export class BattleScreen implements HudHost {
         this.#battleAnimations.animates = unit => {
             return !this.#locks.isLocked(unit) && unit.team === this.viewpoint && unit.controller === "player"
         }
+        this.#battleAnimations.shows = unit => this.#board.sight.seen(unit)
         this.#battleAnimations.onSelect = unit => {
             this.active = unit
             // While a round plays, the arena lights the unit acting: the selection is not touched.
@@ -275,7 +276,7 @@ export class BattleScreen implements HudHost {
         this.#arenaView = new ArenaView(theme, this.#board, engine, sprites)
         this.#floor = floor
         // Under the arena, over the whole screen: very dark brown where nothing else lies.
-        floor.content.add(new BrownBackdrop(theme), { x: "stretch", y: "stretch" })
+        floor.content.add(new BrownBackdrop(theme, () => options.placeColor?.() ?? null), { x: "stretch", y: "stretch" })
         const arena = ui.addLayer("battle-arena")
         this.#arenaHearts = new ArenaHearts(theme, arena, sprites, (unit, _heart, over) => {
             this.hoverUnit(unit, over)
@@ -344,7 +345,8 @@ export class BattleScreen implements HudHost {
     public get shownUnits(): AmbientUnit[] {
         const room = this.#arenaRoom
         if(!room || !this.arenaSettled) return []
-        return this.scene.living.map(({ unit, direction, hearts }) => {
+        const seen = this.scene.living.filter(({ unit }) => this.#board.sight.seen(unit))
+        return seen.map(({ unit, direction, hearts }) => {
             const { x, y } = this.#board.positionOf(unit)
             const [headX, headY] = this.#board.heartsAnchor(unit)
             return {
@@ -368,17 +370,23 @@ export class BattleScreen implements HudHost {
         return this.#ready || this.#launched || this.#locks.isLocked(unit)
     }
 
+    /** Does a unit show on the arena: seen by the team of the players? */
+    public isSeen(unit: Unit): boolean {
+        return this.#board.sight.seen(unit)
+    }
+
     /** Stop showing the battle. */
     public dispose(): void {
         this.#unregisterObservers()
         this.#stopAnimations()
+        this.#board.fog.dispose()
     }
 
     /**
      * Play on what the battle told, then draw the arena in the world, in the room the panels leave. The input
      * was given to the interface already, so the clicks a widget took are consumed.
      */
-    public frame(input: InputFrame, _world: Painter, dt: number): void {
+    public frame(input: InputFrame, world: Painter, dt: number): void {
         // The panels are sized from the interface: a new size of the window lays them out again.
         const size = `${this.ui.width}×${this.ui.height}`
         if(size !== this.#size){
@@ -389,13 +397,16 @@ export class BattleScreen implements HudHost {
         this.#tooltip.frame(input)
         this.#clock.advance(dt)
         if(this.mode === "playing") this.#board.acting = this.scene.actor
-        if(this.scene.version !== this.#shownVersion) this.refresh()
+        const sightChanged = this.#board.sight.update(this.scene, this.#engine, this.#watching, dt)
+        if(sightChanged || this.scene.version !== this.#shownVersion) this.refresh()
         this.ui.update(dt)
         this.#hud.frame(dt)
         const room = this.#placeArena()
         const { left, top } = room
         this.#board.fit(this.#engine, this.#arenaView.roomIn(room.right - left, room.bottom - top))
         this.#fitted = this.#engine
+        // Drawn in a texture of its own, before the interface draws the arena it lies on.
+        this.#board.fog.prepare(world, this.#board.sight, this.#engine.arena, this.#board.meter)
         this.#arenaHearts.place(unit => {
             const [x, y] = this.#board.heartsAnchor(unit)
             return [left + x, top + y] as const
@@ -426,7 +437,8 @@ export class BattleScreen implements HudHost {
         this.#board.indicators = []
         this.#hovers?.remove()
         this.#tooltip.reset()
-        this.#hovers = Detail.all(this.#hud.refresh(), this.#arenaHearts.rebuild(this.scene))
+        const rows = this.#arenaHearts.rebuild(this.scene, unit => this.#board.sight.seen(unit))
+        this.#hovers = Detail.all(this.#hud.refresh(), rows)
         this.#tooltip.attach(this.#hovers)
         this.#listed = undefined
         this.#shownVersion = this.scene.version
@@ -813,10 +825,10 @@ export class BattleScreen implements HudHost {
         deckPile: () => this.#hud.pileCenter(),
     }
 
-    /** A point of a unit on the arena, in the interface, none while the arena is not placed. */
+    /** A point of a unit on the arena, in the interface, none while it is unseen or the arena not placed. */
     #unitAt<T>(unit: Unit, make: (x: number, y: number) => T, feet = false): T|null {
         const room = this.#arenaRoom
-        if(!room || !this.visible) return null
+        if(!room || !this.visible || !this.#board.sight.seen(unit)) return null
         const [x, y] = feet ? this.#board.feetAnchor(unit) : this.#board.heartsAnchor(unit)
         return make(room.left + x, room.top + y)
     }
@@ -897,34 +909,47 @@ export class BattleScreen implements HudHost {
         this.#showHovered()
     }
 
-    /** Say what the thing hovered does, at any time, and show what it would do during the preparation. */
+    /**
+     * The team whose sight the arena is shown through, none to show all of it: a battle nobody plays, or one
+     * over, shown to its end.
+     */
+    get #watching(): Team|null {
+        const battle = this.#engine
+        if(battle.phase === "over" && this.mode !== "playing") return null
+        return battle.units.some(unit => unit.controller === "player") ? this.viewpoint : null
+    }
+
+    /**
+     * Say what the thing hovered does, at any time, and show what it would do during the preparation, as the
+     * team watching sees the battle: what it does not see is in the way of nothing.
+     */
     #showHovered(): void {
+        const watching = this.#watching
+        const previews = (): readonly Indicator[] => this.#previewHovered()
+        this.#board.indicators = watching ? this.#engine.lookingThrough(watching, previews) : previews()
+    }
+
+    /** What the thing hovered would do, drawn over the arena: nothing for a unit that does not show. */
+    #previewHovered(): readonly Indicator[] {
         const hovered = this.#hovered
         const battle = this.#engine
         const planning = this.mode === "planning"
-        if(!hovered){
-            this.#board.indicators = []
-            return
-        }
+        if(!hovered) return []
         if("thing" in hovered){
             const { unit, thing } = hovered
-            this.#board.indicators = planning ? thing.preview?.({ battle, unit, pose: unit })?.indicators ?? [] : []
-            return
+            if(!planning || !this.isSeen(unit)) return []
+            return thing.preview?.({ battle, unit, pose: unit })?.indicators ?? []
         }
         if("card" in hovered){
             const { card } = hovered
-            const preview = planning ? this.#draft()?.previewWith(battle, card) ?? null : null
-            this.#board.indicators = indicatorsOf(preview)
-            return
+            return indicatorsOf(planning ? this.#draft()?.previewWith(battle, card) ?? null : null)
         }
         const { unit, index } = hovered
-        const draft = planning ? this.drafts.get(unit) : undefined
-        const shown = planning ? undefined : this.scene.of(unit)?.chain
-        const plan = draft ? draft.chain : shown ? new CardChain(shown.cards) : battle.planOf(unit)
-        const preview = !planning ? null : draft
+        if(!planning || !this.isSeen(unit)) return []
+        const draft = this.drafts.get(unit)
+        return indicatorsOf(draft
             ? draft.previewRoot(battle, index)
-            : plan?.preview(battle, unit)[index] ?? null
-        this.#board.indicators = indicatorsOf(preview)
+            : battle.planOf(unit)?.preview(battle, unit)[index] ?? null)
     }
 
     /** Open the preparation on the screen: a draft for each unit the players may plan. */

@@ -17,6 +17,10 @@ import { SLASH } from "@game/core-src/games/mecard/sim/card/subs/attack/Slash"
 import { AIM } from "@game/core-src/games/mecard/sim/card/subs/movement/Aim"
 import { STEP } from "@game/core-src/games/mecard/sim/card/subs/movement/Step"
 import { SECRET_CARD } from "@game/core-src/games/mecard/sim/card/subs/SecretCard"
+import { isLost } from "@game/core-src/games/mecard/sim/battle/sight/sight"
+import { Heart } from "@game/core-src/games/mecard/sim/heart/Heart"
+import { RED_HEART } from "@game/core-src/games/mecard/sim/heart/subs/RedHeartKind"
+import { HIDDEN_STATUS } from "@game/core-src/games/mecard/sim/status/subs/Hidden"
 import type { Battle } from "@game/core-src/games/mecard/sim/battle/Battle"
 import type { Card } from "@game/core-src/games/mecard/sim/card/Card"
 
@@ -39,6 +43,38 @@ describe("viewFor", () => {
         expect(view.units[on.units.indexOf(hero)]).toBe(seen)
         view.commit(seen, new DeckAi().decide(seen).chain)
         expect(JSON.stringify(on.save())).toBe(before)
+    })
+})
+
+describe("a foe the unit does not see", () => {
+    /** A hero near the bottom with a step it plays unlimited, and a hidden foe at the top. */
+    function hunting() {
+        const on = battle()
+        const hero = on.add({
+            name: "hero", team: HEROES, controller: "player", position: new Vector2(3.5, 6), direction: Vector2.UP,
+            hearts: Heart.many(RED_HEART, 4), decks: [[]], unlimited: [STEP],
+        })
+        const foe = unit(on, 1, 1, { team: MONSTERS, hand: [SLASH] })
+        on.applyStatus(foe, HIDDEN_STATUS, 3)
+        on.startRound()
+        return { on, hero, foe }
+    }
+
+    test("viewed → nowhere to aim at, and the round tried does not end the battle", () => {
+        const { on, hero, foe } = hunting()
+        const { view, unit: seen } = viewFor(on, hero)
+        expect(isLost(view.units[on.units.indexOf(foe)])).toBe(true)
+        expect(view.enemiesOf(seen)).toEqual([])
+        view.endPreparation()
+        view.playRound()
+        expect(view.phase).not.toBe("over")
+    })
+
+    test("a lookahead with nobody in sight → steps toward the middle of the arena", () => {
+        const { on, hero } = hunting()
+        const variant = { heuristics: true, prune: false, local: false, durations: false }
+        const { chain } = askAi(on, hero, new LookaheadAi(new Rng(1), 3, false, variant, 0))
+        expect(chain.cards).toContain(STEP)
     })
 })
 

@@ -45,7 +45,7 @@ export class FuneralNotice extends AbstractItem {
     public init({ battle, unit, hold }: PlugContext): void {
         hold(battle.unitDied.add(({ unit: dead }) => {
             if(dead !== unit) return
-            for(const enemy of battle.enemiesOf(unit)){
+            for(const enemy of battle.opponentsOf(unit)){
                 const type = battle.rng.pick(BAD_PILLS)
                 if(type) battle.applyStatus(enemy, type, NOTICE_LEVEL)
             }

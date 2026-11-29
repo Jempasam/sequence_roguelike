@@ -15,10 +15,11 @@ import { STEP_DISABLED, STEPS_CHANGED } from "../../sim/battle/mecanic/step/sign
 import { SWAPPED } from "../../sim/battle/mecanic/swap/signals"
 import { TELEPORTED } from "../../sim/battle/mecanic/teleport/signals"
 import { TURNED } from "../../sim/battle/mecanic/turn/signals"
+import { CONCEALED, REVEALED } from "../../sim/battle/mecanic/visibility/signals"
 import { WALKED } from "../../sim/battle/mecanic/walk/signals"
 import type { Pose } from "../../sim/battle/Action"
 import { Heart } from "../../sim/heart/Heart"
-import type { Effect, HeartsSignal } from "../../sim/battle/signals"
+import type { Effect, HeartsSignal, ModifierSignal } from "../../sim/battle/signals"
 import { UNIT_RADIUS } from "../../sim/battle/Unit"
 import type { Unit } from "../../sim/battle/Unit"
 import type { Card } from "../../sim/card/Card"
@@ -102,6 +103,9 @@ export class BattleAnimations {
 
     /** What hears that the view goes to a unit, about to draw or play a card, nothing by default. */
     public onSelect: ((unit: Unit) => void)|null = null
+
+    /** Does a unit show on the arena: no number floats over one the players do not see. All do by default. */
+    public shows: (unit: Unit) => boolean = () => true
 
     constructor(
         public readonly scene: BattleScene,
@@ -358,12 +362,16 @@ export class BattleAnimations {
             const { unit } = signal
             const born = {
                 position: unit.position, direction: unit.direction, hearts: Heart.copies(unit.hearts.all),
+                concealed: unit.concealed, sightRange: unit.sightRange, sightAngle: unit.sightAngle,
             }
             this.chain.add(this.#stopping(() => {
                 const shown = scene.add(unit)
                 shown.position = born.position
                 shown.direction = born.direction
                 shown.hearts = born.hearts
+                shown.concealed = born.concealed
+                shown.sightRange = born.sightRange
+                shown.sightAngle = born.sightAngle
                 shown.statuses = []
                 shown.processes = []
                 shown.alive = true
@@ -441,6 +449,29 @@ export class BattleAnimations {
 
         // Unit Notified : Say "!"
         on(signals.notifyUnit, ({ unit }) => noticed(unit, "!"))
+
+        //// SIGHT ////
+        // Unit Concealed or Revealed : Hidden or Not, Say so
+        for(const [key, concealed, word] of [[CONCEALED, true, "caché"], [REVEALED, false, "repéré"]] as const){
+            on(battle.observers.of(key), ({ unit }) => () => {
+                scene.change(unit, shown => shown.concealed = concealed)
+                if(!scene.alive(unit)) return 0
+                return noticed(unit, word)()
+            })
+        }
+
+        // Stat of Sight Changed : The Unit Sees as Far and as Wide as it did when it was Told
+        const sightChanged = ({ unit, stat }: ModifierSignal): void => {
+            if(stat !== "sightRange" && stat !== "sightAngle") return
+            const { sightRange, sightAngle } = unit
+            this.chain.add(this.#stopping(() => {
+                scene.change(unit, shown => {
+                    shown.sightRange = sightRange
+                    shown.sightAngle = sightAngle
+                }, false)
+            }))
+        }
+        observers.push(signals.modifierAdded.add(sightChanged), signals.modifierRemoved.add(sightChanged))
         return observers
     }
 
@@ -472,6 +503,7 @@ export class BattleAnimations {
         const blow = source ? this.#blows.get(source) : undefined
         if(!shown?.alive || !blow) return
         const impact: PlayedImpact|null = blow.impact && {
+            unit,
             at: shown.position,
             forward: blow.forward,
             scale: unit.hitbox.reach / UNIT_RADIUS,
@@ -536,7 +568,7 @@ export class BattleAnimations {
     async #hurt(unit: Unit, hearts: readonly Heart[], text: string, color: Rgba): Promise<void> {
         const at = this.scene.of(unit)?.position
         this.scene.change(unit, shown => shown.hearts = hearts)
-        if(!at) return
+        if(!at || !this.shows(unit)) return
         await this.#show({
             duration: NUMBER_TIME,
             frame: share => [{

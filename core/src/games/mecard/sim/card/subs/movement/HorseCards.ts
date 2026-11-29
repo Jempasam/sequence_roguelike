@@ -58,10 +58,10 @@ export const STRIDE = new ModifierCard("Foulée", [
     }
 }))
 
-/** The nearest unit, ally or enemy, within a range of the edge of a unit at a pose. */
+/** The nearest unit its team sees, ally or enemy, within a range of the edge of a unit at a pose. */
 function nearestOther(battle: Battle, unit: Unit, pose: Pose): Unit|null {
     let found: Unit|null = null
-    for(const other of battle.touchables){
+    for(const other of battle.seenBy(unit.team, battle.touchables)){
         if(other === unit) continue
         if(unit.hitbox.gap(pose, other.hitbox, other) > SHY_RANGE) continue
         if(!found || other.position.distance(pose.position) < found.position.distance(pose.position)) found = other

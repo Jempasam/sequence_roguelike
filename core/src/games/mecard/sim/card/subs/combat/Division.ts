@@ -30,7 +30,7 @@ export const DIVISION = new ActionCard("Division", [
     INVOCATION.as("Invoque"), " un ", PERFECT_CLONE, " de toi, dont les seuls ", HEART.as("cœurs"), " sont de type ",
     SHIELD_HEART, " : la moitié de tes ", HEART.as("cœurs"), " restants, arrondie à l'inférieur, que tu perds. Zéro : raté.",
 ], Rarity.EPIC, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const share = shareOf(unit)
         if(share <= 0){
             battle.events.push({ type: "skipped", unit, reason: TOO_WEAK })

@@ -50,4 +50,9 @@ export interface ParticleContext {
 export type BattleAnchors = Pick<ParticleContext, "unitPosition"|"heartsOf"|"feetOf"|"deckPile">
 
 /** What the screen of the journey places. */
-export type TravelAnchors = Pick<ParticleContext, "goldCounter"|"deckPile"|"heroPortrait"|"placePosition"|"mapArea">
+export type TravelAnchors =
+    Pick<ParticleContext, "goldCounter"|"deckPile"|"heroPortrait"|"placePosition"|"mapArea"> & {
+
+        /** The top left corner of the map, where it is scrolled to, none when it is not shown. */
+        mapOrigin(): ParticlePoint|null
+    }

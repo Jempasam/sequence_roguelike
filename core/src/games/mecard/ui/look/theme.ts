@@ -27,6 +27,9 @@ export const INK_TEXT = new Color(0.05, 0.03, 0.02)
 export const DIM_INK_TEXT = new Color(0.3, 0.22, 0.15)
 export const WARNING_INK_TEXT = new Color(0.6, 0.1, 0.08)
 
+/** The color of a stat above its base, on paper. */
+export const STAT_UP_INK = new Color(0.08, 0.4, 0.1)
+
 /** The color of a stat above its base. */
 export const STAT_UP = new Color(0.5, 1, 0.5)
 

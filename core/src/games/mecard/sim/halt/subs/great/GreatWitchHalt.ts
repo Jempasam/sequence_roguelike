@@ -26,7 +26,7 @@ export class GreatWitchHalt extends AbstractHalt {
                 hatColor: GREAT_COLOR,
                 cues: { done: "spin" },
                 item: "witchWand",
-                itemColor: GREAT_COLOR
+                itemColor: GREAT_COLOR,
             },
         )
         this.#usables = witchUsables(run.rng)

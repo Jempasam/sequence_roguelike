@@ -66,7 +66,7 @@ export class ShotgunCard extends ActionCard {
 
     static #firing(range: number, pellets: number, pelletDamage: number, spread: number): Action {
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const reach = range * unit.stats.throwRange.value
                 const lines: { from: Vector2, to: Vector2 }[] = []
                 for(let i = 0; i < pellets; i++){

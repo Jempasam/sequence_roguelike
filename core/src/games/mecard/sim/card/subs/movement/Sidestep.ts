@@ -29,7 +29,7 @@ export class SidestepCard extends ActionCard {
 
     static #stepping(length: number): Action {
         return {
-            use: function (ctx){
+            use: function(ctx){
                 const { battle, unit } = ctx
                 const right = unit.direction.right
                 const way = battle.rng.pick([right, right.opposite]) ?? right

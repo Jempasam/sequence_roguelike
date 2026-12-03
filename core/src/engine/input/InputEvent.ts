@@ -51,6 +51,7 @@ export type PadControl = GamepadButton | "l2" | "r2" | `${Side}Stick${Capitalize
  * The type of an event of a frame, with the fields it fills.
  *
  * - `pointer-move`: `x`, `y`, the position of the pointer in physical pixels.
+ * - `pointer-delta`: `dx`, `dy`, how far the mouse moved while the pointer is locked, in physical pixels.
  * - `pointer-down`, `pointer-up`: `button`, with `x`, `y`.
  * - `wheel`: `dx`, `dy`, in notches, `dy` growing toward the user.
  * - `key-down`, `key-up`: `code`, the physical position of the key.
@@ -62,7 +63,7 @@ export type PadControl = GamepadButton | "l2" | "r2" | `${Side}Stick${Capitalize
  * - `focus-lost`: nothing more. The releases of everything held come just before it.
  */
 export type InputEventType =
-    | "pointer-move" | "pointer-down" | "pointer-up" | "wheel"
+    | "pointer-move" | "pointer-delta" | "pointer-down" | "pointer-up" | "wheel"
     | "key-down" | "key-up" | "key-repeat" | "text"
     | "pad-down" | "pad-up" | "pad-stick" | "pad-connected" | "pad-disconnected"
     | "focus-lost"
@@ -105,6 +106,7 @@ export interface InputEvent {
 export function isDeviceUse(event: InputEvent): boolean {
     switch(event.type){
         case "pointer-move":
+        case "pointer-delta":
         case "pointer-down":
         case "wheel":
         case "key-down":

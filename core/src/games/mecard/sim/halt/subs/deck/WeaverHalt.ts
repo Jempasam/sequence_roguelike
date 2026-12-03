@@ -41,7 +41,7 @@ export class WeaverHalt extends DeckHalt {
             {
                 hat: "skullcap",
                 clothes: rgba(0.3, 0.85, 0.9),
-                hatColor: rgba(0.3, 0.85, 0.9)
+                hatColor: rgba(0.3, 0.85, 0.9),
             },
         )
     }

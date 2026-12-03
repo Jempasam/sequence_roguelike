@@ -32,6 +32,223 @@ export type AssetPath =
     | "mecard/ambient/whale.png"
     | "mecard/ambient/witch.png"
     | "mecard/ambient/z.png"
+    | "mecard/arena/banquise.png"
+    | "mecard/arena/basalte.png"
+    | "mecard/arena/cale.png"
+    | "mecard/arena/caveau.png"
+    | "mecard/arena/cimetiere.png"
+    | "mecard/arena/donjon.png"
+    | "mecard/arena/enfer.png"
+    | "mecard/arena/galerie.png"
+    | "mecard/arena/grotte.png"
+    | "mecard/arena/jardin.png"
+    | "mecard/arena/lac.png"
+    | "mecard/arena/marais.png"
+    | "mecard/arena/navire.png"
+    | "mecard/arena/quai.png"
+    | "mecard/arena/relief/banquise/bloc.png"
+    | "mecard/arena/relief/banquise/bord.png"
+    | "mecard/arena/relief/banquise/dehors.png"
+    | "mecard/arena/relief/banquise/flanc-bloc.png"
+    | "mecard/arena/relief/banquise/flanc.png"
+    | "mecard/arena/relief/banquise/sol.png"
+    | "mecard/arena/relief/basalte/bloc.png"
+    | "mecard/arena/relief/basalte/bord.png"
+    | "mecard/arena/relief/basalte/dehors.png"
+    | "mecard/arena/relief/basalte/flanc-bloc.png"
+    | "mecard/arena/relief/basalte/flanc.png"
+    | "mecard/arena/relief/basalte/sol.png"
+    | "mecard/arena/relief/cale/bloc.png"
+    | "mecard/arena/relief/cale/bord.png"
+    | "mecard/arena/relief/cale/dehors.png"
+    | "mecard/arena/relief/cale/flanc-bloc.png"
+    | "mecard/arena/relief/cale/flanc.png"
+    | "mecard/arena/relief/cale/sol.png"
+    | "mecard/arena/relief/caveau/bloc.png"
+    | "mecard/arena/relief/caveau/bord.png"
+    | "mecard/arena/relief/caveau/dehors.png"
+    | "mecard/arena/relief/caveau/flanc-bloc.png"
+    | "mecard/arena/relief/caveau/flanc.png"
+    | "mecard/arena/relief/caveau/sol.png"
+    | "mecard/arena/relief/cimetiere/bloc.png"
+    | "mecard/arena/relief/cimetiere/bord.png"
+    | "mecard/arena/relief/cimetiere/dehors.png"
+    | "mecard/arena/relief/cimetiere/flanc-bloc.png"
+    | "mecard/arena/relief/cimetiere/flanc.png"
+    | "mecard/arena/relief/cimetiere/sol.png"
+    | "mecard/arena/relief/decor/arbre-mort.png"
+    | "mecard/arena/relief/decor/arbre.png"
+    | "mecard/arena/relief/decor/bambou.png"
+    | "mecard/arena/relief/decor/bonsai.png"
+    | "mecard/arena/relief/decor/braise.png"
+    | "mecard/arena/relief/decor/buisson.png"
+    | "mecard/arena/relief/decor/cailloux.png"
+    | "mecard/arena/relief/decor/caissette.png"
+    | "mecard/arena/relief/decor/cendres.png"
+    | "mecard/arena/relief/decor/chauve-souris.png"
+    | "mecard/arena/relief/decor/cheminee.png"
+    | "mecard/arena/relief/decor/chope.png"
+    | "mecard/arena/relief/decor/clous.png"
+    | "mecard/arena/relief/decor/colonne.png"
+    | "mecard/arena/relief/decor/cordage.png"
+    | "mecard/arena/relief/decor/cristal.png"
+    | "mecard/arena/relief/decor/croix.png"
+    | "mecard/arena/relief/decor/ecume.png"
+    | "mecard/arena/relief/decor/epave.png"
+    | "mecard/arena/relief/decor/etai.png"
+    | "mecard/arena/relief/decor/felure.png"
+    | "mecard/arena/relief/decor/feuilles.png"
+    | "mecard/arena/relief/decor/fissure.png"
+    | "mecard/arena/relief/decor/flaque.png"
+    | "mecard/arena/relief/decor/glacon.png"
+    | "mecard/arena/relief/decor/gravats.png"
+    | "mecard/arena/relief/decor/huile.png"
+    | "mecard/arena/relief/decor/lanterne.png"
+    | "mecard/arena/relief/decor/lueur.png"
+    | "mecard/arena/relief/decor/machine.png"
+    | "mecard/arena/relief/decor/mouette.png"
+    | "mecard/arena/relief/decor/mousse.png"
+    | "mecard/arena/relief/decor/nuage-petit.png"
+    | "mecard/arena/relief/decor/nuage.png"
+    | "mecard/arena/relief/decor/os.png"
+    | "mecard/arena/relief/decor/paille.png"
+    | "mecard/arena/relief/decor/petales.png"
+    | "mecard/arena/relief/decor/pointe-rouge.png"
+    | "mecard/arena/relief/decor/pointe.png"
+    | "mecard/arena/relief/decor/poutre.png"
+    | "mecard/arena/relief/decor/rateau.png"
+    | "mecard/arena/relief/decor/recif.png"
+    | "mecard/arena/relief/decor/roc-rouge.png"
+    | "mecard/arena/relief/decor/rocher.png"
+    | "mecard/arena/relief/decor/roseau.png"
+    | "mecard/arena/relief/decor/souche.png"
+    | "mecard/arena/relief/decor/stalagmite.png"
+    | "mecard/arena/relief/decor/tache.png"
+    | "mecard/arena/relief/decor/terre.png"
+    | "mecard/arena/relief/decor/tombe.png"
+    | "mecard/arena/relief/decor/tonneau.png"
+    | "mecard/arena/relief/decor/torche.png"
+    | "mecard/arena/relief/decor/toro.png"
+    | "mecard/arena/relief/decor/touffe.png"
+    | "mecard/arena/relief/decor/traverse.png"
+    | "mecard/arena/relief/decor/tuyau.png"
+    | "mecard/arena/relief/decor/urne.png"
+    | "mecard/arena/relief/decor/vis.png"
+    | "mecard/arena/relief/donjon/bloc.png"
+    | "mecard/arena/relief/donjon/bord.png"
+    | "mecard/arena/relief/donjon/dehors.png"
+    | "mecard/arena/relief/donjon/flanc-bloc.png"
+    | "mecard/arena/relief/donjon/flanc.png"
+    | "mecard/arena/relief/donjon/sol.png"
+    | "mecard/arena/relief/enfer/bloc.png"
+    | "mecard/arena/relief/enfer/bord.png"
+    | "mecard/arena/relief/enfer/dehors.png"
+    | "mecard/arena/relief/enfer/flanc-bloc.png"
+    | "mecard/arena/relief/enfer/flanc.png"
+    | "mecard/arena/relief/enfer/sol.png"
+    | "mecard/arena/relief/galerie/bloc.png"
+    | "mecard/arena/relief/galerie/bord.png"
+    | "mecard/arena/relief/galerie/dehors.png"
+    | "mecard/arena/relief/galerie/flanc-bloc.png"
+    | "mecard/arena/relief/galerie/flanc.png"
+    | "mecard/arena/relief/galerie/sol.png"
+    | "mecard/arena/relief/grotte/bloc.png"
+    | "mecard/arena/relief/grotte/bord.png"
+    | "mecard/arena/relief/grotte/dehors.png"
+    | "mecard/arena/relief/grotte/flanc-bloc.png"
+    | "mecard/arena/relief/grotte/flanc.png"
+    | "mecard/arena/relief/grotte/sol.png"
+    | "mecard/arena/relief/jardin/bloc.png"
+    | "mecard/arena/relief/jardin/bord.png"
+    | "mecard/arena/relief/jardin/dehors.png"
+    | "mecard/arena/relief/jardin/flanc-bloc.png"
+    | "mecard/arena/relief/jardin/flanc.png"
+    | "mecard/arena/relief/jardin/sol.png"
+    | "mecard/arena/relief/lac/bloc.png"
+    | "mecard/arena/relief/lac/bord.png"
+    | "mecard/arena/relief/lac/dehors.png"
+    | "mecard/arena/relief/lac/flanc-bloc.png"
+    | "mecard/arena/relief/lac/flanc.png"
+    | "mecard/arena/relief/lac/sol.png"
+    | "mecard/arena/relief/landmark/braises.png"
+    | "mecard/arena/relief/landmark/cabane-pilotis.png"
+    | "mecard/arena/relief/landmark/chaloupe.png"
+    | "mecard/arena/relief/landmark/crane-colossal.png"
+    | "mecard/arena/relief/landmark/cristal-geant.png"
+    | "mecard/arena/relief/landmark/ecume-petite.png"
+    | "mecard/arena/relief/landmark/ecume.png"
+    | "mecard/arena/relief/landmark/engrenage.png"
+    | "mecard/arena/relief/landmark/felures.png"
+    | "mecard/arena/relief/landmark/foudre.png"
+    | "mecard/arena/relief/landmark/hutte-sorciere.png"
+    | "mecard/arena/relief/landmark/lueur-bleue.png"
+    | "mecard/arena/relief/landmark/lueur-lave.png"
+    | "mecard/arena/relief/landmark/mat.png"
+    | "mecard/arena/relief/landmark/mausolee.png"
+    | "mecard/arena/relief/landmark/navire-glaces.png"
+    | "mecard/arena/relief/landmark/ombre-fine.png"
+    | "mecard/arena/relief/landmark/ombre-ronde.png"
+    | "mecard/arena/relief/landmark/ombre.png"
+    | "mecard/arena/relief/landmark/petales.png"
+    | "mecard/arena/relief/landmark/rides.png"
+    | "mecard/arena/relief/landmark/torii.png"
+    | "mecard/arena/relief/landmark/tour-guet.png"
+    | "mecard/arena/relief/landmark/voilier.png"
+    | "mecard/arena/relief/landmark/volcan.png"
+    | "mecard/arena/relief/landmark/wagonnet.png"
+    | "mecard/arena/relief/marais/bloc.png"
+    | "mecard/arena/relief/marais/bord.png"
+    | "mecard/arena/relief/marais/dehors.png"
+    | "mecard/arena/relief/marais/flanc-bloc.png"
+    | "mecard/arena/relief/marais/flanc.png"
+    | "mecard/arena/relief/marais/sol.png"
+    | "mecard/arena/relief/navire/bloc.png"
+    | "mecard/arena/relief/navire/bord.png"
+    | "mecard/arena/relief/navire/dehors.png"
+    | "mecard/arena/relief/navire/flanc-bloc.png"
+    | "mecard/arena/relief/navire/flanc.png"
+    | "mecard/arena/relief/navire/sol.png"
+    | "mecard/arena/relief/quai/bloc.png"
+    | "mecard/arena/relief/quai/bord.png"
+    | "mecard/arena/relief/quai/dehors.png"
+    | "mecard/arena/relief/quai/flanc-bloc.png"
+    | "mecard/arena/relief/quai/flanc.png"
+    | "mecard/arena/relief/quai/sol.png"
+    | "mecard/arena/relief/rempart/bloc.png"
+    | "mecard/arena/relief/rempart/bord.png"
+    | "mecard/arena/relief/rempart/dehors.png"
+    | "mecard/arena/relief/rempart/flanc-bloc.png"
+    | "mecard/arena/relief/rempart/flanc.png"
+    | "mecard/arena/relief/rempart/sol.png"
+    | "mecard/arena/relief/sous-bois/bloc.png"
+    | "mecard/arena/relief/sous-bois/bord.png"
+    | "mecard/arena/relief/sous-bois/dehors.png"
+    | "mecard/arena/relief/sous-bois/flanc-bloc.png"
+    | "mecard/arena/relief/sous-bois/flanc.png"
+    | "mecard/arena/relief/sous-bois/sol.png"
+    | "mecard/arena/relief/tatami/bloc.png"
+    | "mecard/arena/relief/tatami/bord.png"
+    | "mecard/arena/relief/tatami/dehors.png"
+    | "mecard/arena/relief/tatami/flanc-bloc.png"
+    | "mecard/arena/relief/tatami/flanc.png"
+    | "mecard/arena/relief/tatami/sol.png"
+    | "mecard/arena/relief/taverne/bloc.png"
+    | "mecard/arena/relief/taverne/bord.png"
+    | "mecard/arena/relief/taverne/dehors.png"
+    | "mecard/arena/relief/taverne/flanc-bloc.png"
+    | "mecard/arena/relief/taverne/flanc.png"
+    | "mecard/arena/relief/taverne/sol.png"
+    | "mecard/arena/relief/tole/bloc.png"
+    | "mecard/arena/relief/tole/bord.png"
+    | "mecard/arena/relief/tole/dehors.png"
+    | "mecard/arena/relief/tole/flanc-bloc.png"
+    | "mecard/arena/relief/tole/flanc.png"
+    | "mecard/arena/relief/tole/sol.png"
+    | "mecard/arena/rempart.png"
+    | "mecard/arena/sous-bois.png"
+    | "mecard/arena/tatami.png"
+    | "mecard/arena/taverne.png"
+    | "mecard/arena/tole.png"
     | "mecard/border/alchemist.png"
     | "mecard/border/altar.png"
     | "mecard/border/antiquarian.png"
@@ -1302,6 +1519,223 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/ambient/whale.png",
     "mecard/ambient/witch.png",
     "mecard/ambient/z.png",
+    "mecard/arena/banquise.png",
+    "mecard/arena/basalte.png",
+    "mecard/arena/cale.png",
+    "mecard/arena/caveau.png",
+    "mecard/arena/cimetiere.png",
+    "mecard/arena/donjon.png",
+    "mecard/arena/enfer.png",
+    "mecard/arena/galerie.png",
+    "mecard/arena/grotte.png",
+    "mecard/arena/jardin.png",
+    "mecard/arena/lac.png",
+    "mecard/arena/marais.png",
+    "mecard/arena/navire.png",
+    "mecard/arena/quai.png",
+    "mecard/arena/relief/banquise/bloc.png",
+    "mecard/arena/relief/banquise/bord.png",
+    "mecard/arena/relief/banquise/dehors.png",
+    "mecard/arena/relief/banquise/flanc-bloc.png",
+    "mecard/arena/relief/banquise/flanc.png",
+    "mecard/arena/relief/banquise/sol.png",
+    "mecard/arena/relief/basalte/bloc.png",
+    "mecard/arena/relief/basalte/bord.png",
+    "mecard/arena/relief/basalte/dehors.png",
+    "mecard/arena/relief/basalte/flanc-bloc.png",
+    "mecard/arena/relief/basalte/flanc.png",
+    "mecard/arena/relief/basalte/sol.png",
+    "mecard/arena/relief/cale/bloc.png",
+    "mecard/arena/relief/cale/bord.png",
+    "mecard/arena/relief/cale/dehors.png",
+    "mecard/arena/relief/cale/flanc-bloc.png",
+    "mecard/arena/relief/cale/flanc.png",
+    "mecard/arena/relief/cale/sol.png",
+    "mecard/arena/relief/caveau/bloc.png",
+    "mecard/arena/relief/caveau/bord.png",
+    "mecard/arena/relief/caveau/dehors.png",
+    "mecard/arena/relief/caveau/flanc-bloc.png",
+    "mecard/arena/relief/caveau/flanc.png",
+    "mecard/arena/relief/caveau/sol.png",
+    "mecard/arena/relief/cimetiere/bloc.png",
+    "mecard/arena/relief/cimetiere/bord.png",
+    "mecard/arena/relief/cimetiere/dehors.png",
+    "mecard/arena/relief/cimetiere/flanc-bloc.png",
+    "mecard/arena/relief/cimetiere/flanc.png",
+    "mecard/arena/relief/cimetiere/sol.png",
+    "mecard/arena/relief/decor/arbre-mort.png",
+    "mecard/arena/relief/decor/arbre.png",
+    "mecard/arena/relief/decor/bambou.png",
+    "mecard/arena/relief/decor/bonsai.png",
+    "mecard/arena/relief/decor/braise.png",
+    "mecard/arena/relief/decor/buisson.png",
+    "mecard/arena/relief/decor/cailloux.png",
+    "mecard/arena/relief/decor/caissette.png",
+    "mecard/arena/relief/decor/cendres.png",
+    "mecard/arena/relief/decor/chauve-souris.png",
+    "mecard/arena/relief/decor/cheminee.png",
+    "mecard/arena/relief/decor/chope.png",
+    "mecard/arena/relief/decor/clous.png",
+    "mecard/arena/relief/decor/colonne.png",
+    "mecard/arena/relief/decor/cordage.png",
+    "mecard/arena/relief/decor/cristal.png",
+    "mecard/arena/relief/decor/croix.png",
+    "mecard/arena/relief/decor/ecume.png",
+    "mecard/arena/relief/decor/epave.png",
+    "mecard/arena/relief/decor/etai.png",
+    "mecard/arena/relief/decor/felure.png",
+    "mecard/arena/relief/decor/feuilles.png",
+    "mecard/arena/relief/decor/fissure.png",
+    "mecard/arena/relief/decor/flaque.png",
+    "mecard/arena/relief/decor/glacon.png",
+    "mecard/arena/relief/decor/gravats.png",
+    "mecard/arena/relief/decor/huile.png",
+    "mecard/arena/relief/decor/lanterne.png",
+    "mecard/arena/relief/decor/lueur.png",
+    "mecard/arena/relief/decor/machine.png",
+    "mecard/arena/relief/decor/mouette.png",
+    "mecard/arena/relief/decor/mousse.png",
+    "mecard/arena/relief/decor/nuage-petit.png",
+    "mecard/arena/relief/decor/nuage.png",
+    "mecard/arena/relief/decor/os.png",
+    "mecard/arena/relief/decor/paille.png",
+    "mecard/arena/relief/decor/petales.png",
+    "mecard/arena/relief/decor/pointe-rouge.png",
+    "mecard/arena/relief/decor/pointe.png",
+    "mecard/arena/relief/decor/poutre.png",
+    "mecard/arena/relief/decor/rateau.png",
+    "mecard/arena/relief/decor/recif.png",
+    "mecard/arena/relief/decor/roc-rouge.png",
+    "mecard/arena/relief/decor/rocher.png",
+    "mecard/arena/relief/decor/roseau.png",
+    "mecard/arena/relief/decor/souche.png",
+    "mecard/arena/relief/decor/stalagmite.png",
+    "mecard/arena/relief/decor/tache.png",
+    "mecard/arena/relief/decor/terre.png",
+    "mecard/arena/relief/decor/tombe.png",
+    "mecard/arena/relief/decor/tonneau.png",
+    "mecard/arena/relief/decor/torche.png",
+    "mecard/arena/relief/decor/toro.png",
+    "mecard/arena/relief/decor/touffe.png",
+    "mecard/arena/relief/decor/traverse.png",
+    "mecard/arena/relief/decor/tuyau.png",
+    "mecard/arena/relief/decor/urne.png",
+    "mecard/arena/relief/decor/vis.png",
+    "mecard/arena/relief/donjon/bloc.png",
+    "mecard/arena/relief/donjon/bord.png",
+    "mecard/arena/relief/donjon/dehors.png",
+    "mecard/arena/relief/donjon/flanc-bloc.png",
+    "mecard/arena/relief/donjon/flanc.png",
+    "mecard/arena/relief/donjon/sol.png",
+    "mecard/arena/relief/enfer/bloc.png",
+    "mecard/arena/relief/enfer/bord.png",
+    "mecard/arena/relief/enfer/dehors.png",
+    "mecard/arena/relief/enfer/flanc-bloc.png",
+    "mecard/arena/relief/enfer/flanc.png",
+    "mecard/arena/relief/enfer/sol.png",
+    "mecard/arena/relief/galerie/bloc.png",
+    "mecard/arena/relief/galerie/bord.png",
+    "mecard/arena/relief/galerie/dehors.png",
+    "mecard/arena/relief/galerie/flanc-bloc.png",
+    "mecard/arena/relief/galerie/flanc.png",
+    "mecard/arena/relief/galerie/sol.png",
+    "mecard/arena/relief/grotte/bloc.png",
+    "mecard/arena/relief/grotte/bord.png",
+    "mecard/arena/relief/grotte/dehors.png",
+    "mecard/arena/relief/grotte/flanc-bloc.png",
+    "mecard/arena/relief/grotte/flanc.png",
+    "mecard/arena/relief/grotte/sol.png",
+    "mecard/arena/relief/jardin/bloc.png",
+    "mecard/arena/relief/jardin/bord.png",
+    "mecard/arena/relief/jardin/dehors.png",
+    "mecard/arena/relief/jardin/flanc-bloc.png",
+    "mecard/arena/relief/jardin/flanc.png",
+    "mecard/arena/relief/jardin/sol.png",
+    "mecard/arena/relief/lac/bloc.png",
+    "mecard/arena/relief/lac/bord.png",
+    "mecard/arena/relief/lac/dehors.png",
+    "mecard/arena/relief/lac/flanc-bloc.png",
+    "mecard/arena/relief/lac/flanc.png",
+    "mecard/arena/relief/lac/sol.png",
+    "mecard/arena/relief/landmark/braises.png",
+    "mecard/arena/relief/landmark/cabane-pilotis.png",
+    "mecard/arena/relief/landmark/chaloupe.png",
+    "mecard/arena/relief/landmark/crane-colossal.png",
+    "mecard/arena/relief/landmark/cristal-geant.png",
+    "mecard/arena/relief/landmark/ecume-petite.png",
+    "mecard/arena/relief/landmark/ecume.png",
+    "mecard/arena/relief/landmark/engrenage.png",
+    "mecard/arena/relief/landmark/felures.png",
+    "mecard/arena/relief/landmark/foudre.png",
+    "mecard/arena/relief/landmark/hutte-sorciere.png",
+    "mecard/arena/relief/landmark/lueur-bleue.png",
+    "mecard/arena/relief/landmark/lueur-lave.png",
+    "mecard/arena/relief/landmark/mat.png",
+    "mecard/arena/relief/landmark/mausolee.png",
+    "mecard/arena/relief/landmark/navire-glaces.png",
+    "mecard/arena/relief/landmark/ombre-fine.png",
+    "mecard/arena/relief/landmark/ombre-ronde.png",
+    "mecard/arena/relief/landmark/ombre.png",
+    "mecard/arena/relief/landmark/petales.png",
+    "mecard/arena/relief/landmark/rides.png",
+    "mecard/arena/relief/landmark/torii.png",
+    "mecard/arena/relief/landmark/tour-guet.png",
+    "mecard/arena/relief/landmark/voilier.png",
+    "mecard/arena/relief/landmark/volcan.png",
+    "mecard/arena/relief/landmark/wagonnet.png",
+    "mecard/arena/relief/marais/bloc.png",
+    "mecard/arena/relief/marais/bord.png",
+    "mecard/arena/relief/marais/dehors.png",
+    "mecard/arena/relief/marais/flanc-bloc.png",
+    "mecard/arena/relief/marais/flanc.png",
+    "mecard/arena/relief/marais/sol.png",
+    "mecard/arena/relief/navire/bloc.png",
+    "mecard/arena/relief/navire/bord.png",
+    "mecard/arena/relief/navire/dehors.png",
+    "mecard/arena/relief/navire/flanc-bloc.png",
+    "mecard/arena/relief/navire/flanc.png",
+    "mecard/arena/relief/navire/sol.png",
+    "mecard/arena/relief/quai/bloc.png",
+    "mecard/arena/relief/quai/bord.png",
+    "mecard/arena/relief/quai/dehors.png",
+    "mecard/arena/relief/quai/flanc-bloc.png",
+    "mecard/arena/relief/quai/flanc.png",
+    "mecard/arena/relief/quai/sol.png",
+    "mecard/arena/relief/rempart/bloc.png",
+    "mecard/arena/relief/rempart/bord.png",
+    "mecard/arena/relief/rempart/dehors.png",
+    "mecard/arena/relief/rempart/flanc-bloc.png",
+    "mecard/arena/relief/rempart/flanc.png",
+    "mecard/arena/relief/rempart/sol.png",
+    "mecard/arena/relief/sous-bois/bloc.png",
+    "mecard/arena/relief/sous-bois/bord.png",
+    "mecard/arena/relief/sous-bois/dehors.png",
+    "mecard/arena/relief/sous-bois/flanc-bloc.png",
+    "mecard/arena/relief/sous-bois/flanc.png",
+    "mecard/arena/relief/sous-bois/sol.png",
+    "mecard/arena/relief/tatami/bloc.png",
+    "mecard/arena/relief/tatami/bord.png",
+    "mecard/arena/relief/tatami/dehors.png",
+    "mecard/arena/relief/tatami/flanc-bloc.png",
+    "mecard/arena/relief/tatami/flanc.png",
+    "mecard/arena/relief/tatami/sol.png",
+    "mecard/arena/relief/taverne/bloc.png",
+    "mecard/arena/relief/taverne/bord.png",
+    "mecard/arena/relief/taverne/dehors.png",
+    "mecard/arena/relief/taverne/flanc-bloc.png",
+    "mecard/arena/relief/taverne/flanc.png",
+    "mecard/arena/relief/taverne/sol.png",
+    "mecard/arena/relief/tole/bloc.png",
+    "mecard/arena/relief/tole/bord.png",
+    "mecard/arena/relief/tole/dehors.png",
+    "mecard/arena/relief/tole/flanc-bloc.png",
+    "mecard/arena/relief/tole/flanc.png",
+    "mecard/arena/relief/tole/sol.png",
+    "mecard/arena/rempart.png",
+    "mecard/arena/sous-bois.png",
+    "mecard/arena/tatami.png",
+    "mecard/arena/taverne.png",
+    "mecard/arena/tole.png",
     "mecard/border/alchemist.png",
     "mecard/border/altar.png",
     "mecard/border/antiquarian.png",

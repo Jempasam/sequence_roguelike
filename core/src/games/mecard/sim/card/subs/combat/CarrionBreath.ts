@@ -23,7 +23,7 @@ const BREATH_ROUNDS = 2
 /** A short cone in front: every unit in it, ally or enemy, begins to stink. */
 function breathing(range: number, cosHalf: number, rounds: number): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const cone = coneFrom(unit, unit, range, cosHalf)
             const reached = battle.fetch(cone, unit)
             hold(battle, SHORT_TIME, [Previews.polygon(cone, CONTROL_COLOR)])

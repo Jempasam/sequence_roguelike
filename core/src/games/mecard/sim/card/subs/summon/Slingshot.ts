@@ -21,7 +21,7 @@ export const SLINGSHOT = new ActionCard("Lance-pierre", [
     "propulsé vers lui sur ", SLINGSHOT_FACTOR, " fois la distance qui vous sépare ; chaque unité touchée est repoussée",
     "d'autant. Collision : 1 ", DamageType.PHYSICAL, " par ", SLINGSHOT_METERS_PER_HEART, " ", DISTANCE, ".",
 ], Rarity.EPIC, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const slingshot = battle.place(unit, {
             sprite: visual("units/stone"), name: "Lance-pierre", at: unit.muzzle().plus(unit.direction.times(AHEAD)),
             direction: unit.direction, hearts: [new Heart(SOLID_HEART)],

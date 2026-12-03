@@ -3,6 +3,82 @@
 État au 29 novembre 2026. Les commandes de simulation sont détaillées dans
 [SIM.md](../../../../../../../../command_line/SIM.md).
 
+`funnel` et `smart8` notent leurs rounds d'essai par le même juge et la même notation (`STANDARD_NOTATION`,
+dans `sim/evaluation/`).
+
+**Les mesures de victoires et de temps ci-dessous sont périmées** : elles précèdent les ennemis vus dans la note,
+les fiches mesurées avec la force, la précision et les soins, et les signaux ci-après. Rien n'a été remesuré.
+
+## Signaux de `SeemsGood`
+
+| Règle | Signaux |
+|---|---|
+| `Hit` | `foeDamage`, `minionDamage`, `earlyDamage`, `allyDamage`, `foeKill`, `allyKill`, `wastedBlow` |
+| `Benefit` | `allyHeal`, `allyShield`, `allyStatus`, `foeStatus`, `summonPlaced`, `tickDamage` |
+| `EndPlace` | `endDistance`, `endFacing` |
+| `Propulsion` | `wallSlam` |
+| `Danger` | `incomingDamage`, `guardedDamage`, `retaliationDamage`, `retaliationStatus`, `silencedDamage`, `pushedOutDamage` |
+| `Cost` | `cardSpent`, `usableUsed` |
+
+`CanBeGood` a ses propres signaux : `CardValue` (`damage`, `heal`, `shield`, `summon`, `status`, `move`),
+`Reach` (`reachClosed`, `reachOpened`) et `Cost`, qui compte pour lui dans `roughCardSpent` et
+`roughUsableUsed`. Les deux étages se règlent ainsi chacun de leur côté.
+
+Les dégâts sont plafonnés à la vie sur toute la chaîne, et les murs arrêtent les déplacements imaginés.
+`guardedDamage`, `silencedDamage` et `pushedOutDamage` pèsent 0 au départ. Les poids n'ont pas été réglés.
+
+### Poids de `funnel_simple`
+
+Depuis le 1er décembre 2026, ce sont ceux du Castor ; ce qui suit décrit la Loutre, dont il part.
+
+Réglés les 29 et 30 novembre 2026 par la commande `tune`
+([CLI.md](../../../../../../../../command_line/CLI.md)), pour la variante
+`nbChainIsValid:30;nbChainCanBeGood:10;nbChainSeemsGood:1;nbChainIsGood:1;positions:start` seulement. Les poids
+par défaut, que lit le `funnel` complet, n'ont pas changé. Les poids adoptés (la Loutre) et ceux des champions
+précédents sont notés dans [CHAMPIONS.md](CHAMPIONS.md).
+
+La Loutre est la moyenne des 20 dernières générations d'une recherche de 20 poids (201 générations) partie du
+mélange des deux champions précédents. Validation sur des combats jamais vus (11 000 par ligne, 6 500 contre
+`random`), vraies victoires :
+
+| Combats | Défauts, ancien champion, puis réglés | Écart à l'ancien champion (95 %) | Écart aux défauts |
+|---|---|---|---|
+| Kit seul contre monstres | 17,5 % / 19,0 % / 19,3 % | +0,3 ± 0,7 | +1,8 ± 0,7 |
+| Duel miroir contre les défauts | 43,7 % / 47,1 % / 52,6 % | +5,4 ± 1,2 | +8,9 ± 1,2 |
+| Duel miroir contre `random` | 56,8 % / 58,3 % / 60,8 % | +2,4 ± 1,4 | +4,0 ± 1,5 |
+| Global, monstres et duel à parts égales | | **+2,9 ± 0,7** | **+5,3 ± 0,7** |
+
+Contre l'ancien champion, le gain vient des duels : contre les monstres, aucun n'est prouvé.
+
+#### Équipes : fait en partie le 1er décembre 2026
+
+Les suites de `tune` comptent maintenant deux suites en équipe (voir CLI.md), et le Castor (la Loutre plus neuf
+poids de fin de chaîne, voir [CHAMPIONS.md](CHAMPIONS.md)) est adopté dans `funnel_simple` : +0,76 ±0,68 points
+sur la Loutre, sans perte dans aucune suite, équipes comprises. Ce gain est mince, et les poids sur les alliés
+(`allyDamage`, `allyKill`, `allyHeal`, `allyShield`, `allyStatus`) restent ceux appris en solo : la recherche n'a
+cherché que des poids de fin de chaîne et de tri. Ils restent à apprendre.
+
+Historique : les poids de la Loutre ont été cherchés et validés **avec un héros seul seulement**. En solo, un
+allié n'est que soi-même ou une invocation, donc les poids sur les alliés étaient mal appris. Plan fait alors :
+
+- ajouter aux suites de `tune` (`command_line/src/evolve/tune/arena.ts`) des combats à plusieurs héros, en part
+  minoritaire. Les suites pèsent aujourd'hui toutes autant : il faudra un poids par suite ;
+- mesurer d'abord la Loutre, le Hérisson et le Hibou en équipe, pour avoir le point de départ ;
+- juger l'adoption d'un champion sur l'équipe aussi : il ne doit pas y perdre.
+
+### Justesse des coups devinés
+
+Sur lesquels `Danger` repose. Mesurée avant les vagues, 54 kits, 4 combats chacun, pour la chaîne choisie :
+
+| Mesure | Contre des monstres | Contre un kit joué par `smart8` |
+|---|---|---|
+| Coups prédits qui ont lieu, dans le round | 25 % | 42 % |
+| Coups reçus qui étaient prédits, dans le round | 63 % | 47 % |
+| Cœurs par round : prédits / perdus | 0,62 / 0,24 | 0,44 / 0,45 |
+| Écart moyen par round (en prédisant toujours 0) | 0,55 (0,24) | 0,53 (0,45) |
+
+La chaîne choisie évite déjà le danger sur la copie du combat, et la devinette interroge la vraie IA adverse.
+
 ## Objectif
 
 **Un `funnel` plus rapide que `smart8`, en restant plus fort que lui.**

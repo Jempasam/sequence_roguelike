@@ -55,7 +55,7 @@ export class HarpoonCard extends ActionCard {
         const reach = (unit: Unit): number => range * unit.stats.throwRange.value
         const pulled = (unit: Unit): number => pull * unit.stats.move.value
         return {
-            use: function (ctx){
+            use: function(ctx){
                 const { battle, unit } = ctx
                 const { start, end, unit: target } = battle.ray(unit, reach(unit))
                 fly(battle, start, end, HARPOON_COLOR)

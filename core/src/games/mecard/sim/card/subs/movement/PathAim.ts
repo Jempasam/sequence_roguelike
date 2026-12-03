@@ -73,7 +73,7 @@ export class PathAimCard extends ActionCard {
 
     static #aiming(): Action {
         return {
-            use: function (ctx){
+            use: function(ctx){
                 const { battle, unit } = ctx
                 const way = wayOf({ battle, unit, pose: unit }, 1)
                 if(way){

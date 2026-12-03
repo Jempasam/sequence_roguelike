@@ -1,12 +1,10 @@
 import { Vector2 } from "../base/Vector2"
-import { Arena } from "../battle/Arena"
-import { Battle } from "../battle/Battle"
-import { Team } from "../battle/Team"
-import type { Unit } from "../battle/Unit"
 import type { Card } from "../card/Card"
-import { CardChain, signatureOf } from "../card/CardChain"
+import { signatureOf } from "../card/CardChain"
 import { ACTION, PREPARATION } from "../card/CardType"
 import { ALL_CARDS } from "../catalog/cards"
+import { LAB } from "../consequence/Lab"
+import { BlockSubject } from "../consequence/subs/card/BlockSubject"
 import { Heart } from "../heart/Heart"
 import type { HeartKind } from "../heart/HeartKind"
 import { RED_HEART } from "../heart/subs/RedHeartKind"
@@ -85,19 +83,6 @@ interface Trial {
     readonly effects: CardEffects
 }
 
-function shieldsOf(unit: Unit): number {
-    return unit.hearts.all.filter(heart => heart.kind === SHIELD_HEART && !heart.isEmpty).length
-}
-
-/** How many hearts of each kind a unit holds that are not empty. */
-function filled(unit: Unit): Map<HeartKind, number> {
-    const found = new Map<HeartKind, number>()
-    for(const heart of unit.hearts.all){
-        if(!heart.isEmpty) found.set(heart.kind, (found.get(heart.kind) ?? 0) + 1)
-    }
-    return found
-}
-
 /** The cards that take what a card gives and play it as an action, for each thing a card may give. */
 const CARRIERS = new Map<Card["output"], readonly Card[]>()
 
@@ -129,48 +114,41 @@ function siblingsOf(card: Card): readonly Card[] {
     return [...new Set([...same, card])]
 }
 
-/** What the cards do played together as one chain, the dummy at a place. */
+/**
+ * What the cards do played together as one chain, the dummy at a place, none when they cannot be played
+ * there: they then tell nothing.
+ */
 function trial(cards: readonly Card[], place: { across: number, ahead: number }): Trial|null {
-    const battle = new Battle(new Arena(SIZE, SIZE), 1)
-    const unit = battle.add({
-        name: "probe", team: new Team("Probe"), controller: "player", position: START, direction: Vector2.UP,
-        hearts: [
-            new Heart(RED_HEART), new Heart(RED_HEART),
-            new Heart(RED_HEART, true), new Heart(RED_HEART, true),
-        ],
-        decks: [[]],
-    })
-    const dummy = battle.add({
-        name: "dummy", team: new Team("Dummy"), controller: "player",
-        position: new Vector2(START.x + place.across, START.y - place.ahead),
-        direction: Vector2.DOWN, hearts: Heart.many(RED_HEART, DUMMY_HEARTS), decks: [[]],
-    })
-    const before = {
-        position: unit.position, direction: unit.direction, life: unit.life, units: battle.units.length,
-        hearts: filled(unit),
-    }
-    const foeLife = dummy.life
-    battle.startRound()
-    unit.hand.push(...cards)
-    battle.commit(unit, new CardChain(cards))
-    battle.endPreparation()
-    battle.playRound()
-    if(battle.events.some(event => event.type === "error")) return null
-    const after = filled(unit)
-    const hearts = [...after].flatMap(([kind, count]) => {
+    const found = LAB.run({
+        arena: SIZE,
+        holder: {
+            name: "probe", team: "Probe", position: START, direction: Vector2.UP,
+            hearts: [
+                new Heart(RED_HEART), new Heart(RED_HEART),
+                new Heart(RED_HEART, true), new Heart(RED_HEART, true),
+            ],
+        },
+        others: [{
+            name: "dummy", team: "Dummy", position: new Vector2(START.x + place.across, START.y - place.ahead),
+            direction: Vector2.DOWN, hearts: Heart.many(RED_HEART, DUMMY_HEARTS),
+        }],
+    }, new BlockSubject(cards))
+    if(!found) return null
+    const { holder: { before, after }, others: [dummy], bodies } = found
+    const hearts = [...after.hearts].flatMap(([kind, count]) => {
         const gained = count - (before.hearts.get(kind) ?? 0)
         return gained > 0 ? [{ kind, count: gained }] : []
     })
     return {
         measure: {
-            moved: unit.position.distance(before.position),
-            turned: Math.acos(Math.max(-1, Math.min(1, unit.direction.dot(before.direction)))) / Math.PI,
-            damage: Math.max(0, foeLife - dummy.life),
-            healed: Math.max(0, unit.life - before.life),
-            shield: shieldsOf(unit),
-            summoned: Math.max(0, battle.units.length - before.units),
+            moved: after.position.distance(before.position),
+            turned: Math.acos(Math.max(-1, Math.min(1, after.direction.dot(before.direction)))) / Math.PI,
+            damage: Math.max(0, dummy.before.life - dummy.after.life),
+            healed: Math.max(0, after.life - before.life),
+            shield: after.hearts.get(SHIELD_HEART) ?? 0,
+            summoned: Math.max(0, bodies.after - bodies.before),
         },
-        effects: { onTarget: [...dummy.statuses.keys()], onSelf: [...unit.statuses.keys()], hearts },
+        effects: { onTarget: dummy.after.statuses, onSelf: after.statuses, hearts },
     }
 }
 
@@ -218,7 +196,7 @@ function playedBy(carrier: Card, card: Card): CardEffects {
     if(known) return known
     let effects: CardEffects = { onTarget: [], onSelf: [], hearts: [] }
     for(const place of PLACES){
-        const found = attempt([carrier, card], place)
+        const found = trial([carrier, card], place)
         if(found) effects = together(effects, found.effects)
     }
     const kept = PLAYED.get(carrier) ?? new Map<Card, CardEffects>()
@@ -257,16 +235,6 @@ function without(effects: CardEffects, own: CardEffects): CardEffects {
     }
 }
 
-/** A trial that fails is none: a card that cannot be played there tells nothing. */
-function attempt(cards: readonly Card[], place: { across: number, ahead: number }): Trial|null {
-    try {
-        return trial(cards, place)
-    }
-    catch{
-        return null
-    }
-}
-
 /**
  * What a card does played alone in front of a dummy, at several places, as far as it can be seen: what it
  * did, and what it put on the dummy and on the unit. Each is none when the card takes an input, does nothing
@@ -289,7 +257,7 @@ export function probe(card: Card): Probe {
     if(card.input === null){
         // Seule //
         for(const place of PLACES){
-            const found = attempt([card], place)
+            const found = trial([card], place)
             if(!found) continue
             measure = measure ? larger(measure, found.measure) : found.measure
             effects = effects ? together(effects, found.effects) : found.effects

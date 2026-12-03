@@ -1,0 +1,236 @@
+
+=== seed 1 screen 2026-12-03T08:55:46.246Z
+432 situations, solo et équipe, contre monstres et en duel
+poids : part des décisions changées au plus
+  endFoeReach : 22.0 % (cherché)
+  endBehind : 19.7 % (cherché)
+  foeShare : 2.1 % (cherché)
+  staleStatus : 1.9 % (cherché)
+  lethalTaken : 0.9 % (cherché)
+  foeCornered : 0.9 % (cherché)
+  focusFire : 0.5 % (cherché)
+7 poids cherchés ; ancres fixes : damage, foeDamage
+
+
+
+=== seed 1 search 2026-12-03T09:13:48.552Z
+génération 2 : 168 combats par candidat, moyenne 0.625, meilleur 0.656, population 0.620, 0 abandon(s), 108 s
+génération 3 : 172 combats par candidat, moyenne 0.499, meilleur 0.517, population 0.496, 0 abandon(s), 166 s
+génération 4 : 184 combats par candidat, moyenne 0.499, meilleur 0.525, population 0.503, 0 abandon(s), 204 s
+génération 5 : 192 combats par candidat, moyenne 0.611, meilleur 0.646, population 0.622, 0 abandon(s), 208 s
+génération 6 : 204 combats par candidat, moyenne 0.627, meilleur 0.654, population 0.628, 0 abandon(s), 127 s
+génération 7 : 212 combats par candidat, moyenne 0.594, meilleur 0.610, population 0.587, 0 abandon(s), 125 s
+7 générations, 18.0 min de recherche
+poids : départ -> moyenne
+  endFoeReach : 0.00 -> -0.07
+  endBehind : 0.00 -> -0.50
+  foeShare : 0.00 -> -0.01
+  staleStatus : 0.00 -> -0.13
+  lethalTaken : 0.00 -> 0.03
+  foeCornered : 0.00 -> 0.19
+  focusFire : 0.00 -> -0.10
+
+
+
+=== seed 1 search 2026-12-03T09:32:17.085Z
+génération 8 : 216 combats par candidat, moyenne 0.548, meilleur 0.548, population 0.528, 0 abandon(s), 224 s
+génération 9 : 228 combats par candidat, moyenne 0.605, meilleur 0.618, population 0.598, 0 abandon(s), 155 s
+génération 10 : 236 combats par candidat, moyenne 0.556, meilleur 0.585, population 0.557, 0 abandon(s), 259 s
+génération 11 : 252 combats par candidat, moyenne 0.570, meilleur 0.593, population 0.579, 0 abandon(s), 154 s
+génération 12 : 260 combats par candidat, moyenne 0.606, meilleur 0.625, population 0.607, 0 abandon(s), 150 s
+génération 13 : 268 combats par candidat, moyenne 0.620, meilleur 0.620, population 0.608, 0 abandon(s), 166 s
+13 générations, 36.5 min de recherche
+poids : départ -> moyenne
+  endFoeReach : 0.00 -> -0.09
+  endBehind : 0.00 -> -0.43
+  foeShare : 0.00 -> 0.07
+  staleStatus : 0.00 -> -0.10
+  lethalTaken : 0.00 -> -0.01
+  foeCornered : 0.00 -> 0.03
+  focusFire : 0.00 -> -0.04
+
+
+
+=== seed 1 search 2026-12-03T09:53:36.208Z
+génération 15 : 288 combats par candidat, moyenne 0.608, meilleur 0.624, population 0.597, 0 abandon(s), 139 s
+génération 16 : 296 combats par candidat, moyenne 0.599, meilleur 0.616, population 0.598, 0 abandon(s), 143 s
+génération 17 : 300 combats par candidat, moyenne 0.688, meilleur 0.694, population 0.668, 0 abandon(s), 142 s
+génération 18 : 308 combats par candidat, moyenne 0.586, meilleur 0.604, population 0.593, 0 abandon(s), 180 s
+génération 19 : 320 combats par candidat, moyenne 0.555, meilleur 0.569, population 0.553, 0 abandon(s), 187 s
+génération 20 : 328 combats par candidat, moyenne 0.543, meilleur 0.551, population 0.540, 0 abandon(s), 302 s
+20 générations, 57.8 min de recherche
+poids : départ -> moyenne
+  endFoeReach : 0.00 -> 0.06
+  endBehind : 0.00 -> -0.32
+  foeShare : 0.00 -> -0.04
+  staleStatus : 0.00 -> -0.24
+  lethalTaken : 0.00 -> -0.11
+  foeCornered : 0.00 -> 0.00
+  focusFire : 0.00 -> -0.01
+
+
+
+=== seed 1 search 2026-12-03T10:09:57.880Z
+génération 21 : 344 combats par candidat, moyenne 0.575, meilleur 0.582, population 0.574, 0 abandon(s), 267 s
+génération 22 : 360 combats par candidat, moyenne 0.545, meilleur 0.551, population 0.532, 0 abandon(s), 201 s
+génération 23 : 368 combats par candidat, moyenne 0.563, meilleur 0.581, population 0.564, 0 abandon(s), 256 s
+génération 24 : 384 combats par candidat, moyenne 0.591, meilleur 0.600, population 0.588, 0 abandon(s), 256 s
+24 générations, 74.1 min de recherche
+poids : départ -> moyenne
+  endFoeReach : 0.00 -> 0.16
+  endBehind : 0.00 -> -0.27
+  foeShare : 0.00 -> -0.05
+  staleStatus : 0.00 -> -0.22
+  lethalTaken : 0.00 -> -0.13
+  foeCornered : 0.00 -> -0.01
+  focusFire : 0.00 -> -0.01
+
+
+
+=== seed 1 search 2026-12-03T10:26:17.654Z
+génération 25 : 396 combats par candidat, moyenne 0.559, meilleur 0.570, population 0.557, 0 abandon(s), 275 s
+génération 26 : 412 combats par candidat, moyenne 0.583, meilleur 0.594, population 0.582, 0 abandon(s), 228 s
+génération 27 : 424 combats par candidat, moyenne 0.531, meilleur 0.541, population 0.530, 0 abandon(s), 231 s
+génération 28 : 436 combats par candidat, moyenne 0.581, meilleur 0.585, population 0.577, 0 abandon(s), 244 s
+28 générations, 90.4 min de recherche
+poids : départ -> moyenne
+  endFoeReach : 0.00 -> 0.13
+  endBehind : 0.00 -> -0.32
+  foeShare : 0.00 -> -0.09
+  staleStatus : 0.00 -> -0.22
+  lethalTaken : 0.00 -> -0.11
+  foeCornered : 0.00 -> -0.12
+  focusFire : 0.00 -> -0.01
+
+
+
+=== seed 1 report 2026-12-03T10:26:18.010Z
+28 générations, 1 recherche(s) lue(s)
+poids : départ -> moyenne ± dispersion
+  endFoeReach : 0.00 -> 0.13 ±0.07 (garder)
+  endBehind : 0.00 -> -0.32 ±0.06 (garder)
+  foeShare : 0.00 -> -0.09 ±0.05 (garder)
+  staleStatus : 0.00 -> -0.22 ±0.05 (garder)
+  lethalTaken : 0.00 -> -0.11 ±0.05 (garder)
+  foeCornered : 0.00 -> -0.12 ±0.12 (garder)
+  focusFire : 0.00 -> -0.01 ±0.07 (RETIRER)
+à mettre à 0 : focusFire
+
+
+
+=== seed 2 search 2026-12-03T10:45:46.049Z
+génération 1 : 160 combats par candidat, moyenne 0.539, meilleur 0.563, population 0.542, 0 abandon(s), 204 s
+génération 2 : 172 combats par candidat, moyenne 0.605, meilleur 0.631, population 0.590, 0 abandon(s), 238 s
+génération 3 : 184 combats par candidat, moyenne 0.607, meilleur 0.637, population 0.609, 0 abandon(s), 251 s
+génération 4 : 196 combats par candidat, moyenne 0.495, meilleur 0.531, population 0.504, 0 abandon(s), 225 s
+génération 5 : 208 combats par candidat, moyenne 0.528, meilleur 0.538, population 0.514, 0 abandon(s), 122 s
+génération 6 : 216 combats par candidat, moyenne 0.530, meilleur 0.561, population 0.533, 0 abandon(s), 127 s
+6 générations, 19.5 min de recherche
+poids : départ -> moyenne
+  endFoeReach : 0.00 -> -0.11
+  endBehind : 0.00 -> -0.02
+  foeShare : 0.00 -> -0.07
+  staleStatus : 0.00 -> 0.09
+  lethalTaken : 0.00 -> -0.05
+  foeCornered : 0.00 -> -0.01
+  focusFire : 0.00 -> -0.08
+
+
+
+=== seed 2 search 2026-12-03T11:04:37.583Z
+génération 10 : 244 combats par candidat, moyenne 0.523, meilleur 0.555, population 0.531, 0 abandon(s), 113 s
+génération 11 : 248 combats par candidat, moyenne 0.560, meilleur 0.591, population 0.571, 0 abandon(s), 121 s
+génération 12 : 256 combats par candidat, moyenne 0.539, meilleur 0.575, population 0.544, 0 abandon(s), 119 s
+génération 13 : 264 combats par candidat, moyenne 0.570, meilleur 0.587, population 0.570, 0 abandon(s), 122 s
+génération 14 : 268 combats par candidat, moyenne 0.551, meilleur 0.564, population 0.548, 0 abandon(s), 119 s
+génération 15 : 276 combats par candidat, moyenne 0.500, meilleur 0.514, population 0.484, 0 abandon(s), 129 s
+15 générations, 38.3 min de recherche
+poids : départ -> moyenne
+  endFoeReach : 0.00 -> 0.01
+  endBehind : 0.00 -> -0.02
+  foeShare : 0.00 -> -0.29
+  staleStatus : 0.00 -> 0.05
+  lethalTaken : 0.00 -> -0.13
+  foeCornered : 0.00 -> 0.67
+  focusFire : 0.00 -> -0.10
+
+
+
+=== seed 2 search 2026-12-03T11:22:42.497Z
+génération 16 : 284 combats par candidat, moyenne 0.535, meilleur 0.559, population 0.532, 0 abandon(s), 229 s
+génération 17 : 296 combats par candidat, moyenne 0.510, meilleur 0.524, population 0.503, 0 abandon(s), 220 s
+génération 18 : 308 combats par candidat, moyenne 0.510, meilleur 0.524, population 0.503, 0 abandon(s), 235 s
+génération 19 : 320 combats par candidat, moyenne 0.547, meilleur 0.567, population 0.541, 0 abandon(s), 400 s
+19 générations, 56.4 min de recherche
+poids : départ -> moyenne
+  endFoeReach : 0.00 -> -0.09
+  endBehind : 0.00 -> -0.14
+  foeShare : 0.00 -> -0.18
+  staleStatus : 0.00 -> 0.04
+  lethalTaken : 0.00 -> 0.03
+  foeCornered : 0.00 -> 0.51
+  focusFire : 0.00 -> -0.06
+
+
+
+=== seed 2 search 2026-12-03T11:39:31.899Z
+génération 20 : 340 combats par candidat, moyenne 0.555, meilleur 0.573, population 0.550, 0 abandon(s), 358 s
+génération 21 : 360 combats par candidat, moyenne 0.462, meilleur 0.516, population 0.474, 0 abandon(s), 219 s
+génération 22 : 372 combats par candidat, moyenne 0.514, meilleur 0.552, population 0.530, 0 abandon(s), 218 s
+génération 23 : 384 combats par candidat, moyenne 0.564, meilleur 0.581, population 0.564, 0 abandon(s), 212 s
+23 générations, 73.1 min de recherche
+poids : départ -> moyenne
+  endFoeReach : 0.00 -> -0.30
+  endBehind : 0.00 -> -0.02
+  foeShare : 0.00 -> -0.21
+  staleStatus : 0.00 -> 0.09
+  lethalTaken : 0.00 -> 0.08
+  foeCornered : 0.00 -> 0.52
+  focusFire : 0.00 -> -0.04
+
+
+
+=== seed 2 search 2026-12-03T11:56:39.412Z
+génération 24 : 396 combats par candidat, moyenne 0.542, meilleur 0.564, population 0.547, 0 abandon(s), 287 s
+génération 25 : 408 combats par candidat, moyenne 0.524, meilleur 0.534, population 0.517, 0 abandon(s), 256 s
+génération 26 : 424 combats par candidat, moyenne 0.515, meilleur 0.542, population 0.525, 0 abandon(s), 233 s
+génération 27 : 436 combats par candidat, moyenne 0.497, meilleur 0.513, population 0.496, 0 abandon(s), 251 s
+27 générations, 90.3 min de recherche
+poids : départ -> moyenne
+  endFoeReach : 0.00 -> -0.37
+  endBehind : 0.00 -> -0.08
+  foeShare : 0.00 -> -0.20
+  staleStatus : 0.00 -> 0.13
+  lethalTaken : 0.00 -> 0.15
+  foeCornered : 0.00 -> 0.43
+  focusFire : 0.00 -> 0.01
+
+
+
+=== seed 2 report 2026-12-03T11:56:39.723Z
+27 générations, 1 recherche(s) lue(s)
+poids : départ -> moyenne ± dispersion
+  endFoeReach : 0.00 -> -0.37 ±0.12 (garder)
+  endBehind : 0.00 -> -0.08 ±0.16 (garder)
+  foeShare : 0.00 -> -0.20 ±0.12 (garder)
+  staleStatus : 0.00 -> 0.13 ±0.06 (garder)
+  lethalTaken : 0.00 -> 0.15 ±0.10 (garder)
+  foeCornered : 0.00 -> 0.43 ±0.14 (garder)
+  focusFire : 0.00 -> 0.01 ±0.06 (RETIRER)
+à mettre à 0 : focusFire
+
+
+
+=== seed 1 report 2026-12-03T11:56:40.072Z
+28 générations, 2 recherche(s) lue(s)
+poids : départ -> moyenne ± dispersion
+  endFoeReach : 0.00 -> 0.13 ±0.07 (garder)
+  endBehind : 0.00 -> -0.32 ±0.06 (garder)
+  foeShare : 0.00 -> -0.09 ±0.05 (garder)
+  staleStatus : 0.00 -> -0.22 ±0.05 (garder)
+  lethalTaken : 0.00 -> -0.11 ±0.05 (garder)
+  foeCornered : 0.00 -> -0.12 ±0.12 (garder)
+  focusFire : 0.00 -> -0.01 ±0.07 (RETIRER)
+à mettre à 0 : focusFire
+
+

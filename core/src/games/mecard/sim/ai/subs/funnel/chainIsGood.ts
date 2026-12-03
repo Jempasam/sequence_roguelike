@@ -1,18 +1,18 @@
 import type { Battle } from "../../../battle/Battle"
 import type { Unit } from "../../../battle/Unit"
 import { CardChain } from "../../../card/CardChain"
+import { rulesOf, STANDARD_NOTATION } from "../../../evaluation/notation"
+import { RoundJudge } from "../../../evaluation/RoundJudge"
 import { cardsInHand, loadBattle, savedCard } from "../../../save/battleSave"
 
-import {
-    commitOthers, deckPlan, handCards, NUDGE, playNextRound, score, USABLE_COST, watchStatuses,
-} from "../../lookaheadHelpers"
+import { commitOthers, deckPlan, handCards, playNextRound } from "../../lookaheadHelpers"
 
 import type { Candidate } from "./candidates"
 import type { Scene } from "./Scene"
 import { compare } from "./selection"
 
-/** Rounds a status must last for the first one to count. */
-const STATUS_THRESHOLD = 2
+/** What the note of a chain tried adds to the life of each side. */
+const RULES = rulesOf(STANDARD_NOTATION)
 
 /** How a candidate went once played: its score, then how near its foe it left the unit, negated. */
 export type Played = readonly [value: number, closeness: number]
@@ -30,9 +30,9 @@ class Trial {
     constructor(scene: Scene, { cards, usables }: Candidate){
         const copy = loadBattle(scene.save)
         const mine = copy.units[scene.unitIndex]
-        watchStatuses(copy, mine, STATUS_THRESHOLD, amount => { this.#nudges += amount })
+        const judge = new RoundJudge(copy, mine, RULES)
         if(usables.length > 0) copy.activate(mine, usables.map(at => mine.usables[at]))
-        this.#nudges -= USABLE_COST * usables.length
+        judge.chargeUsables(usables.length)
         const chain = cardsInHand(handCards(mine, copy), cards.map(savedCard), mine.unlimited)
         copy.commit(mine, new CardChain(chain))
         commitOthers(copy, scene.view, scene.plans)
@@ -40,6 +40,7 @@ class Trial {
         copy.playRound()
         this.#copy = copy
         this.#mine = mine
+        this.#judge = judge
     }
 
 
@@ -53,16 +54,15 @@ class Trial {
         const mine = this.#mine
         const nearest = this.#copy.nearestEnemy(mine)
         const distance = mine.alive && nearest ? nearest.position.distance(mine.position) : 0
-        const nudges = this.#nudges + NUDGE * Math.min(mine.hand.length, mine.stats.handSize.value)
-        return [score(this.#copy, mine.team) + nudges, -distance]
+        return [this.#judge.score(), -distance]
     }
 
 
     readonly #copy: Battle
     readonly #mine: Unit
 
-    /** What the statuses gained and the usables spent add to the score. */
-    #nudges = 0
+    /** What notes the rounds the copy plays, listening to it as long as it lives. */
+    readonly #judge: RoundJudge
 }
 
 /** What judges the chains of a decision on copies of its battle. */
@@ -75,8 +75,9 @@ export interface ChainJudges {
 }
 
 /**
- * Is a chain good: played on a copy of the battle, for one round or two. Scored as `smart8` scores it: the
- * life of each side, a win or a loss, the statuses gained, the cards left in hand and the usables spent.
+ * Is a chain good: played on a copy of the battle, for one round or two, and noted by a {@link RoundJudge}
+ * as the {@link STANDARD_NOTATION} says: the life of each side, a win or a loss, the statuses gained, the
+ * cards left in hand, the enemies seen and the usables spent.
  *
  * @param finalists - How many copies are held at most to play their second round: those of the best chains
  * of the first one, ties in the order they were judged, as {@link best} keeps them.

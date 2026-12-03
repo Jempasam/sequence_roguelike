@@ -1,6 +1,6 @@
-import type { Side, SheetStatus } from "../../../../analysis/CardSheet"
+import type { Side, SheetStatus } from "../../../../consequence/CardSheet"
 
-import { STATUS_SIDES } from "../../../lookaheadHelpers"
+import { STATUS_SIDES } from "../../../../evaluation/weights"
 
 /** The most levels of a status that count: a longer one weighs as much as this. */
 const LEVEL_CAP = 5

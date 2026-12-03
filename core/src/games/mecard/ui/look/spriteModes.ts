@@ -216,6 +216,11 @@ function drawCapped(drawing: Drawing): void {
     })
 }
 
+/** The three pieces of the picture of a wall: its top, its long face and its short one. */
+export function wallSlices(sprite: Sprite): { readonly top: Sprite, readonly long: Sprite, readonly short: Sprite } {
+    return slicesOf(sprite).wall
+}
+
 /** A side of a wall that looks toward the viewer, where its foot lies on the screen. */
 export interface WallFace {
     /** The long side or the short one of the bounding box: which part of the picture it is drawn from. */

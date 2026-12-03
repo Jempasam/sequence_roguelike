@@ -15,12 +15,28 @@ export interface InputPort {
 
     /** The name of a key in the current keyboard layout, `"Z"` for `"KeyW"` in AZERTY, none if unknown. */
     keyLabel(code: string): string|null
+
+    /**
+     * Is the pointer locked? A locked pointer is hidden and stays where it is: the mouse then gives only the
+     * `pointer-delta` of its moves, which never run out at the edge of the screen. The platform may take the
+     * lock back by itself, when the window loses the focus or the user presses Escape, so this is read each
+     * frame and never assumed.
+     */
+    readonly pointerLocked: boolean
+
+    /**
+     * Ask to lock the pointer, or to release it. A platform may refuse a lock that does not follow a click
+     * of the user, so a game asks on a press and then reads {@link InputPort.pointerLocked}.
+     */
+    setPointerLock(locked: boolean): void
 }
 
 /**
  * An event of the keyboard, the mouse or the window, as the adapter reads it.
  *
  * - `pointer-move`: the pointer is at `x`, `y`, in physical pixels from the top left of the drawing surface.
+ * - `pointer-delta`: the mouse moved by `dx`, `dy`, in physical pixels, `dy` growing downward, while the
+ *   pointer is locked. No `pointer-move` comes then, since the pointer does not move.
  * - `pointer-down`, `pointer-up`: a mouse `button` (0 left, 1 middle, 2 right, 3 back, 4 forward) changed,
  *   the pointer being at `x`, `y`.
  * - `wheel`: the wheel turned by `dx`, `dy`, in notches, `dy` growing toward the user.
@@ -33,6 +49,7 @@ export interface InputPort {
  */
 export type RawInputEvent =
     | { readonly type: "pointer-move", readonly x: number, readonly y: number }
+    | { readonly type: "pointer-delta", readonly dx: number, readonly dy: number }
     | { readonly type: "pointer-down"|"pointer-up", readonly button: number, readonly x: number, readonly y: number }
     | { readonly type: "wheel", readonly dx: number, readonly dy: number }
     | { readonly type: "key-down"|"key-up"|"key-repeat", readonly code: string }

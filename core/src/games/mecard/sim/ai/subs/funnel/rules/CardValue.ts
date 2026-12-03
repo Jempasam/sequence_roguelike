@@ -1,4 +1,4 @@
-import type { CardSheet, PlaceEffect, SheetStatus } from "../../../../analysis/CardSheet"
+import type { CardSheet, PlaceEffect, SheetStatus } from "../../../../consequence/CardSheet"
 import type { StatusType } from "../../../../status/Status"
 
 import type { Block } from "../blocks"
@@ -7,7 +7,8 @@ import type { Tally } from "../Tally"
 
 import { statusWorth } from "./statusWorth"
 
-function most(effects: readonly PlaceEffect[], value: (effect: PlaceEffect) => number): number {
+/** The greatest value any of some effects has, 0 when there are none. */
+export function most(effects: readonly PlaceEffect[], value: (effect: PlaceEffect) => number): number {
     return effects.reduce((found, effect) => Math.max(found, value(effect)), 0)
 }
 
@@ -57,7 +58,7 @@ export class CardValue implements Rule<null> {
         return null
     }
 
-    public read(_: null, { sheet }: Block, __: unknown, tally: Tally): null {
+    public read(_: null, { sheet }: Block, __: unknown, ___: unknown, tally: Tally): null {
         const value = valueOf(sheet)
         tally.add("damage", value.damage)
         tally.add("heal", value.heal)

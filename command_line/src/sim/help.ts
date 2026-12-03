@@ -22,6 +22,8 @@ Usage : npm run cli -- sim --match "<alliés>/<adversaires>" [options]
   --stall N           N rounds de suite sans que personne ne gagne ni ne perde de vie : blocage, compté
                       comme un timeout (défaut 10 ; 0 pour ne jamais couper)
   --soft-win          un combat en timeout va au camp qui a le plus abîmé l'autre (voir SIM.md)
+  --random-sight      chaîne et main montrées ou cachées au hasard pour chaque unité sans IA deck ;
+                      celles qui montrent leur chaîne la posent avant que les autres décident
   --jobs N|auto      threads qui jouent les combats (défaut auto : tous les cœurs au-delà de 100 combats)
   --sort <colonne>    tri décroissant des lignes (une colonne de --out, ou name) ; défaut la 1re colonne
   --top K             garde les K premières lignes (K négatif : les K dernières)

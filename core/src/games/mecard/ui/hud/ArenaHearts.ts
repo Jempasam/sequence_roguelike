@@ -13,7 +13,7 @@ import { StatusProcessList } from "./StatusProcessList"
 import { viewDetails } from "./viewDetails"
 
 /** Does a unit hold nothing but solid hearts, which no wound takes? */
-function onlySolid(unit: Unit): boolean {
+export function onlySolid(unit: Unit): boolean {
     return unit.hearts.all.every(heart => heart.kind === SOLID_HEART)
 }
 
@@ -84,14 +84,17 @@ export class ArenaHearts {
     }
 
     /**
-     * Move each row over its unit.
+     * Move each row over its unit, those of a unit that is not on screen hidden.
      *
      * @param anchorOf - Where the middle of the bottom edge of the hearts of a unit lies, in virtual pixels.
+     * @param onScreen - Is a unit in the part of the arena shown? All are by default.
      */
     public place(
         anchorOf: (unit: Unit) => readonly [number, number],
         feetOf: (unit: Unit) => readonly [number, number],
+        onScreen: (unit: Unit) => boolean = () => true,
     ): void {
+        for(const [unit, row] of [...this.#statusRows, ...this.#rows]) row.visible = onScreen(unit)
         // The statuses and processes lie under the unit, their row centered on it.
         for(const [unit, row] of this.#statusRows){
             const [x, y] = feetOf(unit)

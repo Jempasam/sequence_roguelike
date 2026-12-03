@@ -16,7 +16,7 @@ export const BLOODLUST_CARD = new ActionCard("Soif de sang", [
     "Pendant ", counted(BLOODLUST_ROUNDS, "round"), ", chaque étape qui te rapproche de l'ennemi qui a le moins de vie ",
     "t'emporte de ", BLOODLUST_STRIDE, "×", AGILITE, " ", DISTANCE, " de plus devant toi.",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         battle.applyStatus(unit, BLOODLUST, BLOODLUST_ROUNDS)
         hold(battle, SHORT_TIME, [Previews.label(unit.position, "soif de sang", NOTE_COLOR)])
     },

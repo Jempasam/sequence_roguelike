@@ -1,6 +1,7 @@
 import type { AssetsPort } from "./AssetsPort"
 import type { AudioPort } from "./AudioPort"
 import type { ClipboardPort } from "./ClipboardPort"
+import type { FocusPort } from "./FocusPort"
 import type { GfxPort } from "./GfxPort"
 import type { InputPort } from "./InputPort"
 import type { LoopPort } from "./LoopPort"
@@ -23,6 +24,9 @@ export interface Platform {
 
     /** The speakers, none in an environment without any: the game is then played silent. */
     readonly audio?: AudioPort
+
+    /** The focus of the window, none in an environment that never loses it: nothing is then held back. */
+    readonly focus?: FocusPort
 
     /** The network, none in an environment without one. */
     readonly net?: NetPort

@@ -1,14 +1,25 @@
+import { benchArena } from "./bench/arena"
+import { benchCortex } from "./bench/cortex"
 import { CATALOGS } from "./catalogs"
 import type { Catalog } from "./catalogs"
 import { convertCommand } from "./convert"
+import { evolve } from "./evolve"
+import { tune } from "./evolve/tune"
 import { sim, UsageError } from "./sim"
+import { cortexNetwork } from "./sim/cortex"
+import { train } from "./train"
 
 const USAGE = `Usage :
   npm run cli -- catalogs                       les catalogues et leur taille
   npm run cli -- list <catalogue> [--desc]      les noms, ou "Nom: description"
   npm run cli -- list all [--desc]              tous les catalogues, groupés
   npm run cli -- sim [options]                  combats aléatoires en masse (sim --help)
+  npm run cli -- evolve --state <fichier>       cherche les poids de funnel par sélection (evolve --help)
+  npm run cli -- tune <étape> --dir <dossier>   règle les poids du funnel simple en quatre étapes (tune --help)
   npm run cli -- convert <type>:<nom> <cible>   convertit un monstre, bête, module, collage, mélange, élément... (convert --help)
+  npm run cli -- bench arena                    coût d'un combat dans chaque arène, comparé au carré 9x9
+  npm run cli -- bench cortex [poids]          temps du réseau de cortex par décision
+  npm run cli -- train <données> --out <poids>  entraîne le réseau de cortex (train --help)
 Catalogues : ${CATALOGS.map(catalog => catalog.name).join(", ")}`
 
 /** What a catalog prints: a name per line, or `Name: description`. */
@@ -66,6 +77,26 @@ async function main(args: readonly string[]): Promise<void> {
             if(error instanceof UsageError) fail(error.message)
             throw error
         }
+        return
+    }
+    if(args[0] === "evolve" || args[0] === "tune" || args[0] === "train"){
+        const command = args[0] === "evolve" ? evolve : args[0] === "tune" ? tune : train
+        try {
+            await command(args.slice(1), line => console.log(line))
+        }
+        catch(error){
+            if(error instanceof UsageError) fail(error.message)
+            throw error
+        }
+        return
+    }
+    if(args[0] === "bench"){
+        if(args[1] === "cortex" && args.length <= 3){
+            benchCortex(cortexNetwork(args[2] ?? null, "bench cortex"), line => console.log(line))
+            return
+        }
+        if(args[1] !== "arena" || args.length > 2) fail(USAGE)
+        benchArena(line => console.log(line))
         return
     }
     if(args[0] === "convert"){

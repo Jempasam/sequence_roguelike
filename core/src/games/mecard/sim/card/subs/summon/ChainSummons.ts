@@ -97,7 +97,7 @@ export class ChainSummonCard extends ActionCard {
 
     static #summoning(summon: ChainSummon): Action {
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 placeChainSummon(battle, unit, summon)
                 hold(battle, SHORT_TIME)
             },

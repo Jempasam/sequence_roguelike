@@ -32,7 +32,7 @@ export class AltarHalt extends DeckHalt {
             {
                 hat: "mitre",
                 clothes: rgba(0.9, 0.2, 0.25),
-                hatColor: rgba(1, 0.85, 0.3)
+                hatColor: rgba(1, 0.85, 0.3),
             },
         )
     }

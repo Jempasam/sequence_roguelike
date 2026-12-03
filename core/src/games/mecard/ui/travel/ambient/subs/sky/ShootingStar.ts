@@ -31,9 +31,9 @@ export function shootStar(context: AmbientContext, from: Point, lasting = 1): vo
 const SHOOTING_STAR_EFFECT: Effect<AmbientContext> = {
     create(context){
         const { random } = context
-        const { width, height } = context.size()
-        const x = width * (0.1 + random() * 0.5)
-        const y = height * (0.05 + random() * 0.2)
+        const bounds = context.bounds()
+        const x = bounds.x + bounds.width * (0.1 + random() * 0.5)
+        const y = bounds.y + bounds.height * (0.05 + random() * 0.2)
         return once(() => shootStar(context, { x, y }))
     },
 }

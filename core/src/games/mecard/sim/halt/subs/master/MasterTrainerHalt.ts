@@ -29,7 +29,7 @@ export class MasterTrainerHalt extends AbstractHalt {
                 mask: MASTER_MASK,
                 clothes: MASTER_COLOR,
                 hatColor: MASTER_COLOR,
-                item: "whip"
+                item: "whip",
             },
         )
         this.#offers = trainerMonsters(run.rng).map(monster => this.#trained(monster))

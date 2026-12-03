@@ -19,6 +19,15 @@ export interface SoundOptions {
     readonly delay?: number
 }
 
+/** A sound that loops, as its player hushes it and brings it back. */
+interface Loop {
+    /** Start its voice, nothing while its sound is not loaded. */
+    sing(): void
+
+    /** Stop its voice, if it has one. */
+    hush(): void
+}
+
 /**
  * Plays the sounds of the game on channels, as loud and filtered as the player chose.
  *
@@ -71,6 +80,24 @@ export class SoundPlayer {
     }
 
     /**
+     * Hush what loops until {@link SoundPlayer.resumeLoops}, each voice stopped as a voice is. Their handles
+     * still hold: stopping one meanwhile means it never comes back, and a loop asked for meanwhile is only
+     * heard once they resume. The sounds played once go on. Suspending twice does nothing.
+     */
+    public suspendLoops(): void {
+        if(this.#isSuspended) return
+        this.#isSuspended = true
+        for(const loop of this.#loops.values()) loop.hush()
+    }
+
+    /** Play again, from their start, the loops hushed by {@link SoundPlayer.suspendLoops}. */
+    public resumeLoops(): void {
+        if(!this.#isSuspended) return
+        this.#isSuspended = false
+        for(const loop of this.#loops.values()) loop.sing()
+    }
+
+    /**
      * Let the sounds go, and play none more: a sound still loading is dropped when it arrives, one still
      * waiting is never played, and what loops is stopped.
      */
@@ -79,20 +106,30 @@ export class SoundPlayer {
         this.#sounds.clear()
         for(const wait of this.#waits) wait.cancel()
         this.#waits.clear()
-        for(const loop of [...this.#loops]) loop.stop()
+        for(const handle of [...this.#loops.keys()]) handle.stop()
     }
 
 
     /** The sounds asked for, each loaded once, none when it could not be. */
     readonly #sounds = new Map<SoundPath, Promise<Sound|null>>()
     readonly #waits = new Set<Cancel>()
-    readonly #loops = new Set<Voice>()
+    /** What loops and was not stopped, by the handle given for it. */
+    readonly #loops = new Map<Voice, Loop>()
+    #isSuspended = false
     #isDisposed = false
 
     #begin(channel: string, path: SoundPath, options: SoundOptions, loop: boolean): Voice {
         let stopped = this.#isDisposed
         let voice: Voice|null = null
+        let loaded: Sound|null = null
         let wait: Cancel|null = null
+        const sing = (): void => {
+            if(loaded) voice = this.#start(loaded, channel, options, loop)
+        }
+        const hush = (): void => {
+            voice?.stop()
+            voice = null
+        }
         const handle: Voice = {
             stop: () => {
                 if(stopped) return
@@ -104,11 +141,12 @@ export class SoundPlayer {
             },
         }
         if(stopped) return handle
-        if(loop) this.#loops.add(handle)
+        if(loop) this.#loops.set(handle, { sing, hush })
         const run = (): void => {
             void this.#sound(path).then(sound => {
                 if(!sound || stopped || this.#isDisposed) return
-                voice = this.#start(sound, channel, options, loop)
+                loaded = sound
+                if(!loop || !this.#isSuspended) sing()
             })
         }
         const { delay = 0 } = options

@@ -20,8 +20,8 @@ function setup(): { fake: ReturnType<typeof fakeGl>, gpu: Gpu, painter: Painter 
     return { fake, gpu, painter: new Painter(gpu, new ScreenSurface(gpu)) }
 }
 
-/** The size of a vertex with four floats of `aData`: 20 bytes plus 16. */
-const BURST_VERTEX_BYTES = 36
+/** The size of a vertex with four floats of `aData`: position, two floats of texture, color, data. */
+const BURST_VERTEX_BYTES = 40
 
 const shard: Fill = (spec, random) => {
     spec.vx = random() * 40 - 20
@@ -164,8 +164,8 @@ describe("ParticleBurst.create", () => {
         const bytes = uploads[uploads.length - 1].args[1] as Uint8Array
         const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
         const texels = [0, 1, 2, 3].map(corner => [
-            view.getUint16(corner * BURST_VERTEX_BYTES + 12, true),
-            view.getUint16(corner * BURST_VERTEX_BYTES + 14, true),
+            view.getFloat32(corner * BURST_VERTEX_BYTES + 12, true),
+            view.getFloat32(corner * BURST_VERTEX_BYTES + 16, true),
         ])
         expect(texels).toEqual([[8, 4], [14, 4], [14, 7], [8, 7]])
     })

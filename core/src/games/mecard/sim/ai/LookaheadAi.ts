@@ -1,14 +1,12 @@
 import type { Rng } from "../base/Rng"
-import { Vector2 } from "../base/Vector2"
+import type { Vector2 } from "../base/Vector2"
 import type { Battle } from "../battle/Battle"
 import { pathTo } from "../battle/pathfinding"
-import { isLost } from "../battle/sight/sight"
 import type { Unit } from "../battle/Unit"
 import type { Card } from "../card/Card"
 import { CardChain } from "../card/CardChain"
 import { nearestTurn, TurnCard } from "../card/subs/movement/TurnCard"
 import { loadBattle, saveBattle } from "../save/battleSave"
-import type { StatusType } from "../status/Status"
 import type { Carried } from "../usable/Usable"
 
 import { Observable } from "../base/Observable"
@@ -17,9 +15,12 @@ import { askAi, depthOrOwn, ROOT_DEPTH } from "./UnitController"
 import type { UnitController, BattlePlan } from "./UnitController"
 import { checkPreparation } from "./chains"
 import { DeckAi } from "./Bot"
+import { rulesOf } from "../evaluation/notation"
+import type { Notation } from "../evaluation/notation"
+import { RoundJudge } from "../evaluation/RoundJudge"
+import { SPOT_WEIGHT } from "../evaluation/subs/Spotting"
 import {
-    combine, commitOthers, deckPlan, decideRoot, guessLevels, handCards, levelsOf, lineCloseness, NUDGE,
-    playNextRound, positionsOf, score, USABLE_COST, watchStatuses,
+    combine, commitOthers, deckPlan, decideRoot, guessLevels, handCards, levelsOf, playNextRound, positionsOf,
 } from "./lookaheadHelpers"
 import type { Combination, GuessGroup } from "./lookaheadHelpers"
 import { PredictionMemo } from "./PredictingController"
@@ -37,9 +38,6 @@ export const AHEAD_CHAINS = 3
 
 /** The most chains `smart6` plays out to better its hand, once its first ones are tried. */
 const LOCAL_BUDGET = 40
-
-/** How near the middle of the arena a unit that sees no enemy has to be to have explored it, in meters. */
-const EXPLORED_REACH = 0.75
 
 /** What a root lookahead guessed the others to do, and what it chose against it. */
 export interface Prediction {
@@ -94,9 +92,15 @@ export interface Variant {
     /**
      * What standing in line with an enemy weighs, in hearts, once a battle tried is over, for each enemy
      * standing: `exposed` times how close it stands in front of the enemy (a cost when negative), `aim` times
-     * how close the enemy stands in front of it, see {@link lineCloseness}. Nothing when not told.
+     * how close the enemy stands in front of it, see {@link LineUp}. Nothing when not told.
      */
     readonly positions?: { readonly exposed: number, readonly aim: number }
+
+    /**
+     * What each enemy it sees at the end of the round weighs, in hearts, in a battle with fog: a place to see
+     * from is worth it. {@link SPOT_WEIGHT} when not told, 0 for none.
+     */
+    readonly spotting?: number
 
     /**
      * Does it look for a way around what stands between it and its enemy? It then also turns along that way,
@@ -104,6 +108,18 @@ export interface Variant {
      * told.
      */
     readonly paths?: boolean
+}
+
+/** How the rounds a variant tries are noted. */
+export function notationOf(variant: Variant): Notation {
+    const { heuristics, durations } = variant
+    return {
+        statuses: !heuristics ? "none" : durations ? "lasting" : "own",
+        threshold: variant.threshold ?? 1,
+        cardsInHand: heuristics,
+        positions: variant.positions ?? null,
+        spotting: variant.spotting ?? SPOT_WEIGHT,
+    }
 }
 
 /**
@@ -252,11 +268,11 @@ function stepsBefore(cards: readonly Card[]): number {
  * The cards played unlimited take places in the chain, so a step may leave a card of the hand to the next
  * round when it goes better. Of two chains going as well, the one ending nearer the enemy is kept.
  *
- * With its heuristics (`smart3`), a chain tried is also worth {@link NUDGE} for each card left in hand up to
- * the hand's size, each status of the unit gained or gone up (twice for a positive one, minus twice for a
- * negative one) and each process started for it; and a fourth pass chooses its usables: none, each alone,
- * or all, each used costing {@link USABLE_COST}. Without (`smart2`), only life counts and the usables are
- * left to the fight.
+ * A chain tried is noted by a {@link RoundJudge}. With its heuristics (`smart3`), it is also worth a tenth of
+ * a heart for each card left in hand up to the hand's size, each status of the unit gained or gone up (twice
+ * for a positive one, minus twice for a negative one) and each process started for it; and a fourth pass
+ * chooses its usables: none, each alone, or all, each used costing {@link USABLE_COST}. Without (`smart2`),
+ * only life and the enemies seen count, and the usables are left to the fight.
  *
  * With `prune` (`smart4`), the unit may play less than its hand: after the hand pass, each root left out in
  * turn is tried, down to no card of the hand, while that goes better. Otherwise the chain is as full as the
@@ -267,7 +283,7 @@ function stepsBefore(cards: readonly Card[]): number {
  * {@link LOCAL_BUDGET} chains. It knows no card: a combination that goes well, a spell with its element, a
  * ritual with the element that reacts, is found by what the battle tried gives. With `durations` (`smart5`, `smart6`), the status
  * of any unit, gained while an ally acts, weighs by how long it lasts, as a bonus or a cost by its polarity
- * and whose unit it is ({@link watchStatuses}); a process started weighs nothing.
+ * and whose unit it is ({@link LastingStatuses}); a process started weighs nothing.
  *
  * With `paths` (`smart8_path`), the turn pass also turns along the way to the enemy around what stands
  * between, with the step first or last: the step may have been left out while the unit faced an obstacle. How
@@ -310,7 +326,7 @@ export class LookaheadAi implements PredictingController {
         try {
             return askAi(copy, unit, this.#future, {}, 0)
         }
-        catch {
+        catch{
             // A battle is not copied while a process goes on: the unit plays its hand.
             return deckPlan(unit)
         }
@@ -342,13 +358,12 @@ export class LookaheadAi implements PredictingController {
         const rng = this.#rng
         const candidates = this.#candidates
         const usables = this.#usables
-        const { heuristics, prune, local, durations } = this.#variant
-        const threshold = this.#variant.threshold ?? 1
+        const { heuristics, prune, local } = this.#variant
         const ahead = this.#variant.ahead ?? false
         const valid = this.#variant.valid ?? false
         const aheadChains = this.#variant.aheadChains ?? AHEAD_CHAINS
-        const positions = this.#variant.positions ?? null
         const paths = this.#variant.paths ?? false
+        const rules = rulesOf(notationOf(this.#variant))
         // A battle is not saved while a process goes on: the view could not be made then, and the AI is not asked.
         const save = saveBattle(battle)
         const groups = guessLevels(battle, unit, levels, memo)
@@ -365,13 +380,7 @@ export class LookaheadAi implements PredictingController {
             const step = nearestTurn(offset)
             return turns.find(each => each.step === step) ?? null
         }
-        // SEEING NO ENEMY, IT EXPLORES: TO THE MIDDLE OF THE ARENA, THEN A LOOK BEHIND ONCE THERE //
-        const middle = battle.arena.template
-            ? battle.arena.template.middle()
-            : new Vector2(battle.arena.width / 2, battle.arena.height / 2)
-        const arrived = unit.position.distance(middle) <= EXPLORED_REACH
-        const goal = enemy?.position ?? (arrived ? unit.position.minus(unit.direction) : middle)
-        const facing = turnToward(goal, unit.position)
+        const facing = enemy ? turnToward(enemy.position, unit.position) : null
 
         const ready = usables && heuristics ? unit.usables.filter(carried => !carried.spent) : []
 
@@ -395,7 +404,7 @@ export class LookaheadAi implements PredictingController {
                 return null
             }
             let outcome: Outcome
-            try{
+            try {
                 outcome = play(slots, true, [])
             }
             catch{
@@ -427,24 +436,11 @@ export class LookaheadAi implements PredictingController {
             const mine = copy.units[unitIndex]
             const foe = enemyIndex >= 0 ? copy.units[enemyIndex] : null
             const copied = handCards(mine, copy)
+            const judge = new RoundJudge(copy, mine, rules)
             const observers = []
-            let nudges = 0
-            if(heuristics && durations){
-                observers.push(...watchStatuses(copy, mine, threshold, amount => { nudges += amount }))
+            if(heuristics){
                 if(used.length > 0) copy.activate(mine, used.map(at => mine.usables[unit.usables.indexOf(ready[at])]))
-                nudges -= USABLE_COST * used.length
-            }
-            else if(heuristics){
-                const levels = new Map([...mine.statuses].map(([type, status]) => [type, status.level]))
-                const gained = (type: StatusType, level: number): void => {
-                    if(level > (levels.get(type) ?? 0)) nudges += NUDGE * (type.polarity === "positive" ? 2 : type.polarity === "negative" ? -2 : 1)
-                    levels.set(type, level)
-                }
-                observers.push(copy.signals.statusAdded.add(({ unit: holder, type, level }) => { if(holder === mine) gained(type, level) }))
-                observers.push(copy.signals.statusLeveled.add(({ unit: holder, type, level }) => { if(holder === mine) gained(type, level) }))
-                observers.push(copy.signals.processStarted.add(({ unit: holder }) => { if(holder === mine) nudges += NUDGE }))
-                if(used.length > 0) copy.activate(mine, used.map(at => mine.usables[unit.usables.indexOf(ready[at])]))
-                nudges -= USABLE_COST * used.length
+                judge.chargeUsables(used.length)
             }
             let track: Track|null = null
             if(record && foe){
@@ -462,6 +458,7 @@ export class LookaheadAi implements PredictingController {
                 playNextRound(copy, (on, each) => this.#futurePlan(on, each))
             }
             for(const observer of observers) observer.remove()
+            judge.dispose()
             if(track && foe) track.end = foe.position
             const nearest = copy.nearestEnemy(mine)
             let distance = 0
@@ -469,16 +466,7 @@ export class LookaheadAi implements PredictingController {
                 const straight = nearest.position.distance(mine.position)
                 distance = paths ? walkingDistance(copy, mine, nearest) : straight
             }
-            else if(mine.alive && !enemy) distance = mine.position.distance(middle)
-            if(heuristics) nudges += NUDGE * Math.min(mine.hand.length, mine.stats.handSize.value)
-            if(positions && mine.alive){
-                // Standing in front of an enemy costs, an enemy standing in front of us pays: each enemy, summed.
-                for(const other of copy.units){
-                    if(!other.alive || !other.decisive || other.team === mine.team || isLost(other)) continue
-                    nudges += positions.exposed * lineCloseness(other, mine) + positions.aim * lineCloseness(mine, other)
-                }
-            }
-            return { value: score(copy, mine.team) + nudges, distance, track }
+            return { value: judge.score(), distance, track }
         }
 
         // What to play from the hand: the deck's order first, then some at random.
@@ -595,7 +583,7 @@ export class LookaheadAi implements PredictingController {
                 const slots = chains.get(key)
                 if(!slots) continue
                 let outcome: Outcome
-                try{
+                try {
                     outcome = play(slots, false, [], true)
                 }
                 catch{

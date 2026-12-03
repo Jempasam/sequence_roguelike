@@ -1,4 +1,5 @@
 import type { Vector2 } from "../../../base/Vector2"
+import type { Pose } from "../../../battle/Action"
 import type { Battle } from "../../../battle/Battle"
 import type { Unit } from "../../../battle/Unit"
 import { CardChain } from "../../../card/CardChain"
@@ -11,7 +12,22 @@ import type { OtherPlans } from "../../lookaheadHelpers"
 import { PredictionMemo } from "../../PredictingController"
 import type { UnitController } from "../../UnitController"
 
+import type { Block, Blocks } from "./blocks"
 import type { Positions } from "./FunnelParameters"
+
+/** A block another unit is guessed to play this round. */
+export interface Threat {
+    /** The unit that plays it, by its place among the units of the battle. */
+    readonly index: number
+
+    readonly block: Block
+
+    /** The pass it is played in, 0 the first, -1 for a usable, which acts before it. */
+    readonly pass: number
+
+    /** Does its unit play after ours within a pass? */
+    readonly after: boolean
+}
 
 /**
  * What a decision knows of the round: the battle saved to be played again, what the others are guessed to do,
@@ -54,24 +70,63 @@ export class Scene {
 
     /** Where a unit, by its index, is thought to stand as a pass of the round starts, 0 the first. */
     public positionAt(index: number, pass: number): Vector2 {
-        if(this.positions === "start") return this.view.units[index].position
+        return this.poseAt(index, pass).position
+    }
+
+    /** The place and facing a unit, by its index, is thought to have as a pass of the round starts. */
+    public poseAt(index: number, pass: number): Pose {
+        if(this.positions === "start") return this.view.units[index]
         this.#passes ??= this.#watch()
         return this.#passes[Math.min(pass, this.#passes.length - 1)][index]
+    }
+
+    /**
+     * What the other living units are guessed to play: the chain and the usables guessed for each, or those
+     * it committed already.
+     *
+     * @param blocksOf - What reads the cards of a unit into blocks: asked the first time only.
+     */
+    public threats(blocksOf: (unit: Unit) => Blocks): readonly Threat[] {
+        this.#threats ??= this.#guessed(blocksOf)
+        return this.#threats
     }
 
 
     #save: BattleSave|null = null
     #plans: OtherPlans|null = null
-    #passes: Vector2[][]|null = null
+    #passes: Pose[][]|null = null
+    #threats: Threat[]|null = null
 
-    /** Play a round with our unit doing nothing: where each stood as each pass started, then once over. */
-    #watch(): Vector2[][] {
-        const standing = (units: readonly Unit[]): Vector2[] => units.map(each => each.position)
+    #guessed(blocksOf: (unit: Unit) => Blocks): Threat[] {
+        const { view, unit } = this
+        const ours = view.initiative.indexOf(unit)
+        return view.units.flatMap((other, index) => {
+            if(other === unit || !other.alive) return []
+            const plan = this.plans.get(index)
+            const cards = plan?.chain.cards ?? view.planOf(other)?.cards ?? []
+            const used = plan ? plan.usables ?? [] : view.activatedBy(other)
+            if(cards.length === 0 && used.length === 0) return []
+            const blocks = blocksOf(other)
+            const after = view.initiative.indexOf(other) > ours
+            const usables = used.flatMap(carried => {
+                const at = other.usables.indexOf(carried)
+                return at < 0 ? [] : [{ index, block: blocks.usable(at), pass: -1, after }]
+            })
+            const actions = blocks.of(cards).filter(block => block.action)
+            return [...usables, ...actions.map((block, pass) => ({ index, block, pass, after }))]
+        })
+    }
+
+    /** Play a round with our unit doing nothing: how each stood as each pass started, then once over. */
+    #watch(): Pose[][] {
+        const standing = (units: readonly Unit[]): Pose[] => {
+            return units.map(({ position, direction }) => ({ position, direction }))
+        }
         try {
             const copy = loadBattle(this.save)
             // THE UNITS OF THE START, WHICH THE ROUND MAY ADD TO OR TAKE AWAY //
             const units = [...copy.units]
-            const passes: Vector2[][] = []
+            const passes: Pose[][] = []
             copy.passStarted.add(() => passes.push(standing(units)))
             copy.commit(units[this.unitIndex], new CardChain())
             commitOthers(copy, this.view, this.plans)

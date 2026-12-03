@@ -73,7 +73,7 @@ export function tripEffect(spec: TripSpec): AmbientEffect {
                     from: leg.from.position,
                     to: leg.to.position,
                     random: context.random,
-                    size: context.size(),
+                    bounds: context.bounds(),
                 })
                 const duration = Math.min(MOST, Math.max(LEAST, lengthOf(path) / traveler.speed))
                 return traveler.start(context, { sprites, path, duration, puff: leg.to.place !== null })

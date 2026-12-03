@@ -46,7 +46,7 @@ export const ARC_DISTANCE = headings(Vector2.UP).reduce((sum, heading) => sum + 
  * stride up to the first obstacle. The unit keeps facing where it faced.
  */
 const ARC: Action = {
-    use: function (ctx){
+    use: function(ctx){
         const length = ARC_STRIDE_LENGTH * ctx.unit.stats.move.value
         for(const heading of headings(ctx.unit.direction)){
             if(!ctx.unit.alive) return

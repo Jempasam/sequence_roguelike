@@ -1,0 +1,13 @@
+tour 1 : 5 finalistes
+  tour1 A : note 0.596, vraies victoires monstres 21.8 %, duel 58.8 %, équipe contre monstres 47.6 %, duel d'équipe 53.8 %, 2000 combats
+  tour1 B : note 0.587, vraies victoires monstres 23.4 %, duel 53.4 %, équipe contre monstres 49.8 %, duel d'équipe 57.0 %, 2000 combats
+  tour1 : note 0.585, vraies victoires monstres 22.2 %, duel 54.4 %, équipe contre monstres 50.0 %, duel d'équipe 57.0 %, 2000 combats
+  Loutre : note 0.579, vraies victoires monstres 21.4 %, duel 54.4 %, équipe contre monstres 47.0 %, duel d'équipe 56.8 %, 2000 combats
+  défauts : note 0.533, vraies victoires monstres 21.2 %, duel 46.8 %, équipe contre monstres 45.6 %, duel d'équipe 49.8 %, 2000 combats
+tour 2 : Loutre, tour1 A, tour1 B, défauts
+  tour1 B : note 0.589, vraies victoires monstres 21.9 %, duel 55.5 %, équipe contre monstres 49.0 %, duel d'équipe 57.0 %, 4000 combats
+  tour1 A : note 0.582, vraies victoires monstres 21.3 %, duel 56.1 %, équipe contre monstres 47.1 %, duel d'équipe 54.7 %, 4000 combats
+  Loutre : note 0.573, vraies victoires monstres 21.0 %, duel 54.0 %, équipe contre monstres 46.6 %, duel d'équipe 55.7 %, 4000 combats
+  défauts : note 0.525, vraies victoires monstres 21.1 %, duel 46.1 %, équipe contre monstres 44.5 %, duel d'équipe 49.0 %, 4000 combats
+champion : tour1 B, à valider contre Loutre
+--ai "funnel(nbChainIsValid:30;nbChainCanBeGood:10;nbChainSeemsGood:1;nbChainIsGood:1;positions:start;weights.heal:1.017;weights.shield:1.123;weights.summon:2.596;weights.status:0.522;weights.move:0.095;weights.reachClosed:1.062;weights.reachOpened:-0.775;weights.allyDamage:-1.048;weights.allyHeal:1.048;weights.allyShield:1.789;weights.allyStatus:0.109;weights.foeStatus:0.044;weights.endDistance:0.025;weights.cardSpent:-0.237;weights.usableUsed:0.077;weights.foeKill:1.938;weights.allyKill:-3.144;weights.wastedBlow:-0.336;weights.earlyDamage:0.952;weights.minionDamage:0.314;weights.endFacing:0.500;weights.summonPlaced:-0.185;weights.incomingDamage:-1.190;weights.guardedDamage:0.063;weights.retaliationDamage:1.048;weights.retaliationStatus:0.105;weights.silencedDamage:-0.079;weights.tickDamage:0.619;weights.wallSlam:1.048;weights.roughCardSpent:-1.858;weights.roughUsableUsed:0.004;weights.endCrowd:-0.068;weights.endFlank:0.048;weights.endAllyGap:0.159;weights.endCornered:-0.105;weights.endReadiness:-0.112;weights.endThreatGap:0.116;weights.foesHit:-0.042;weights.lostStride:-0.021;weights.idleTurn:0.038)"

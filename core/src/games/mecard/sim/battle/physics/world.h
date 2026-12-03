@@ -39,13 +39,17 @@ typedef struct {
 /**
  * Bodies to ask about: one array for each of their measures, so two bodies are read at once. The arrays follow
  * each other in the order of the fields, each as long as the capacity, an even number.
+ *
+ * Its arena is the box from the origin to its width and height, and the walls that stand inside it, written as
+ * the shapes of a group of their own, none when none do.
  */
-typedef struct {
+typedef struct Group {
     int count;
     int capacity;
     int hasArena;
     double width;
     double height;
+    const struct Group* walls;
     double* x;
     double* y;
     double* dirX;
@@ -82,6 +86,7 @@ static Group* allocateGroup(int count){
     group->hasArena = 0;
     group->width = 0;
     group->height = 0;
+    group->walls = 0;
     group->x = fields;
     group->y = fields + capacity;
     group->dirX = fields + capacity * 2;

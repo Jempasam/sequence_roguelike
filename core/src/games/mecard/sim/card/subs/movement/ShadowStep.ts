@@ -82,7 +82,7 @@ export class ShadowStepCard extends ActionCard {
 
     static #stepping(length: number): Action {
         return {
-            use: function (ctx){
+            use: function(ctx){
                 const { battle, unit } = ctx
                 const distance = length * unit.stats.move.value
                 const gone = Walk.travel(ctx, unit.direction, distance, DASH_SPEED)

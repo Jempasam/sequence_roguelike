@@ -18,7 +18,7 @@ const NOBODY = "personne en face"
 /** A nerf shot straight ahead: it sticks to the first unit it meets, which then copies the shooter's actions. */
 function shooting(range: number): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const { unit: target } = battle.ray(unit, range)
             if(!target){
                 battle.events.push({ type: "skipped", unit, reason: NOBODY })

@@ -38,7 +38,7 @@ export class PushCard extends ActionCard {
 
     static #pushing(distance: number, speed: number): Action {
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const { unit: target } = battle.ray(unit, TOUCH_RANGE)
                 if(!target){
                     battle.events.push({ type: "skipped", unit, reason: "personne à pousser" })

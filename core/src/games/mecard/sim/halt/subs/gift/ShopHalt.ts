@@ -73,7 +73,7 @@ export class ShopHalt extends AbstractHalt {
             {
                 hat: "furToque",
                 clothes: rgba(0.35, 0.55, 1),
-                hatColor: rgba(1, 0.8, 0.3)
+                hatColor: rgba(1, 0.8, 0.3),
             },
         )
         this.#goods = shopGoods(run.rng)

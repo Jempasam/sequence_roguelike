@@ -43,6 +43,7 @@ export class InputSystem {
         this.#frameCount++
         this.#frame.begin(dt)
         this.#frame.gamepads = this.port.gamepads()
+        this.#frame.pointerLocked = this.port.pointerLocked
         for(const raw of this.port.poll()) this.#read(raw)
         this.#readGamepads()
         this.#updateLastDevice()
@@ -73,6 +74,14 @@ export class InputSystem {
         return this.port.keyLabel(code)
     }
 
+    /**
+     * Ask the platform to lock the pointer, or to release it. Whether it did shows in the `pointerLocked` of
+     * the next frame.
+     */
+    public setPointerLock(locked: boolean): void {
+        this.port.setPointerLock(locked)
+    }
+
 
     readonly #frame = new MutableInputFrame()
     #frameCount = 0
@@ -92,6 +101,14 @@ export class InputSystem {
                 frame.pointerY = raw.y
                 this.#addPointer("pointer-move", -1)
                 break
+            case "pointer-delta": {
+                frame.pointerDeltaX += raw.dx
+                frame.pointerDeltaY += raw.dy
+                const event = frame.add("pointer-delta", MOUSE)
+                event.dx = raw.dx
+                event.dy = raw.dy
+                break
+            }
             case "pointer-down":
                 frame.pointerX = raw.x
                 frame.pointerY = raw.y

@@ -4,6 +4,7 @@ import { defineConfig } from "vite"
 // With its extension: Vite's native config loader, its next default, does not resolve bare paths.
 import { cWasm } from "../core/build/cWasm.ts"
 import { generatedAssets } from "./build/generatedAssets.ts"
+import { scribbleData } from "./build/scribbleData.ts"
 
 export default defineConfig({
     // Relative, so the build runs from any sub-path it is uploaded to.
@@ -19,5 +20,6 @@ export default defineConfig({
         emptyOutDir: true,
     },
     // generated_assets/ is served and shipped as if it was in assets/.
-    plugins: [cWasm(), generatedAssets("../generated_assets")],
+    // SCRIBBLE_DATA: the light dictionary of Super Scribblenauts, served in dev under scribblenauts/ for ?scribble.
+    plugins: [cWasm(), generatedAssets("../generated_assets"), scribbleData(process.env.SCRIBBLE_DATA)],
 })

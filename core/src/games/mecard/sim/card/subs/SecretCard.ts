@@ -9,6 +9,6 @@ import * as Previews from "../../battle/preview/Previews"
  * never drawn by the viewer, which loads the next state before anyone draws, and plays nothing if it is.
  */
 export const SECRET_CARD = new ActionCard("Carte cachée", ["Une ", CARTE, " que tu ne vois pas."], Rarity.COMMON, {
-    use: function (){ /* Nothing to play. */ },
+    use: function(){ /* Nothing to play. */ },
     preview: ({ pose }) => Previews.still(pose),
 })

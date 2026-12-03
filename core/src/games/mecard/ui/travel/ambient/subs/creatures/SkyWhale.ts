@@ -25,11 +25,11 @@ const SCENE: Scene = {
         const sprite = context.sprite(WHALE)
         if(!sprite) return null
         const { alpha, additive, random } = context
-        const { width, height } = context.size()
+        const { x: left, y: top, width, height } = context.bounds()
         const size = Math.min(SIZE, width * SHARE)
         const length = width + size
-        const y = height * (0.18 + random() * 0.15)
-        const way = wayAcross(random, 0, width)
+        const y = top + height * (0.18 + random() * 0.15)
+        const way = wayAcross(random, left, width)
         const drops = new Rate()
         const whale: Follower = {
             system: alpha, sprite, size, mirrored: way.reversed, opacity: 0.6, duration: length / SPEED,

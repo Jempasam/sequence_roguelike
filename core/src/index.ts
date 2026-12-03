@@ -18,14 +18,14 @@ export type {
     AtlasReserveItem, PackedRect, PackerOptions, PackerPage, PackerSize,
 } from "./engine/atlas"
 export {
-    arcShape, Camera, curveSegmentsOf, Gpu, listIndices, Material, MAX_VERTICES, MITER_LIMIT, Model,
-    ModelSurface, multiLineShape, MultiModel, MultiModelSurface, Painter, polygonShape, Primitive,
-    RAW_VERTEX_SIZE, rectShape, RenderTexture, ScreenSurface, Shader, Shape, Sprite, STANDARD_SHADE, Texture,
-    TextureSurface, thickLineShape, triangleShape,
+    arcShape, Camera, createLitMaterial, curveSegmentsOf, Gpu, Lighting, listIndices, Material, MAX_VERTICES,
+    MeshBuilder, MITER_LIMIT, Model, ModelSurface, multiLineShape, MultiModel, MultiModelSurface, OrbitCamera,
+    Painter, polygonShape, Primitive, RAW_VERTEX_SIZE, rectShape, RenderTexture, ScreenSurface, setLighting,
+    Shader, Shape, Sprite, STANDARD_SHADE, Texture, TextureSurface, thickLineShape, triangleShape,
 } from "./engine/gpu"
 export type {
-    BlendMode, BlendState, ColorMode, DataLayout, DepthBuffer, DepthTest, GpuLimits, ModelDescription,
-    PainterOptions, Placement, Point, Reach, RenderTextureOptions, ShaderSource, Surface, TargetSurface,
+    BlendMode, BlendState, ColorMode, DataLayout, DepthBuffer, DepthTest, GpuLimits, MeshPart,
+    ModelDescription, PainterOptions, Placement, Point, Reach, RenderTextureOptions, ShaderSource, Surface, TargetSurface,
     UniformInfo, UniformType, UniformValue, ViewSize,
 } from "./engine/gpu"
 export { decodeOra, decodePng, OraError, PngError, shrinkPixels } from "./engine/image"
@@ -46,9 +46,10 @@ export type {
     Arg, Command, CommandContext, ConsoleLine, ConsoleLineKind, GroupParsed, LineCheck, ValuesOf,
 } from "./engine/console"
 export {
-    Color, fractalNoise3, hash32, hashText, hashUnit, jagged, lerp, Mat4, octaveNoise3, outsidePoint, Quat,
-    valueNoise3, Vec3,
+    Aabb, Color, fractalNoise3, Frustum, hash32, hashText, hashUnit, jagged, lerp, Mat4, octaveNoise3,
+    outsidePoint, Quat, Ray, valueNoise3, Vec3,
 } from "./engine/math"
+export type { Containment } from "./engine/math"
 export {
     after, Animator, animationFn, effectFn, once, queue, timed, together,
 } from "./engine/animation"
@@ -111,10 +112,10 @@ export type {
     ColoredText, ContourPoint, LinkedText, Semantic, Stringable, SvgPath, Text, TextColor, TextDisplay,
     TextSpan,
 } from "./semantic"
-export { startCosmos, startGame } from "./game"
+export { startBotw, startCosmos, startGame, startScribblenauts } from "./game"
 export { GAMEPAD_BUTTONS } from "./platform"
 export type {
     AssetsPort, AudioPort, AudioStage, BiquadKind, ClipboardPort, FilterContext, PlayOptions, Sound, Voice, GamepadAxis, GamepadButton, GamepadState, GfxPort, InputPort, LoopPort,
-    Cancel, NetPort, Platform, PlayerStorage, RawInputEvent, StoragePort, SyncLink, SyncPeer, SyncPort,
-    SyncRole, SyncRoom, TimerPort,
+    Cancel, FocusPort, NetPort, Platform, PlayerStorage, RawInputEvent, StoragePort, SyncLink, SyncPeer,
+    SyncPort, SyncRole, SyncRoom, TimerPort,
 } from "./platform"

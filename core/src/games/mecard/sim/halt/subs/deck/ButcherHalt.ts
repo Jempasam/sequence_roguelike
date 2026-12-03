@@ -24,7 +24,7 @@ export class ButcherHalt extends DeckHalt {
                 hat: "chefToque",
                 clothes: rgba(0.95, 0.95, 0.95),
                 cues: { pick: "strike" },
-                item: "cleaver"
+                item: "cleaver",
             },
         )
     }

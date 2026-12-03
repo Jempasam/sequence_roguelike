@@ -16,6 +16,7 @@ import { CHOSEN_TEXT, WARNING_TEXT } from "../look/theme"
 import { NO_TRAVEL_LOCKS, TravelScreen } from "../travel/TravelScreen"
 import type { TravelLocks } from "../travel/TravelScreen"
 import { placeColorOf } from "../travel/TravelScenes"
+import { groundOf } from "../battle/arenaGrounds"
 import { LoadingOverlay } from "./LoadingOverlay"
 import { PlaceTransitions } from "./PlaceTransitions"
 import type { UiSoundLink } from "../sound/UiSoundLink"
@@ -183,6 +184,7 @@ export class RunScreen {
             locks: this.#locks.battle,
             depth: () => this.#engine.travel.depth,
             placeColor: () => placeColorOf(this.#engine.travel.floor.type.look.parallax),
+            ground: () => groundOf(this.#engine.travel.floor.type.look.parallax),
             over: battle => this.#seeOut(battle),
             ready: () => options.ready?.(),
         })

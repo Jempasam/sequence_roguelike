@@ -47,7 +47,7 @@ export class TaserCard extends ActionCard {
 
     static #shocking(amount: number): Action {
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const area = zap(battle, unit, unit)
                 const struck = battle.strike(unit, area, amount, DamageType.PHYSICAL, () => 1, LIGHTNING_LOOK)
                 for(const target of struck) battle.applyStatus(target, ELECTROCUTED, 1)

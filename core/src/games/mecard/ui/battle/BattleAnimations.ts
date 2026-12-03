@@ -11,13 +11,15 @@ import type { Battle } from "../../sim/battle/Battle"
 import { BLINKED } from "../../sim/battle/mecanic/blink/signals"
 import { LEAPED } from "../../sim/battle/mecanic/leap/signals"
 import { SHOVED } from "../../sim/battle/mecanic/push/signals"
+import { RELOCATED } from "../../sim/battle/mecanic/relocation/signals"
 import { STEP_DISABLED, STEPS_CHANGED } from "../../sim/battle/mecanic/step/signals"
 import { SWAPPED } from "../../sim/battle/mecanic/swap/signals"
 import { TELEPORTED } from "../../sim/battle/mecanic/teleport/signals"
 import { TURNED } from "../../sim/battle/mecanic/turn/signals"
-import { CONCEALED, REVEALED } from "../../sim/battle/mecanic/visibility/signals"
+import * as Visibility from "../../sim/battle/mecanic/visibility"
 import { WALKED } from "../../sim/battle/mecanic/walk/signals"
 import type { Pose } from "../../sim/battle/Action"
+import type { SightView } from "../../sim/battle/sight/SightView"
 import { Heart } from "../../sim/heart/Heart"
 import type { Effect, HeartsSignal, ModifierSignal } from "../../sim/battle/signals"
 import { UNIT_RADIUS } from "../../sim/battle/Unit"
@@ -81,6 +83,13 @@ const HEAL_COLOR = rgba(0.5, 1, 0.5)
 /** What a signal changes in the scene when its turn comes, and how long it stops on it, in seconds. */
 type Play = () => number|void
 
+/** A stride of a move still going on: where it brought its unit, and what the sight read there. */
+interface Stride {
+    readonly unit: Unit
+    readonly to: Vector2
+    readonly view: SightView
+}
+
 /**
  * What each signal of a battle looks like: it hears them as they are told, and adds each to a chain, the
  * scene changing as they play, one after the other.
@@ -97,6 +106,9 @@ export class BattleAnimations {
 
     /** What each attacker did with its last blow: the way of it, the impact it leaves on those it hits. */
     readonly #blows = new Map<Unit, { forward: Vector2, impact: Extract<FxResolved, { kind: "sprite" }>|null }>()
+
+    /** The strides of the move going on, kept until it is told. */
+    #strides: Stride[] = []
 
     /** How a blow on a unit is shown, drawn from its area by default. */
     public resolveFx: (visual: Visual|null, target: Unit|null) => FxResolved = () => VECTOR_FX
@@ -178,31 +190,46 @@ export class BattleAnimations {
         }))
 
         //// MOVEMENT ////
-        // Unit Walk, Turn, Shove : Glide Animation
+        // Stride of a Move Going On : What the Sight Reads Kept, Nothing Played, the Move not yet Told
+        this.#strides = []
+        observers.push(battle.observers.of(RELOCATED).add(({ unit, to }) => {
+            if(battle.glide.gathering(unit)) this.#strides.push({ unit, to, view: battle.sightView() })
+        }))
+
+        // Unit Walk, Turn, Shove : Glide Animation, the Sight Following its Strides
         for(const key of [WALKED, TURNED, SHOVED]){
-            onAnimated(battle.observers.of(key), ({ unit, from, to, duration }) => () => {
-                return this.#glide(unit, from, to, duration)
+            onAnimated(battle.observers.of(key), ({ unit, from, to, duration }) => {
+                const views = this.#viewsOfGlide(battle, unit, to)
+                return () => this.#glide(unit, from, to, duration, views)
             })
         }
 
         // Unit Blink, Leap, Teleport, Swap : Fade Out, Move, Fade In Animation
         for(const key of [BLINKED, LEAPED, TELEPORTED, SWAPPED]){
-            onAnimated(battle.observers.of(key), ({ unit, from, to }) => () => {
-                return this.clock.tween(2 * BLINK_FADE, share => scene.change(unit, shown => {
+            onAnimated(battle.observers.of(key), ({ unit, from, to }) => {
+                const view = battle.sightView()
+                return () => this.clock.tween(2 * BLINK_FADE, share => {
                     const there = share >= 0.5
-                    shown.position = there ? to.position : from.position
-                    shown.direction = there ? to.direction : from.direction
-                    shown.opacity = share >= 1 ? 1 : Math.abs(1 - 2 * share)
-                }, false))
+                    if(there) scene.sight = view
+                    scene.change(unit, shown => {
+                        shown.position = there ? to.position : from.position
+                        shown.direction = there ? to.direction : from.direction
+                        shown.opacity = share >= 1 ? 1 : Math.abs(1 - 2 * share)
+                    }, false)
+                })
             })
         }
 
         // Unit Move, of Any Kind : Set Down Where It Is Without Animation, After the Precise One
-        onAnimated(signals.moved, ({ unit, now }) => async() => {
-            scene.change(unit, shown => {
-                shown.position = now.position
-                shown.direction = now.direction
-            }, false)
+        onAnimated(signals.moved, ({ unit, now }) => {
+            const view = battle.sightView()
+            return async() => {
+                scene.sight = view
+                scene.change(unit, shown => {
+                    shown.position = now.position
+                    shown.direction = now.direction
+                }, false)
+            }
         })
 
         //// CARDS ////
@@ -355,23 +382,29 @@ export class BattleAnimations {
 
         //// UNITS ////
         // Unit Died : Not Alive Anymore
-        on(signals.died, ({ unit }) => () => scene.change(unit, shown => shown.alive = false))
+        on(signals.died, ({ unit }) => {
+            const view = battle.sightView()
+            return () => {
+                scene.sight = view
+                scene.change(unit, shown => shown.alive = false)
+            }
+        })
 
         // Unit Spawned : Appear as it is when it comes, before it moves on
         observers.push(signals.spawned.add(signal => {
             const { unit } = signal
             const born = {
                 position: unit.position, direction: unit.direction, hearts: Heart.copies(unit.hearts.all),
-                concealed: unit.concealed, sightRange: unit.sightRange, sightAngle: unit.sightAngle,
+                concealed: unit.concealed,
             }
+            const view = battle.sightView()
             this.chain.add(this.#stopping(() => {
+                scene.sight = view
                 const shown = scene.add(unit)
                 shown.position = born.position
                 shown.direction = born.direction
                 shown.hearts = born.hearts
                 shown.concealed = born.concealed
-                shown.sightRange = born.sightRange
-                shown.sightAngle = born.sightAngle
                 shown.statuses = []
                 shown.processes = []
                 shown.alive = true
@@ -380,7 +413,13 @@ export class BattleAnimations {
         }))
 
         // Unit Vanished : Removed from the Scene
-        on(signals.vanished, ({ unit }) => () => scene.remove(unit))
+        on(signals.vanished, ({ unit }) => {
+            const view = battle.sightView()
+            return () => {
+                scene.sight = view
+                scene.remove(unit)
+            }
+        })
 
         //// STATUSES ////
         // Status Added : Status Appears
@@ -452,24 +491,26 @@ export class BattleAnimations {
 
         //// SIGHT ////
         // Unit Concealed or Revealed : Hidden or Not, Say so
-        for(const [key, concealed, word] of [[CONCEALED, true, "caché"], [REVEALED, false, "repéré"]] as const){
-            on(battle.observers.of(key), ({ unit }) => () => {
-                scene.change(unit, shown => shown.concealed = concealed)
-                if(!scene.alive(unit)) return 0
-                return noticed(unit, word)()
+        const sightStates = [
+            [Visibility.CONCEALED, true, "caché"], [Visibility.REVEALED, false, "repéré"],
+        ] as const
+        for(const [key, concealed, word] of sightStates){
+            on(battle.observers.of(key), ({ unit }) => {
+                const view = battle.sightView()
+                return () => {
+                    scene.sight = view
+                    scene.change(unit, shown => shown.concealed = concealed)
+                    if(!scene.alive(unit)) return 0
+                    return noticed(unit, word)()
+                }
             })
         }
 
-        // Stat of Sight Changed : The Unit Sees as Far and as Wide as it did when it was Told
-        const sightChanged = ({ unit, stat }: ModifierSignal): void => {
-            if(stat !== "sightRange" && stat !== "sightAngle") return
-            const { sightRange, sightAngle } = unit
-            this.chain.add(this.#stopping(() => {
-                scene.change(unit, shown => {
-                    shown.sightRange = sightRange
-                    shown.sightAngle = sightAngle
-                }, false)
-            }))
+        // Stat of Sight Changed : What is Seen as it was when it was Told
+        const sightChanged = ({ stat }: ModifierSignal): void => {
+            if(!Visibility.SIGHT_STATS.has(stat)) return
+            const view = battle.sightView()
+            this.chain.add(async() => { scene.sight = view })
         }
         observers.push(signals.modifierAdded.add(sightChanged), signals.modifierRemoved.add(sightChanged))
         return observers
@@ -579,13 +620,42 @@ export class BattleAnimations {
         })
     }
 
-    /** Move a unit of the scene from a pose to another over a while. */
-    async #glide(unit: Unit, from: Pose, to: Pose, duration: number): Promise<void> {
-        await this.clock.tween(duration, share => this.scene.change(unit, shown => {
-            shown.position = lerp(from.position, to.position, share)
-            // Facing straight away, the blend goes through nothing halfway: the unit turns through its right.
-            shown.direction = lerp(from.direction, to.direction, share).normalized ?? from.direction.right
-        }, false))
+    /**
+     * What the sight read all along a move of a unit being told: at each of its strides, and as the battle is
+     * now when they do not lead to where it ends, as for a turn. The strides kept are then forgotten.
+     */
+    #viewsOfGlide(battle: Battle, unit: Unit, to: Pose): SightView[] {
+        const strides = this.#strides.filter(stride => stride.unit === unit)
+        this.#strides = []
+        const views = strides.map(stride => stride.view)
+        const last = strides.at(-1)
+        if(!last?.to.equals(to.position)) views.push(battle.sightView())
+        return views
+    }
+
+    /**
+     * Move a unit of the scene from a pose to another over a while, the sight read being that of the last
+     * view reached, the views evenly spread over the way. The unit ends at the exact pose.
+     */
+    async #glide(
+        unit: Unit, from: Pose, to: Pose, duration: number, views: readonly SightView[],
+    ): Promise<void> {
+        await this.clock.tween(duration, share => {
+            const over = share >= 1
+            const reached = Math.floor(Math.min(1, share) * views.length)
+            if(reached > 0) this.scene.sight = views[reached - 1]
+            this.scene.gliding = over ? null : unit
+            this.scene.change(unit, shown => {
+                if(over){
+                    shown.position = to.position
+                    shown.direction = to.direction
+                    return
+                }
+                shown.position = lerp(from.position, to.position, share)
+                // Facing straight away, the blend goes through nothing halfway: it turns through its right.
+                shown.direction = lerp(from.direction, to.direction, share).normalized ?? from.direction.right
+            }, false)
+        })
     }
 }
 

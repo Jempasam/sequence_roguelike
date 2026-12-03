@@ -86,18 +86,6 @@ static int sameBody(const Group* first, int one, const Group* second, int other)
         && first->kind[one] == second->kind[other];
 }
 
-/** How far along a line a body of a group is first met, negative when the line misses it. */
-static double bodyEntry(
-    const Group* group, int index, double fromX, double fromY, double dirX, double dirY
-){
-    Shape shape = shapeAt(group, index);
-    double x = group->x[index];
-    double y = group->y[index];
-    return shape.kind == SHAPE_DISK
-        ? diskEntry(&shape, x, y, fromX, fromY, dirX, dirY)
-        : boxEntry(&shape, x, y, fromX, fromY, dirX, dirY);
-}
-
 /** Widen a span with the angle of a point from a reference. */
 static void widen(Piece* span, double angle){
     if(angle < span->from) span->from = angle;
@@ -198,12 +186,38 @@ static int shade(
 }
 
 /**
+ * Take the shadows of the blockers of a group out of the pieces of angle a look sees of a target: how many
+ * pieces are left. A blocker holding the eye, or being the target, casts none.
+ */
+static int shadows(
+    Piece* pieces, int count, double reference, const Look* look,
+    const Group* blockers, const Group* targets, int target
+){
+    static int near[MAX_BODIES];
+    // ONLY WHAT LIES ALONG THE WAY TO THE TARGET MAY CAST A SHADOW OVER IT //
+    int nearby = nearBodies(
+        blockers, look->x, look->y, targets->x[target], targets->y[target], targets->reach[target], near);
+    for(int at = 0; at < nearby && count > 0; at++){
+        int blocker = near[at];
+        if(sameBody(blockers, blocker, targets, target) || holdsPoint(blockers, blocker, look->x, look->y)) continue;
+        double center;
+        Piece shadow;
+        if(!spanOf(blockers, blocker, look->x, look->y, INFINITY, &center, &shadow)) continue;
+        double offset = wrapped(center - reference);
+        for(int turn = -1; turn <= 1 && count > 0; turn++){
+            Piece moved = { shadow.from + offset + turn * TURN_ANGLE, shadow.to + offset + turn * TURN_ANGLE };
+            count = shade(pieces, count, moved, reference, look, blockers, blocker, targets, target);
+        }
+    }
+    return count;
+}
+
+/**
  * Does a look see any part of a target: the angle it covers within the cone and the limit, less the shadows
- * of the blockers in front of it. A blocker holding the eye, or being the target, casts none.
+ * of the blockers in front of it and of the walls of their arena.
  */
 static int looksAt(const Look* look, const Group* blockers, const Group* targets, int target){
     static Piece pieces[MAX_PIECES];
-    static int near[MAX_BODIES];
     if(holdsPoint(targets, target, look->x, look->y)) return 1;
     double reference;
     Piece span;
@@ -221,21 +235,9 @@ static int looksAt(const Look* look, const Group* blockers, const Group* targets
         }
     }
     if(count == 0) return 0;
-    // THE SHADOWS: ONLY WHAT LIES ALONG THE WAY TO THE TARGET MAY CAST ONE OVER IT //
-    int nearby = nearBodies(
-        blockers, look->x, look->y, targets->x[target], targets->y[target], targets->reach[target], near);
-    for(int at = 0; at < nearby && count > 0; at++){
-        int blocker = near[at];
-        if(sameBody(blockers, blocker, targets, target) || holdsPoint(blockers, blocker, look->x, look->y)) continue;
-        double center;
-        Piece shadow;
-        if(!spanOf(blockers, blocker, look->x, look->y, INFINITY, &center, &shadow)) continue;
-        double offset = wrapped(center - reference);
-        for(int turn = -1; turn <= 1 && count > 0; turn++){
-            Piece moved = { shadow.from + offset + turn * TURN_ANGLE, shadow.to + offset + turn * TURN_ANGLE };
-            count = shade(pieces, count, moved, reference, look, blockers, blocker, targets, target);
-        }
-    }
+    // THE SHADOWS //
+    if(blockers->walls) count = shadows(pieces, count, reference, look, blockers->walls, targets, target);
+    count = shadows(pieces, count, reference, look, blockers, targets, target);
     return count > 0;
 }
 
@@ -273,10 +275,53 @@ static int aim(double* rays, int count, double angle, double half){
     return count + 1;
 }
 
+/** Aim rays along each edge of the shadows of the bodies of a group, across them and at their corners. */
+static int aimAtBodies(
+    double* rays, int count, const Look* look, const Group* group, double facing, double half
+){
+    for(int index = 0; index < group->count; index++){
+        if(holdsPoint(group, index, look->x, look->y)) continue;
+        double center;
+        Piece span;
+        if(!spanOf(group, index, look->x, look->y, INFINITY, &center, &span)) continue;
+        for(int part = 0; part <= BODY_PARTS; part++){
+            double angle = center - facing + span.from + (span.to - span.from) * part / BODY_PARTS;
+            count = aim(rays, count, angle, half);
+            if(part == 0 || part == BODY_PARTS){
+                count = aim(rays, count, angle - EDGE_NUDGE, half);
+                count = aim(rays, count, angle + EDGE_NUDGE, half);
+            }
+        }
+        Shape shape = shapeAt(group, index);
+        if(shape.kind != SHAPE_BOX) continue;
+        for(int corner = 0; corner < 4; corner++){
+            double along = corner & 1 ? shape.halfLength : -shape.halfLength;
+            double across = corner & 2 ? shape.halfWidth : -shape.halfWidth;
+            double x = group->x[index] + shape.dirX * along - shape.dirY * across - look->x;
+            double y = group->y[index] + shape.dirY * along + shape.dirX * across - look->y;
+            double angle = atan2(y, x) - facing;
+            count = aim(rays, count, angle - EDGE_NUDGE, half);
+            count = aim(rays, count, angle, half);
+            count = aim(rays, count, angle + EDGE_NUDGE, half);
+        }
+    }
+    return count;
+}
+
+/** How far a ray of a look goes before a body of a group stops it, no farther than a distance. */
+static double stoppedBy(const Group* group, const Look* look, double dirX, double dirY, double distance){
+    for(int index = 0; index < group->count; index++){
+        if(holdsPoint(group, index, look->x, look->y)) continue;
+        double entry = bodyEntry(group, index, look->x, look->y, dirX, dirY);
+        if(entry >= 0 && entry < distance) distance = entry;
+    }
+    return distance;
+}
+
 /**
  * The outline of what a look sees, x then y of each point, going around where it faces: rays at both sides of
- * the cone, every few degrees between them, along each edge of a shadow and across each body, and at each
- * corner of the arena.
+ * the cone, every few degrees between them, along each edge of a shadow and across each body and wall, and at
+ * each corner of the arena.
  *
  * @return How many points there are.
  */
@@ -298,33 +343,9 @@ static int outline(const Look* look, const Group* blockers, double* points){
             count = aim(rays, count, atan2(y, x) - facing, half);
         }
     }
-    // THE BODIES //
-    for(int index = 0; index < blockers->count; index++){
-        if(holdsPoint(blockers, index, look->x, look->y)) continue;
-        double center;
-        Piece span;
-        if(!spanOf(blockers, index, look->x, look->y, INFINITY, &center, &span)) continue;
-        for(int part = 0; part <= BODY_PARTS; part++){
-            double angle = center - facing + span.from + (span.to - span.from) * part / BODY_PARTS;
-            count = aim(rays, count, angle, half);
-            if(part == 0 || part == BODY_PARTS){
-                count = aim(rays, count, angle - EDGE_NUDGE, half);
-                count = aim(rays, count, angle + EDGE_NUDGE, half);
-            }
-        }
-        Shape shape = shapeAt(blockers, index);
-        if(shape.kind != SHAPE_BOX) continue;
-        for(int corner = 0; corner < 4; corner++){
-            double along = corner & 1 ? shape.halfLength : -shape.halfLength;
-            double across = corner & 2 ? shape.halfWidth : -shape.halfWidth;
-            double x = blockers->x[index] + shape.dirX * along - shape.dirY * across - look->x;
-            double y = blockers->y[index] + shape.dirY * along + shape.dirX * across - look->y;
-            double angle = atan2(y, x) - facing;
-            count = aim(rays, count, angle - EDGE_NUDGE, half);
-            count = aim(rays, count, angle, half);
-            count = aim(rays, count, angle + EDGE_NUDGE, half);
-        }
-    }
+    // THE WALLS AND THE BODIES //
+    if(blockers->walls) count = aimAtBodies(rays, count, look, blockers->walls, facing, half);
+    count = aimAtBodies(rays, count, look, blockers, facing, half);
     qsort(rays, count, sizeof(double), ascending);
     // EACH RAY, TO WHAT STOPS IT //
     for(int at = 0; at < count; at++){
@@ -335,11 +356,8 @@ static int outline(const Look* look, const Group* blockers, double* points){
             double wall = wallDistance(blockers, look->x, look->y, dirX, dirY);
             if(wall < distance) distance = wall;
         }
-        for(int index = 0; index < blockers->count; index++){
-            if(holdsPoint(blockers, index, look->x, look->y)) continue;
-            double entry = bodyEntry(blockers, index, look->x, look->y, dirX, dirY);
-            if(entry >= 0 && entry < distance) distance = entry;
-        }
+        if(blockers->walls) distance = stoppedBy(blockers->walls, look, dirX, dirY, distance);
+        distance = stoppedBy(blockers, look, dirX, dirY, distance);
         points[at * 2] = look->x + dirX * distance;
         points[at * 2 + 1] = look->y + dirY * distance;
     }

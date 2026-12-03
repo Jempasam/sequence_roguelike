@@ -38,7 +38,7 @@ function wayOf(battle: Battle, unit: Unit, pose: Pose): Vector2|null {
 export const SHADOW_AIM = new ActionCard("Viser de l'ombre", [
     TURN.as("Se tourne"), " vers l'ennemi le plus proche, en comptant à travers les murs de l'arène, qui mènent au mur opposé.",
 ], Rarity.RARE, {
-    use: function (ctx){
+    use: function(ctx){
         const { battle, unit } = ctx
         const way = wayOf(battle, unit, unit)
         if(way){

@@ -33,7 +33,7 @@ export class NecromancerHalt extends AbstractHalt {
                 hat: "skullHood",
                 clothes: rgba(0.5, 0.45, 0.6),
                 hatColor: rgba(0.5, 0.45, 0.6),
-                mask: "skeleton"
+                mask: "skeleton",
             },
         )
         this.#kept = distinct(run.rng, KEPT_LOOT_HEARTS, NECROMANCER_OFFER_SIZE)

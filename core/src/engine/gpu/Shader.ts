@@ -6,7 +6,8 @@ import type { Material } from "./Material"
  * - `"none"`: nothing, 20 bytes per vertex. The standard shader, so most draws.
  * - `"bytes"`: 4 normalized bytes, from 0 to 1, 24 bytes per vertex. Effects by sprite: a flash, a palette
  *   swap, a dissolve.
- * - `"floats"`: 4 floats, 36 bytes per vertex, for the rare effect needing precision or values beyond 0 to 1.
+ * - `"floats"`: 4 floats, 40 bytes per vertex, the texture coordinates floats too: for effects needing
+ *   precision or values beyond 0 to 1.
  *
  * A value by sprite in `aData` keeps a thousand goblins flashing at their own pace in a single call, where
  * a uniform would break the batch at each sprite.
@@ -42,6 +43,19 @@ export interface ShaderSource {
 
     /** What the shader reads in `aData`. */
     readonly layout?: DataLayout
+
+    /**
+     * WebGL extensions the fragment stage enables, such as `OES_standard_derivatives`, by their WebGL
+     * names: each is asked of the context, and its GLSL directive put before everything else. An extension
+     * the context lacks is left out, and its macro, `GL_` and its name, stays undefined for an `#ifdef`.
+     */
+    readonly extensions?: readonly string[]
+}
+
+/** The GLSL name of the WebGL extensions a shader may enable. */
+const GLSL_EXTENSIONS: Readonly<Record<string, string>> = {
+    OES_standard_derivatives: "GL_OES_standard_derivatives",
+    EXT_shader_texture_lod: "GL_EXT_shader_texture_lod",
 }
 
 /** The color of the texel, the base color of the standard shader. */
@@ -212,7 +226,13 @@ export class Shader {
         if(source.vertex !== undefined) checkNoStandardUniform(source.vertex)
         const gl = gpu.gl
         const vertex = VERTEX_PRELUDE + DATA_ATTRIBUTE[this.layout] + (source.vertex ?? STANDARD_VERTEX)
-        const fragment = FRAGMENT_PRELUDE + source.fragment + FRAGMENT_MAIN
+        let directives = ""
+        for(const name of source.extensions ?? []){
+            const glsl = GLSL_EXTENSIONS[name]
+            if(!glsl) throw new Error(`A shader asks for ${name}, an extension the engine does not know.`)
+            if(gl.getExtension(name)) directives += `#extension ${glsl} : enable\n`
+        }
+        const fragment = directives + FRAGMENT_PRELUDE + source.fragment + FRAGMENT_MAIN
         const compiledVertex = compile(gl, gl.VERTEX_SHADER, vertex)
         this.#program = link(gl, compiledVertex, compile(gl, gl.FRAGMENT_SHADER, fragment))
         const standard = new Map<string, WebGLUniformLocation|null>()

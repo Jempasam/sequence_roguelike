@@ -57,7 +57,7 @@ export function conjured(battle: Battle, unit: Unit, pose: Pose = unit): Pose {
 
 /** The positive of the element on the unit itself. */
 export const AURA = new ElementActionCard("Aura", "S'applique le positif de l'élément.", Rarity.COMMON, element => ({
-    use: function (ctx){
+    use: function(ctx){
         element.applyPositive(ctx, ctx.unit)
         hold(ctx.battle, SHORT_TIME, [Previews.label(ctx.unit.position, element.name, NOTE_COLOR)])
     },
@@ -68,7 +68,7 @@ export const AURA = new ElementActionCard("Aura", "S'applique le positif de l'é
 export const ELEMENT_ON_BLADE = new ElementActionCard("Élément sur lame", [
     "Jusqu'à la fin du ", BATTLE_ROUND, ", chacune de tes attaques qui touche applique le négatif de l'élément.",
 ], Rarity.RARE, element => ({
-    use: function (ctx){
+    use: function(ctx){
         ctx.battle.applyStatus(ctx.unit, enchantmentOf(element), 1)
         hold(ctx.battle, SHORT_TIME, [Previews.label(ctx.unit.position, element.name, NOTE_COLOR)])
     },
@@ -79,7 +79,7 @@ export const ELEMENT_ON_BLADE = new ElementActionCard("Élément sur lame", [
 export const SMALL_SPELL = new ElementActionCard("Petit sort", [
     "Tire l'élément jusqu'à ", SMALL_SPELL_RANGE, "×", PORTEE, " ", DISTANCE, " devant : son négatif à la première ", UNIT, ".",
 ], Rarity.COMMON, element => ({
-    use: function (ctx){
+    use: function(ctx){
         const { battle, unit } = ctx
         const { start, end, unit: hit } = battle.ray(unit, SMALL_SPELL_RANGE * unit.stats.throwRange.value)
         battle.showBlow(unit, Areas.line(start, end, BOLT_WIDTH), DamageType.ELEMENTAL, spellLook(element))
@@ -99,7 +99,7 @@ export const SMALL_SPELL = new ElementActionCard("Petit sort", [
 export const CONJURATION = new ElementActionCard("Conjuration", [
     "Invoque l'élément à ", CONJURATION_AHEAD, " ", DISTANCE, " devant.",
 ], Rarity.RARE, element => ({
-    use: function (ctx){
+    use: function(ctx){
         const { position, direction } = conjured(ctx.battle, ctx.unit)
         element.invoke(ctx, position, direction, element)
         hold(ctx.battle, SHORT_TIME)

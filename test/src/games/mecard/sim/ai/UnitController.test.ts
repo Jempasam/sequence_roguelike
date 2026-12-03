@@ -4,9 +4,9 @@ import { LOOKAHEAD_COUNTS, LookaheadAi } from "@game/core-src/games/mecard/sim/a
 import {
     combine,
     guessKey,
-    lineCloseness,
     withoutDecks,
 } from "@game/core-src/games/mecard/sim/ai/lookaheadHelpers"
+import { lineCloseness } from "@game/core-src/games/mecard/sim/evaluation/subs/LineUp"
 import { RandomAi } from "@game/core-src/games/mecard/sim/ai/RandomAi"
 import { ShuffleAi } from "@game/core-src/games/mecard/sim/ai/ShuffleAi"
 import { askAi, viewFor } from "@game/core-src/games/mecard/sim/ai/UnitController"

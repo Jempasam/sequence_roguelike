@@ -1,5 +1,6 @@
 import { Vector2 } from "../../base/Vector2"
 import type { Area } from "../Area"
+import type { Arena } from "../Arena"
 import { Physics } from "../physics/Physics"
 import type { Eye } from "../physics/Physics"
 import { SCENERY_TEAM } from "../Team"
@@ -43,40 +44,44 @@ export function blockersAmong<S extends Sighted>(units: readonly S[], fog: boole
     return units.filter(unit => unit.alive && unit.tangible && unit.opaque && !isLost(unit))
 }
 
+/** Does anything stop a sight: a body, or a wall inside the arena, none in a battle with no fog? */
+export function isHiding(units: readonly Sighted[], fog: boolean, arena: Arena): boolean {
+    return fog && (arena.walls.length > 0 || blockersAmong(units, fog).length > 0)
+}
+
+/**
+ * Does where the units stand hide none from a team: nothing stopping the sight, and none of its units seeing
+ * less than all?
+ */
+export function seesEverywhere(team: Team, units: readonly Sighted[], fog: boolean, arena: Arena): boolean {
+    return !isHiding(units, fog, arena) && units.every(unit => unit.team !== team || seesAll(unit))
+}
+
 /**
  * The units a team sees among some, in their order: its own and the scenery, then the others that are neither
  * hidden nor lost, and that one of its standing units has in sight. The one place the rule of sight is
- * written, for a battle as for the screen showing it, which is behind it.
+ * written.
  *
  * @remarks
  * With nothing to stop the sight and no unit of the team whose sight is limited, nothing is hidden by where
  * it stands, and no geometry is asked.
  *
  * @param units - Every unit of the battle: the eyes of the team are among them, and what stops their sight.
- * @param fog - Do the opaque bodies hide what stands behind them?
+ * @param fog - Do the opaque bodies and the walls hide what stands behind them?
+ * @param arena - Where they stand: its walls stop the sight too.
  */
 export function seenAmong<S extends Sighted>(
-    team: Team, targets: readonly S[], units: readonly Sighted[], fog: boolean,
+    team: Team, targets: readonly S[], units: readonly Sighted[], fog: boolean, arena: Arena,
 ): S[] {
     const isOwn = (target: Sighted): boolean => target.team === team || target.team.name === SCENERY_TEAM
     const isOpen = (target: Sighted): boolean => !target.concealed && !isLost(target)
-    const blockers = blockersAmong(units, fog)
-    if(blockers.length === 0 && units.every(unit => unit.team !== team || seesAll(unit))){
-        return targets.filter(target => isOwn(target) || isOpen(target))
-    }
+    const everywhere = seesEverywhere(team, units, fog, arena)
+    if(everywhere) return targets.filter(target => isOwn(target) || isOpen(target))
     const others = targets.filter(target => !isOwn(target) && isOpen(target))
-    const found = new Set<Sighted>(others.length > 0 ? lookedAt(team, others, units, blockers) : [])
-    return targets.filter(target => isOwn(target) || found.has(target))
-}
-
-/** The targets the eyes of a team have in sight, past the blockers. */
-function lookedAt<S extends Sighted>(
-    team: Team, targets: readonly S[], units: readonly Sighted[], blockers: readonly Sighted[],
-): S[] {
     const eyes = units.filter(unit => unit.team === team && unit.alive && !unit.zone && !isLost(unit))
-    if(eyes.length === 0) return []
-    return Physics.scope(() => {
-        const group = Physics.create({ bodies: blockers })
-        return Physics.seen(group, eyes, Physics.create({ bodies: targets }))
-    })
+    const found = new Set<Sighted>(others.length === 0 || eyes.length === 0 ? [] : Physics.scope(() => {
+        const group = Physics.create({ bodies: blockersAmong(units, fog), arena, walled: fog })
+        return Physics.seen(group, eyes, Physics.create({ bodies: others }))
+    }))
+    return targets.filter(target => isOwn(target) || found.has(target))
 }

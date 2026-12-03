@@ -30,7 +30,7 @@ export const HUNT = new ActionCard("Traque", [
     LEAPING.as("Saute"), " dans le dos de l'ennemi ", FEBRILE, " qui a le moins de vie, ",
     "à n'importe quelle distance, ", TURN.as("tourné"), " comme lui. Aucun ", FEBRILE, " : raté.",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const target = prey(battle, unit)
         if(!target){
             battle.events.push({ type: "skipped", unit, reason: NOBODY })

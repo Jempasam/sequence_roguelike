@@ -1,5 +1,5 @@
 import { AnimationChain, FrameClock } from "../../../../engine/ui"
-import type { Painter } from "../../../../engine/gpu"
+import { Painter } from "../../../../engine/gpu"
 import { Color } from "../../../../engine/math"
 import { Box, Button, Component, EMPTY_HINT, Label, NineSlice, Panel, Slider } from "../../../../engine/ui"
 import type { Layer, SizeHint, Theme, UiRoot } from "../../../../engine/ui"
@@ -454,6 +454,7 @@ class BenchView extends Component {
         else battle.strikeMany(attacker, areas, 1, DamageType.PHYSICAL, () => 1, blow)
         this.#battle = battle
         this.#scene = scene
+        this.#board?.dispose()
         this.#board = new BoardView(this.theme.font, this.theme.white, scene, sprites)
         this.#clock = clock
         this.#chain = chain
@@ -514,9 +515,11 @@ class BenchView extends Component {
         this.#board.fit(this.#battle, {
             left: SIDE_WIDTH + MARGIN * 2, top: 0, right: width, bottom: height,
         })
+        // Its scene is rendered apart, from a painter the interface has put no transform on.
+        this.#board.prepare(new Painter(painter.gpu, painter.surface))
         painter.push()
         painter.clip(0, 0, width, height)
-        this.#board.draw(painter, this.#battle)
+        this.#board.draw(painter)
         painter.pop()
     }
 

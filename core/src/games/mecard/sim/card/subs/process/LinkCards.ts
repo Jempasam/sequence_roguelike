@@ -38,7 +38,7 @@ function linkAction(
     reach?: number,
 ): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const partner = find(battle, unit, unit)
             if(!partner){
                 battle.events.push({ type: "skipped", unit, reason: "personne à lier" })

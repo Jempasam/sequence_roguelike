@@ -1,15 +1,36 @@
-/** The space around the zones of the battle screen, in virtual pixels. */
+import { PHASE_STRIP_HEIGHT } from "./PhaseStrip"
+
+/** The space around the panels of the battle screen, in virtual pixels. */
 export const MARGIN = 4
 
-/** The space between two zones of the battle screen, in virtual pixels. */
+/** The space between two panels of the battle screen, in virtual pixels. */
 export const GAP = 3
 
-/** The share of the width of the interface each side column takes: the middle one takes the rest. */
-const SIDE_SHARE = 0.29
+/** Where the button of the round lies, at the top middle under the steps of the round, in virtual pixels. */
+export const ROUND_TOP = MARGIN + PHASE_STRIP_HEIGHT + GAP
+
+/** The share of the width of the interface each side column takes. */
+const SIDE_SHARE = 0.27
+
+/** The share of the width of the interface the chain takes, more than the column over it. */
+const CHAIN_SHARE = 0.4
+
+/** The share of the height of the interface the panel of the unit selected takes at most. */
+export const INFO_SHARE = 0.35
 
 /** How wide each side column is for an interface of a width, in virtual pixels. */
 export function sideWidth(width: number): number {
     return Math.floor(width * SIDE_SHARE)
+}
+
+/** How wide the panel of the chain is for an interface of a width, in virtual pixels. */
+export function chainWidth(width: number): number {
+    return Math.max(sideWidth(width), Math.floor(width * CHAIN_SHARE))
+}
+
+/** How wide the panel of the actions may be for an interface of a width, in virtual pixels. */
+export function actionsRoom(width: number): number {
+    return Math.max(0, width - 2 * MARGIN - GAP - chainWidth(width))
 }
 
 /** A rectangle of the interface, in virtual pixels. */
@@ -20,78 +41,89 @@ export interface UiRect {
     readonly bottom: number
 }
 
-/** How tall the rows under the map are, in virtual pixels: what they show sets it. */
-export interface BattleRows {
-    readonly chain: number
-    readonly hand: number
+/** What the panels of the battle screen ask for, in virtual pixels: what they show sets it. */
+export interface BattleNeeds {
+    readonly actions: { readonly width: number, readonly height: number }
 
-    /** How tall the usables above the journal are, none when the unit selected carries none. */
-    readonly usables: number
+    /** How tall the chain is, none when no chain is shown. */
+    readonly chain: number
+
+    /** How large the picture of the unit selected is, none when no unit is. */
+    readonly portrait: { readonly width: number, readonly height: number }|null
+
+    /** How large the panel of the unit selected is when simplified, none when it takes the room it may. */
+    readonly info: { readonly width: number, readonly height: number }|null
+
+    /** How tall the units are when simplified, none when they take the room they may. */
+    readonly units: number|null
 }
 
-/** Where each zone of the battle screen lies. */
+/** Where each panel of the battle screen lies, over the arena. */
 export interface BattleGrid {
-    /** The stats of the unit selected. */
-    readonly stats: UiRect
+    /** The picture of the unit selected, at the top left, empty when no unit is. */
+    readonly portrait: UiRect
 
-    /** What the unit selected carries to use, between the stats and the journal. */
-    readonly usables: UiRect
+    /** The stats of the unit selected and the journal, under its picture. */
+    readonly info: UiRect
 
-    /** What happened lately. */
-    readonly journal: UiRect
+    /** What the players act with, at the bottom left. */
+    readonly actions: UiRect
 
-    /** The arena. */
-    readonly map: UiRect
-
-    /** The units in the order they play. */
+    /** The units in the order they play, at the top right. */
     readonly units: UiRect
 
-    /** The chain of the unit selected. */
+    /** The chain of the unit selected, at the bottom right. */
     readonly chain: UiRect
 
-    /** The hand of the unit selected. */
-    readonly hand: UiRect
-
-    /** The decks of the unit selected. */
-    readonly decks: UiRect
+    /** What the panels leave between the two side columns, over the bottom ones. */
+    readonly clear: UiRect
 }
 
 /**
- * Lay out the battle screen, in three columns, the two on the sides of the same width:
+ * Lay out the panels of the battle screen over its arena:
  *
  * ```
- * stats    map    units
- * usables  map    units
- * journal  chain  units
- * journal  hand   decks
+ * portrait        units
+ * info    clear   units
+ * actions       chain
  * ```
  *
- * The rows under the map keep the height they ask for, and the first one takes what they leave.
+ * The picture and the panels at the bottom keep the size they ask for. The units take what the chain leaves,
+ * and the info what lies between the picture and the actions, up to its share of the height, unless
+ * simplified. The chain reaches farther toward the middle than the column of the units.
  *
  * @param width - The size of the interface, in virtual pixels.
  */
-export function battleGrid(width: number, height: number, rows: BattleRows): BattleGrid {
+export function battleGrid(width: number, height: number, needs: BattleNeeds): BattleGrid {
     const side = sideWidth(width)
-    const firstRight = MARGIN + side
-    const lastLeft = width - MARGIN - side
-    const middleLeft = firstRight + GAP
-    const middleRight = lastLeft - GAP
+    const left = MARGIN
+    const right = width - MARGIN
     const bottom = height - MARGIN
-    const handBottom = bottom
-    const handTop = handBottom - rows.hand
-    const chainBottom = handTop - GAP
-    const chainTop = chainBottom - rows.chain
-    const mapBottom = Math.max(MARGIN, chainTop - GAP)
-    const usablesTop = mapBottom - rows.usables
-    const statsBottom = rows.usables > 0 ? Math.max(MARGIN, usablesTop - GAP) : mapBottom
+    const actionsWidth = Math.min(actionsRoom(width), Math.max(side, needs.actions.width))
+    const actionsTop = Math.max(MARGIN, bottom - needs.actions.height)
+    const chainTop = Math.max(MARGIN, bottom - needs.chain)
+    const over = (top: number): number => Math.max(MARGIN, top - GAP)
+    const above = over(actionsTop)
+    // THE PICTURE, THEN THE INFO UNDER IT //
+    const portraitWidth = Math.min(side, needs.portrait?.width ?? 0)
+    const portraitBottom = Math.min(MARGIN + (needs.portrait?.height ?? 0), above)
+    const infoTop = needs.portrait ? Math.min(portraitBottom + GAP, above) : MARGIN
+    const infoHeight = needs.info?.height ?? Math.floor(height * INFO_SHARE)
+    const infoBottom = Math.max(infoTop, Math.min(infoTop + infoHeight, above))
+    const infoWidth = Math.min(side, needs.info?.width ?? side)
+    // THE UNITS //
+    const room = needs.chain > 0 ? over(chainTop) : bottom
+    const unitsBottom = needs.units === null ? room : Math.min(MARGIN + needs.units, room)
+    const clearLeft = left + side + GAP
     return {
-        stats: { left: MARGIN, top: MARGIN, right: firstRight, bottom: statsBottom },
-        usables: { left: MARGIN, top: rows.usables > 0 ? statsBottom + GAP : mapBottom, right: firstRight, bottom: mapBottom },
-        journal: { left: MARGIN, top: chainTop, right: firstRight, bottom },
-        map: { left: middleLeft, top: MARGIN, right: middleRight, bottom: mapBottom },
-        units: { left: lastLeft, top: MARGIN, right: width - MARGIN, bottom: chainBottom },
-        chain: { left: middleLeft, top: chainTop, right: middleRight, bottom: chainBottom },
-        hand: { left: middleLeft, top: handTop, right: middleRight, bottom: handBottom },
-        decks: { left: lastLeft, top: handTop, right: width - MARGIN, bottom: handBottom },
+        portrait: { left, top: MARGIN, right: left + portraitWidth, bottom: portraitBottom },
+        info: { left, top: infoTop, right: left + infoWidth, bottom: infoBottom },
+        actions: { left, top: actionsTop, right: left + actionsWidth, bottom },
+        units: { left: right - side, top: MARGIN, right, bottom: unitsBottom },
+        chain: { left: right - chainWidth(width), top: chainTop, right, bottom },
+        clear: {
+            left: clearLeft, top: MARGIN, right: Math.max(clearLeft, right - side - GAP),
+            bottom: over(Math.min(actionsTop, chainTop)),
+        },
     }
 }

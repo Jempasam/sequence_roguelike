@@ -43,7 +43,7 @@ export class StatItem extends AbstractItem {
 
     // Each modifier goes under a key of its own, made at each init, so two copies of an item stack.
     public init({ unit, hold }: PlugContext): void {
-        for (const change of this.changes) {
+        for(const change of this.changes) {
             const stat = change.stat(unit.stats)
             const key = new ModifierKey(this.name)
             stat.add(key, new Add(change.amount))

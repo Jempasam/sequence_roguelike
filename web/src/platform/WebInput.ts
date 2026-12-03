@@ -59,6 +59,11 @@ export class WebInput implements InputPort {
         }, options)
         canvas.addEventListener("pointerup", event => this.#pointer(event), options)
         canvas.addEventListener("pointercancel", event => this.#pointer(event), options)
+        // The moves of a locked mouse, read on the document, where the events of the locked element arrive.
+        document.addEventListener("mousemove", event => {
+            if(!this.pointerLocked) return
+            this.#events.push({ type: "pointer-delta", dx: event.movementX, dy: event.movementY })
+        }, options)
         canvas.addEventListener("wheel", event => this.#wheel(event), { ...options, passive: false })
         canvas.addEventListener("contextmenu", event => event.preventDefault(), options)
         // The history buttons navigate on the release of the button, which pointer events do not prevent.
@@ -97,6 +102,18 @@ export class WebInput implements InputPort {
         return this.#gamepads
     }
 
+    public get pointerLocked(): boolean {
+        return document.pointerLockElement === this.#canvas
+    }
+
+    public setPointerLock(locked: boolean): void {
+        if(!locked){
+            if(this.pointerLocked) document.exitPointerLock()
+            return
+        }
+        if(!this.pointerLocked) void this.#lockPointer()
+    }
+
     public keyLabel(code: string): string|null {
         const named = KEY_NAMES[code]
         if(named) return named
@@ -131,6 +148,27 @@ export class WebInput implements InputPort {
     #layout: ReadonlyMap<string, string>|null = null
 
     /**
+     * Lock the pointer to the canvas, without the acceleration of the OS when the browser can: a camera
+     * turning with the mouse is the same for the same hand movement. The browser refuses a lock that does not
+     * follow a gesture of the user, which is a warning, not a failure of the game.
+     */
+    async #lockPointer(): Promise<void> {
+        try {
+            await this.#canvas.requestPointerLock({ unadjustedMovement: true })
+        } catch(error){
+            if(!(error instanceof DOMException && error.name === "NotSupportedError")){
+                console.warn("The pointer could not be locked.", error)
+                return
+            }
+            try {
+                await this.#canvas.requestPointerLock()
+            } catch(second){
+                console.warn("The pointer could not be locked.", second)
+            }
+        }
+    }
+
+    /**
      * Report a pointer event as a move, then as the presses and releases of each mouse button that changed.
      * A second button pressed while one is held comes as a pointermove, not a pointerdown, so the buttons are
      * compared rather than read from the type of the event.
@@ -140,7 +178,8 @@ export class WebInput implements InputPort {
         const box = this.#canvas.getBoundingClientRect()
         const x = (event.clientX - box.left) * this.#canvas.width / box.width
         const y = (event.clientY - box.top) * this.#canvas.height / box.height
-        if(event.type === "pointermove") this.#events.push({ type: "pointer-move", x, y })
+        // A locked pointer does not move: its position would stay frozen while the mouse turns the camera.
+        if(event.type === "pointermove" && !this.pointerLocked) this.#events.push({ type: "pointer-move", x, y })
         if(HISTORY_BUTTONS.includes(event.button)) event.preventDefault()
         const bits = event.type === "pointercancel" ? 0 : event.buttons
         BUTTON_OF_BIT.forEach((button, bit) => {

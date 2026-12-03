@@ -54,7 +54,7 @@ export class FleeCard extends ActionCard {
 
     static #fleeing(length: number, reach: number): Action {
         return {
-            use: function (ctx){
+            use: function(ctx){
                 const { battle, unit } = ctx
                 const way = awayFrom(battle, unit, unit, reach)
                 if(!way){

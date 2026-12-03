@@ -40,16 +40,16 @@ export function glide(spec: GlideSpec): Scene {
             const sprite = pictureOf(context, grain)
             if(sprite === undefined) return null
             const { random } = context
-            const { width, height } = context.size()
+            const { x: left, y: top, width, height } = context.bounds()
             const shapes = Array.from({ length: count }, (_, index) => {
-                const y = height * between(random, spec.band)
+                const y = top + height * between(random, spec.band)
                 const size = Math.max(between(random, grain.size), width * span)
                 const end = between(random, [-slope, slope])
                 const color = colorOf(random, grain)
                 return after(index * gap, () => follow({
                     system: systemOf(context, grain), sprite, size, color, opacity: grain.opacity, duration,
                     path: progress => ({
-                        x: -MARGIN + (width + MARGIN * 2) * progress,
+                        x: left - MARGIN + (width + MARGIN * 2) * progress,
                         y: y + end * progress + Math.sin(progress * 5) * wave,
                     }),
                 }))

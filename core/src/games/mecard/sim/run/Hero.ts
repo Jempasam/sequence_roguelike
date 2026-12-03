@@ -65,13 +65,16 @@ export function hero(spec: HeroSpec): Hero {
     return { ...spec, toString: () => spec.name, toSemString: () => colored(HERO_COLOR, spec.name) }
 }
 
+/** How wide a character made from a kit sees, in degrees around where it faces: nothing behind it. */
+export const KIT_SIGHT_ANGLE = 180
+
 /** A hero the players plan, from a kit, its hearts full. */
 export function heroOf(kit: Kit, name = kit.name): Hero {
     return hero({
         name, sprite: kit.sprite, controller: "player", decks: [[...kit.cards]],
         unlimited: kit.unlimited ?? UNLIMITED_CARDS, hearts: Heart.groups(kit.hearts), items: [...kit.items],
         usables: kit.usables.map(usable => new Carried(usable)),
-        bases: { showChain: false, showHand: true },
+        bases: { showChain: false, showHand: true, sightAngle: KIT_SIGHT_ANGLE },
     })
 }
 

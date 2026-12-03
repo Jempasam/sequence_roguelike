@@ -2,21 +2,23 @@ import { Vector2 } from "../../base/Vector2"
 import {
     GARRISON_GOBLIN, GOBLIN_MECHA, GOBLIN_PILOT, GOBLIN_WRESTLER, KAMIKAZE_ROBOT, SNIPER,
 } from "../../catalog/monsters"
-import { CONVEYOR, FLAMETHROWER_TURRET, PATROL_ROBOT, PILLAR, PISTON, RING_ROPE } from "../../catalog/hazards"
+import { CONVEYOR, FLAMETHROWER_TURRET, PATROL_ROBOT, PISTON, RING_ROPE } from "../../catalog/hazards"
 import { AGGRESSION, BATTLE, BOSS, ELITE } from "../../fight/fights"
 import { TURRET_ENGINEER_KIT, MECHANIC_KIT } from "../../catalog/kits"
+import { ASSEMBLY_LINE, ENGINE_ROOM, FACTORY_NOOK, WAREHOUSE } from "../../catalog/arenas"
 import { designed, designedKits, lay, put } from "./designed"
 
 /** The fights of the factory: robots and goblin pilots, a goblin mecha at the end. */
 export const FACTORY_FIGHTS = [
     designedKits({
         category: AGGRESSION, layers: [4, 9], name: "Saboteurs de l'usine",
-        hazards: [lay(PILLAR, 2, 3), lay(PILLAR, 4, 3)],
+        arenas: [ASSEMBLY_LINE, WAREHOUSE],
         description: "Un ingénieur de tourelles et un mécanicien protègent leurs machines.",
         kits: [TURRET_ENGINEER_KIT, MECHANIC_KIT],
     }),
     designed({
         category: BATTLE, layers: [0, 4], name: "Chaîne de montage",
+        arenas: [ASSEMBLY_LINE],
         hazards: [
             lay(CONVEYOR, 1, 3, Vector2.RIGHT),
         ],
@@ -30,10 +32,10 @@ export const FACTORY_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [0, 5], name: "Ring de l'usine",
+        arenas: [FACTORY_NOOK],
         hazards: [
             lay(RING_ROPE, -0.3, 3, Vector2.DOWN),
             lay(RING_ROPE, 6.3, 3, Vector2.DOWN),
-            lay(PILLAR, 3, 3),
         ],
         description: "Un catcheur au centre, des gobelins de garnison qui posent des tourelles.",
         populate: stage => {
@@ -45,6 +47,7 @@ export const FACTORY_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [3, 7], name: "Pilotes et leurs robots",
+        arenas: [ASSEMBLY_LINE, WAREHOUSE, ENGINE_ROOM],
         hazards: [
             lay(PATROL_ROBOT, 0, 2, Vector2.DOWN),
             lay(PISTON, 3, 3, Vector2.DOWN),
@@ -60,6 +63,7 @@ export const FACTORY_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [6, 9], name: "Atelier de réparation",
+        arenas: [WAREHOUSE],
         hazards: [
             lay(CONVEYOR, 5, 4, Vector2.LEFT),
             lay(PISTON, 3, 3, Vector2.DOWN),
@@ -76,6 +80,7 @@ export const FACTORY_FIGHTS = [
     }),
     designed({
         category: ELITE, layers: [4, 9], name: "Brigade de robots",
+        arenas: [ENGINE_ROOM, ASSEMBLY_LINE],
         hazards: [
             lay(PATROL_ROBOT, 0, 2, Vector2.DOWN),
             lay(PATROL_ROBOT, 6, 2, Vector2.DOWN),
@@ -89,6 +94,7 @@ export const FACTORY_FIGHTS = [
     }),
     designed({
         category: ELITE, layers: [4, 9], name: "Les catcheurs",
+        arenas: [ENGINE_ROOM, ASSEMBLY_LINE],
         hazards: [
             lay(FLAMETHROWER_TURRET, 0, 3, Vector2.RIGHT),
             lay(CONVEYOR, 5, 4, Vector2.LEFT),
@@ -105,6 +111,7 @@ export const FACTORY_FIGHTS = [
     }),
     designed({
         category: BOSS, layers: [11, 11], name: "Le mécha-gobelin et ses pilotes",
+        arenas: [ENGINE_ROOM],
         hazards: [
             lay(PATROL_ROBOT, 0, 2, Vector2.DOWN),
             lay(FLAMETHROWER_TURRET, 6, 3, Vector2.LEFT),

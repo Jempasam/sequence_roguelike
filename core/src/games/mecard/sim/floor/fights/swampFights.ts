@@ -4,24 +4,28 @@ import {
 import { BUSH, PUDDLE_ZONE, TREE } from "../../catalog/hazards"
 import { AGGRESSION, BATTLE, BOSS, ELITE } from "../../fight/fights"
 import { PLAGUE_DOCTOR_KIT, SWAMP_SORCERER_KIT, WITCHER_KIT } from "../../catalog/kits"
+import { LILY_POND, STILT_WALKWAY, SWAMP_NOOK, WITCH_ISLET } from "../../catalog/arenas"
 import { designed, designedKits, lay, put } from "./designed"
 
 /** The fights of the swamp: mud, poison and toads, a hydra at the end. */
 export const SWAMP_FIGHTS = [
     designedKits({
         category: AGGRESSION, layers: [4, 9], name: "Chasseurs de sorcières",
-        hazards: [lay(TREE, 2, 3), lay(TREE, 4, 3)],
+        arenas: [WITCH_ISLET],
+        hazards: [lay(TREE, 2, 3)],
         description: "Un sorcier des marais et un sorceleur t'attendent dans la brume.",
         kits: [SWAMP_SORCERER_KIT, WITCHER_KIT],
     }),
     designedKits({
         category: AGGRESSION, layers: [4, 9], name: "Médecins de la peste",
-        hazards: [lay(PUDDLE_ZONE, 3, 3), lay(TREE, 1, 3)],
+        arenas: [WITCH_ISLET],
+        hazards: [lay(PUDDLE_ZONE, 3, 3)],
         description: "Un médecin de la peste et un sorcier des marais te soignent à leur façon.",
         kits: [PLAGUE_DOCTOR_KIT, SWAMP_SORCERER_KIT],
     }),
     designed({
         category: BATTLE, layers: [0, 4], name: "Crapauds du marais",
+        arenas: [SWAMP_NOOK],
         hazards: [
             lay(PUDDLE_ZONE, 2, 3),
             lay(PUDDLE_ZONE, 4, 4),
@@ -37,6 +41,7 @@ export const SWAMP_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [0, 5], name: "Boue vivante",
+        arenas: [SWAMP_NOOK],
         hazards: [
             lay(PUDDLE_ZONE, 3, 3),
             lay(BUSH, 1, 3),
@@ -52,10 +57,10 @@ export const SWAMP_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [3, 7], name: "L'alchimiste fou",
+        arenas: [WITCH_ISLET, STILT_WALKWAY, LILY_POND],
         hazards: [
             lay(TREE, 1, 3),
             lay(PUDDLE_ZONE, 3, 3),
-            lay(TREE, 5, 3),
         ],
         description: "Un alchimiste fou protégé par des crapauds, un archer elfe sur la berge.",
         populate: stage => {
@@ -68,11 +73,11 @@ export const SWAMP_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [6, 9], name: "Marais empoisonné",
+        arenas: [LILY_POND],
         hazards: [
             lay(PUDDLE_ZONE, 1, 3),
             lay(PUDDLE_ZONE, 3, 4),
             lay(PUDDLE_ZONE, 5, 3),
-            lay(TREE, 3, 3),
         ],
         description: "Deux alchimistes fous, un tank épineux qui tient la berge, des crapauds en renfort.",
         populate: stage => {
@@ -85,9 +90,8 @@ export const SWAMP_FIGHTS = [
     }),
     designed({
         category: ELITE, layers: [4, 9], name: "Les shamans du marais",
+        arenas: [LILY_POND, WITCH_ISLET],
         hazards: [
-            lay(TREE, 2, 3),
-            lay(TREE, 4, 3),
             lay(PUDDLE_ZONE, 3, 4),
         ],
         description: "Deux orcs shamans qui se synchronisent, protégés par un tank épineux.",
@@ -102,6 +106,7 @@ export const SWAMP_FIGHTS = [
     }),
     designed({
         category: ELITE, layers: [4, 9], name: "Banc de crapauds",
+        arenas: [LILY_POND, WITCH_ISLET],
         hazards: [
             lay(PUDDLE_ZONE, 2, 3),
             lay(PUDDLE_ZONE, 4, 3),
@@ -117,6 +122,7 @@ export const SWAMP_FIGHTS = [
     }),
     designed({
         category: BOSS, layers: [11, 11], name: "L'hydre et ses crapauds",
+        arenas: [LILY_POND],
         hazards: [
             lay(TREE, 1, 3),
             lay(TREE, 5, 3),

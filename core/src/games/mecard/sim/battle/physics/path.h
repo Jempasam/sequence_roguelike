@@ -124,10 +124,8 @@ static int canStand(const Search* search, int cell){
     if(standing[cell] == 0){
         double x = columnX(search, cell);
         double y = rowY(search, cell);
-        int clear = overlapping(search->stand, search->mover, x, y, rules.slack, 0) == NOTHING;
-        int walled = search->bounded
-            && crossesWalls(search->mover, x, y, search->stand->width, search->stand->height);
-        standing[cell] = clear && !walled ? 1 : 2;
+        int clear = overlapping(search->stand, search->mover, x, y, rules.slack, search->bounded) == NOTHING;
+        standing[cell] = clear ? 1 : 2;
     }
     return standing[cell] == 1;
 }

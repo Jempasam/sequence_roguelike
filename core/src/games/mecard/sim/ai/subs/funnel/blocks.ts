@@ -1,7 +1,7 @@
-import { reachStatsOf } from "../../../analysis/CardSheet"
-import type { CardSheet, ReachStats } from "../../../analysis/CardSheet"
-import { cardKey } from "../../../analysis/CardSheetStore"
-import type { CardSheetStore } from "../../../analysis/CardSheetStore"
+import { reachStatsOf } from "../../../consequence/CardSheet"
+import type { CardSheet, ReachStats } from "../../../consequence/CardSheet"
+import { cardKey } from "../../../consequence/cardKey"
+import type { ConsequenceStore } from "../../../consequence/ConsequenceStore"
 import type { Unit } from "../../../battle/Unit"
 import type { Card } from "../../../card/Card"
 import { ACTION } from "../../../card/CardType"
@@ -42,7 +42,7 @@ export class Blocks {
     constructor(
         public readonly unit: Unit,
         private readonly deck: readonly Card[],
-        public readonly sheets: CardSheetStore,
+        public readonly sheets: ConsequenceStore,
         private readonly store: RewriteStore,
     ){
         this.#stats = reachStatsOf(unit)
@@ -91,7 +91,7 @@ export class Blocks {
         const key = rowKey(cards)
         let block = this.#trees.get(key)
         if(!block){
-            block = { key, cards, action: true, sheet: this.sheets.of(cards, this.#stats) }
+            block = { key, cards, action: true, sheet: this.sheets.block(cards, this.#stats) }
             this.#trees.set(key, block)
         }
         return block
@@ -102,7 +102,7 @@ export class Blocks {
         const { usable } = this.unit.usables[at]
         let block = this.#usables.get(usable.name)
         if(!block){
-            const sheet = this.sheets.ofUsable(usable, this.#stats)
+            const sheet = this.sheets.usable(usable, this.#stats)
             block = { key: `usable:${usable.name}`, cards: [], action: false, sheet }
             this.#usables.set(usable.name, block)
         }

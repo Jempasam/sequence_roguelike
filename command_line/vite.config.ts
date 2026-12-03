@@ -22,7 +22,11 @@ export default defineConfig({
         minify: false,
         rolldownOptions: {
             checks: { pluginTimings: false },
-            input: { main: resolve(root, "src/main.ts"), worker: resolve(root, "src/sim/worker.ts") },
+            input: {
+                main: resolve(root, "src/main.ts"),
+                worker: resolve(root, "src/sim/worker.ts"),
+                evolveWorker: resolve(root, "src/evolve/worker.ts"),
+            },
             output: { format: "esm", entryFileNames: "[name].mjs", chunkFileNames: "[name].mjs" },
         },
     },

@@ -31,7 +31,7 @@ function closest(battle: Battle, unit: Unit, from: Vector2): Unit|null {
 
 function swapping(): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const other = closest(battle, unit, unit.position)
             if(!other){
                 battle.events.push({ type: "skipped", unit, reason: "personne en vue" })

@@ -35,7 +35,8 @@ import { ObserverMap } from "./ObserverMap"
 import { Physics } from "./physics/Physics"
 import { BattleSignals } from "./signals"
 import type { Effect, Tether } from "./signals"
-import { isLost, seenAmong } from "./sight/sight"
+import { isLost, seenAmong, seesEverywhere } from "./sight/sight"
+import { SightView } from "./sight/SightView"
 import { SCENERY_TEAM, Team } from "./Team"
 import type { Hitbox } from "./hitbox/Hitbox"
 import { Unit, UNIT_HITBOX, UNIT_RADIUS } from "./Unit"
@@ -334,7 +335,7 @@ export class Battle {
     /** The living units a team does not see. */
     #unseenBy(team: Team): Set<Unit> {
         const { living } = this
-        const seen = new Set(seenAmong(team, living, this.units, this.fog))
+        const seen = new Set(this.seenBy(team, living))
         return new Set(living.filter(unit => !seen.has(unit)))
     }
 
@@ -441,7 +442,7 @@ export class Battle {
         try {
             return askAi(this, unit, this.controllerOf(unit))
         }
-        catch {
+        catch{
             return { chain: new DeckAi().decide(unit).chain }
         }
     }
@@ -504,6 +505,8 @@ export class Battle {
         point: Vector2, except: Unit|null = null, hitbox: Hitbox = except?.hitbox ?? UNIT_HITBOX, slack = 0,
         direction: Vector2 = except?.direction ?? Vector2.DOWN, bounded = except?.bounded ?? true,
     ): boolean {
+        // PAST THE WALLS OF A SHAPE LIES NO FLOOR, WHICH A SPOT FAR FROM THEM MUST NOT BE TAKEN FOR //
+        if(bounded && this.arena.shape && !this.arena.shape.floorAt(point)) return false
         return Physics.scope(() => {
             const group = Physics.create({
                 bodies: this.bodies.filter(unit => unit !== except), arena: this.arena,
@@ -533,7 +536,24 @@ export class Battle {
      * A blow or a zone touches the others all the same.
      */
     public seenBy(team: Team, units: readonly Unit[]): Unit[] {
-        return seenAmong(team, units, this.units, this.fog)
+        // WITH NOTHING TO COMPUTE, NO VIEW IS MADE //
+        if(seesEverywhere(team, this.units, this.fog, this.arena)){
+            return seenAmong(team, units, this.units, this.fog, this.arena)
+        }
+        const seen = this.sightView().seen(team)
+        return units.filter(unit => seen.has(unit))
+    }
+
+    /**
+     * What the sight reads of the battle as it is now, kept as long as it reads the same. A view given never
+     * changes: whoever shows the battle later keeps it.
+     */
+    public sightView(): SightView {
+        const held = this.#sightView
+        if(held?.matches(this.units, this.fog, this.arena)) return held
+        const view = new SightView(this.units, this.fog, this.arena)
+        this.#sightView = view
+        return view
     }
 
     /** The closest living ally of a unit within a distance, from center to center, itself apart, none for none. */
@@ -607,7 +627,7 @@ export class Battle {
         const reach = Math.min(range, this.#wallDistance(from, direction))
         const bodies = this.bodies.filter(other => other !== unit && !through.includes(other))
         const { distance, body } = Physics.scope(() => {
-            return Physics.ray(Physics.create({ bodies }), from, direction, reach)
+            return Physics.ray(Physics.create({ bodies, arena: this.arena }), from, direction, reach)
         })
         // SCENERY STOPS THE LINE WITHOUT BEING HIT //
         return { start: from, end: from.plus(direction.times(distance)), unit: body?.touchable ? body : null }
@@ -1360,6 +1380,9 @@ export class Battle {
 
     /** The units the team the battle is read as does not see, none while it is read as it is. */
     #unseen: ReadonlySet<Unit>|null = null
+
+    /** The last view of the sight made. */
+    #sightView: SightView|null = null
 
     /** The chains committed this round. */
     readonly #plans = new Map<Unit, CardChain>()

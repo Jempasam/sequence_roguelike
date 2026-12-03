@@ -1,4 +1,4 @@
-import { cardKey } from "../../../analysis/CardSheetStore"
+import { cardKey } from "../../../consequence/cardKey"
 import type { Rng } from "../../../base/Rng"
 import type { Battle } from "../../../battle/Battle"
 import type { Unit } from "../../../battle/Unit"

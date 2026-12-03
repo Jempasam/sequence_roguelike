@@ -158,6 +158,19 @@ export class Gpu {
         gl.clear(gl.COLOR_BUFFER_BIT | (depth ? gl.DEPTH_BUFFER_BIT : 0))
     }
 
+    /**
+     * Clear only the depth of a target, after the pending batch: what is drawn next lies over everything
+     * drawn so far. Two passes with their own depth ranges share a 16 bit depth buffer this way.
+     */
+    public clearDepth(target: TargetSurface): void {
+        this.batch.flush()
+        const { gl, state } = this
+        state.framebuffer(target.framebuffer, target.width, target.height)
+        state.scissor(null)
+        state.depthWrite(true)
+        gl.clear(gl.DEPTH_BUFFER_BIT)
+    }
+
     /** Draw a model into a target, moved and tinted by uniforms, after the pending batch. */
     public drawModel(
         target: TargetSurface, model: Model, transform: Mat4, tint: Color, environment: DrawEnvironment,

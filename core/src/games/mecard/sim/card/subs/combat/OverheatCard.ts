@@ -16,7 +16,7 @@ export const OVERHEAT_CARD = new ActionCard("Surchauffe", [
     "Pendant ", counted(OVERHEAT_ROUNDS, "round"), " : +", OVERHEAT_BONUS, " force, précision, mouvement, chaîne max et ",
     "pioche. Chaque unité tuée donne ", OVERHEAT_KILL_ROUNDS, " ", BATTLE_ROUND, " de plus. À la fin, tu meurs.",
 ], Rarity.LEGENDARY, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         battle.applyStatus(unit, OVERHEATED, OVERHEAT_ROUNDS)
         hold(battle, SHORT_TIME, [Previews.label(unit.position, "surchauffe", NOTE_COLOR)])
     },

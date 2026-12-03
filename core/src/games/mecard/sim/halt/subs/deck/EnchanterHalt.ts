@@ -79,7 +79,7 @@ export class EnchanterHalt extends AbstractHalt {
                 hat: "starCone",
                 clothes: rgba(0.3, 0.45, 1),
                 hatColor: rgba(0.75, 0.35, 1),
-                item: "scepter"
+                item: "scepter",
             },
         )
         this.#offered = enchantments(run.rng, run.heroes)

@@ -53,7 +53,7 @@ export const MAGIC_KNIFE = new ActionCard("Couteau magique", [
     DamageType.PHYSICAL, " à chaque ", UNIT, " sur le chemin. À la fin du ", BATTLE_ROUND, ", il revient vers toi : ",
     KNIFE_RETURN_DAMAGE, " ", DamageType.PHYSICAL, " à chaque ", UNIT, " sur le chemin.",
 ], Rarity.EPIC, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const end = landing(battle, unit, unit)
         battle.strike(unit, wayOf(unit.muzzle(), end), KNIFE_DAMAGE, DamageType.PHYSICAL, () => 1, SHOT_LOOK)
         const knife = battle.place(unit, {

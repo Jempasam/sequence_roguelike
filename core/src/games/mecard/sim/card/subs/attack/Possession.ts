@@ -41,7 +41,7 @@ export const POSSESSION = new ActionCard("Possession", [
     DamageType.PHYSICAL, ". Si elle meurt, tu ", TELEPORT.as("te téléportes"), " à sa place, tourné comme tu l'étais, et joues ",
     "après ta chaîne ce qu'il restait de la sienne.",
 ], Rarity.EPIC, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const prey = preyOf(battle, unit, unit)
         if(!prey){
             hold(battle, SHORT_TIME, [Previews.label(unit.position, "aucune proie", NOTE_COLOR)])

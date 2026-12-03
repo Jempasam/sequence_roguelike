@@ -18,9 +18,10 @@ export interface Rule<M = unknown> {
      * Add to the tally what it sees of a block.
      *
      * @param world - The battle imagined as the block plays, none for the heuristics that see no geometry.
+     * @param after - The battle imagined once it played, none as the world.
      * @returns What it remembers from here on.
      */
-    read(memory: M, block: Block, world: World|null, tally: Tally): M
+    read(memory: M, block: Block, world: World|null, after: World|null, tally: Tally): M
 
     /** Add to the tally what it sees once the whole chain is read. */
     end(memory: M, world: World|null, candidate: Candidate, tally: Tally): void

@@ -71,8 +71,8 @@ export class Walk {
         let memories = (kept ?? node).memories
         let world = (kept ?? node).world
         if(last && !kept){
-            memories = this.#readBlock(node, last, tally, this.#last)
             world = node.world?.after(last) ?? null
+            memories = this.#readBlock(node, last, world, tally, this.#last)
         }
         // THE END //
         for(let at = 0; at < this.rules.length; at++){
@@ -96,8 +96,9 @@ export class Walk {
         let child = node.children.get(block)
         if(!child){
             const tally = new Tally().copy(node.tally)
-            const memories = this.#readBlock(node, block, tally, [])
-            child = { memories, tally, world: node.world?.after(block) ?? null, children: new Map() }
+            const world = node.world?.after(block) ?? null
+            const memories = this.#readBlock(node, block, world, tally, [])
+            child = { memories, tally, world, children: new Map() }
             node.children.set(block, child)
         }
         return child
@@ -106,11 +107,12 @@ export class Walk {
     /**
      * Read a block after a node, adding to a tally what the rules see of it.
      *
+     * @param after - The world once the block played.
      * @param memories - Where what each rule remembers from here on is written.
      */
-    #readBlock(node: Node, block: Block, tally: Tally, memories: unknown[]): unknown[] {
+    #readBlock(node: Node, block: Block, after: World|null, tally: Tally, memories: unknown[]): unknown[] {
         for(let at = 0; at < this.rules.length; at++){
-            memories[at] = this.rules[at].read(node.memories[at], block, node.world, tally)
+            memories[at] = this.rules[at].read(node.memories[at], block, node.world, after, tally)
         }
         return memories
     }

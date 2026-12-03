@@ -50,7 +50,7 @@ export class SpellCard extends AbstractCard<Action, Element> {
     static #casting(card: SpellCard, element: Element): Action {
         const color = { ...element.color, a: BOLT_OPACITY }
         return {
-            use: function (ctx){
+            use: function(ctx){
                 const { battle, unit } = ctx
                 // The bolt stops on the first body it meets.
                 const { start, end } = battle.ray(unit, card.range)

@@ -1,0 +1,14 @@
+tour1 B contre Loutre
+monstres, contre la référence (4000 combats) : vraies victoires 21.0 % -> 21.6 %, écart +0.63 ±0.80 points ; winrate 24.5 % -> 26.5 %
+duel contre le funnel aux défauts, contre la référence (4000 combats) : vraies victoires 53.3 % -> 54.2 %, écart +0.90 ±1.48 points ; winrate 58.2 % -> 59.5 %
+équipe contre monstres, contre la référence (4000 combats) : vraies victoires 47.2 % -> 47.6 %, écart +0.35 ±1.40 points ; winrate 50.8 % -> 52.8 %
+duel d'équipe contre le funnel aux défauts, contre la référence (4000 combats) : vraies victoires 55.4 % -> 56.5 %, écart +1.15 ±1.59 points ; winrate 56.3 % -> 57.6 %
+contrôle, duel contre random, contre la référence (13000 combats) : vraies victoires 61.3 % -> 59.5 %, écart -1.84 ±0.79 points ; winrate 72.3 % -> 73.0 %
+global contre la référence : +0.76 ±0.68 points -> ADOPTÉ
+monstres, contre les défauts (4000 combats) : vraies victoires 18.8 % -> 21.6 %, écart +2.88 ±1.12 points ; winrate 20.5 % -> 26.5 %
+duel contre le funnel aux défauts, contre les défauts (4000 combats) : vraies victoires 46.0 % -> 54.2 %, écart +8.22 ±2.01 points ; winrate 50.2 % -> 59.5 %
+équipe contre monstres, contre les défauts (4000 combats) : vraies victoires 43.4 % -> 47.6 %, écart +4.20 ±1.61 points ; winrate 45.0 % -> 52.8 %
+duel d'équipe contre le funnel aux défauts, contre les défauts (4000 combats) : vraies victoires 48.8 % -> 56.5 %, écart +7.72 ±1.78 points ; winrate 49.2 % -> 57.6 %
+contrôle, duel contre random, contre les défauts (13000 combats) : vraies victoires 56.8 % -> 59.5 %, écart +2.69 ±1.04 points ; winrate 64.6 % -> 73.0 %
+global contre les défauts : +5.65 ±0.91 points -> ADOPTÉ
+--ai "funnel(nbChainIsValid:30;nbChainCanBeGood:10;nbChainSeemsGood:1;nbChainIsGood:1;positions:start;weights.heal:1.017;weights.shield:1.123;weights.summon:2.596;weights.status:0.522;weights.move:0.095;weights.reachClosed:1.062;weights.reachOpened:-0.775;weights.allyDamage:-1.048;weights.allyHeal:1.048;weights.allyShield:1.789;weights.allyStatus:0.109;weights.foeStatus:0.044;weights.endDistance:0.025;weights.cardSpent:-0.237;weights.usableUsed:0.077;weights.foeKill:1.938;weights.allyKill:-3.144;weights.wastedBlow:-0.336;weights.earlyDamage:0.952;weights.minionDamage:0.314;weights.endFacing:0.500;weights.summonPlaced:-0.185;weights.incomingDamage:-1.190;weights.guardedDamage:0.063;weights.retaliationDamage:1.048;weights.retaliationStatus:0.105;weights.silencedDamage:-0.079;weights.tickDamage:0.619;weights.wallSlam:1.048;weights.roughCardSpent:-1.858;weights.roughUsableUsed:0.004;weights.endCrowd:-0.068;weights.endFlank:0.048;weights.endAllyGap:0.159;weights.endCornered:-0.105;weights.endReadiness:-0.112;weights.endThreatGap:0.116;weights.foesHit:-0.042;weights.lostStride:-0.021;weights.idleTurn:0.038)"

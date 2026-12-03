@@ -22,6 +22,13 @@ export interface InputFrame {
     readonly pointerX: number
     readonly pointerY: number
 
+    /** Was the pointer locked when the frame began? Then the mouse gives its moves as `pointer-delta`. */
+    readonly pointerLocked: boolean
+
+    /** How far the mouse moved during the frame, in physical pixels: the sum of its `pointer-delta`. */
+    readonly pointerDeltaX: number
+    readonly pointerDeltaY: number
+
     /** The state of each connected gamepad, as read at the start of the frame. */
     readonly gamepads: readonly GamepadState[]
 
@@ -111,6 +118,9 @@ export class MutableInputFrame implements InputFrame {
     public lastDevice: Device|null = null
     public pointerX = 0
     public pointerY = 0
+    public pointerLocked = false
+    public pointerDeltaX = 0
+    public pointerDeltaY = 0
     public gamepads: readonly GamepadState[] = []
 
     /** The keys held, by physical position. */
@@ -144,6 +154,8 @@ export class MutableInputFrame implements InputFrame {
     /** Begin the next frame, with no event yet. */
     public begin(dt: number): void {
         this.time += dt
+        this.pointerDeltaX = 0
+        this.pointerDeltaY = 0
         this.#events.length = 0
     }
 

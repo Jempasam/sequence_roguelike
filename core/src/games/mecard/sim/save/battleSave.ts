@@ -4,7 +4,8 @@ import { Vector2 } from "../base/Vector2"
 import { loadedVisual, savedVisual } from "../base/Visual"
 import type { VisualData } from "../base/Visual"
 import type { Rgba } from "../base/Rgba"
-import { ArenaTemplate } from "../arena/ArenaTemplate"
+import { ArenaShape } from "../arena/ArenaShape"
+import type { SavedShape } from "../arena/ArenaShape"
 import { Arena } from "../battle/Arena"
 import { Battle } from "../battle/Battle"
 import { Team } from "../battle/Team"
@@ -125,8 +126,8 @@ export interface BattleSave {
         readonly width: number
         readonly height: number
 
-        /** The rows of the template of its shape, none for a plain rectangle. */
-        readonly rows?: readonly string[]
+        /** Its shape, none for a plain rectangle. */
+        readonly shape?: SavedShape
 
         /** How it looks, none when it is drawn from its shape. */
         readonly look?: VisualData|null
@@ -207,6 +208,12 @@ export interface SecretOptions {
      * none for {@link secretizeSave} alone, which cannot tell.
      */
     readonly unseen?: readonly number[]
+
+    /** Units, by their index, whose hand alone is hidden: what they committed stays as it is. */
+    readonly closedHands?: readonly number[]
+
+    /** Units, by their index, whose committed chain is taken back into their hand, as if not chosen yet. */
+    readonly withdrawn?: readonly number[]
 }
 
 /**
@@ -238,21 +245,25 @@ export function secretizeSave(save: BattleSave, viewer: number, options: SecretO
         return cards.map(each => secretHand(each.unit) ? { unit: each.unit, cards: secretCards(each.cards) } : each)
     }
     const lost = new Set((options.unseen ?? []).filter(index => save.units[index].team !== team))
+    const closed = new Set(options.closedHands)
+    const withdrawn = new Set(options.withdrawn)
     const units = save.units.map((unit, index) => {
         const view = unit.team === team ? allyDeck : otherDeck
         const decks = unit.decks.map(deck => ({ pile: pileOf(deck.pile, view), discard: deck.discard }))
         const placed = lost.has(index) ? sentAway(unit) : unit
-        if(!secretHand(index)) return { ...placed, decks }
+        const back = withdrawn.has(index) ? save.played.find(each => each.unit === index)?.cards ?? [] : []
+        const hand = [...unit.hand, ...back]
+        if(!secretHand(index) && !closed.has(index)) return { ...placed, decks, hand }
         return {
-            ...placed, decks, hand: secretCards(unit.hand),
+            ...placed, decks, hand: secretCards(hand),
             homes: unit.homes.map(([, deck]) => [secret, deck] as const),
         }
     })
     return {
         ...save, units,
         rng: hideRng ? hidden.int(2 ** 32) : save.rng,
-        plans: hiddenOf(save.plans).filter(each => !lost.has(each.unit)),
-        played: hiddenOf(save.played),
+        plans: hiddenOf(save.plans).filter(each => !lost.has(each.unit) && !withdrawn.has(each.unit)),
+        played: hiddenOf(save.played).filter(each => !withdrawn.has(each.unit)),
         activated: save.activated.filter(each => !lost.has(each.unit)),
     }
 }
@@ -282,7 +293,7 @@ export function saveBattle(battle: Battle, options: SaveOptions = {}): BattleSav
         version: BATTLE_SAVE_VERSION,
         arena: {
             width: state.arena.width, height: state.arena.height,
-            ...state.arena.template ? { rows: state.arena.template.rows } : {},
+            ...state.arena.shape ? { shape: state.arena.shape.save() } : {},
             ...state.arena.look ? { look: savedVisual(state.arena.look) } : {},
         },
         rng: state.rng, round: state.round, phase: state.phase,
@@ -323,8 +334,8 @@ export function battleStateOf(save: BattleSave): BattleState {
     const card = cardLoader()
     const units = save.units.map(unit => loadedUnit(unit, teams, card))
     return {
-        arena: save.arena.rows
-            ? Arena.shaped(new ArenaTemplate(save.arena.rows), loadedVisual(save.arena.look))
+        arena: save.arena.shape
+            ? Arena.shaped(ArenaShape.load(save.arena.shape), loadedVisual(save.arena.look))
             : new Arena(save.arena.width, save.arena.height, null, loadedVisual(save.arena.look)),
         rng: save.rng, round: save.round, phase: save.phase,
         winner: save.winner === null ? null : teams[save.winner],

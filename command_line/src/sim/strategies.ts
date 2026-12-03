@@ -17,6 +17,7 @@ import type { Variant } from "@game/core-src/games/mecard/sim/ai/LookaheadAi"
 import type { UnitController } from "@game/core-src/games/mecard/sim/ai/UnitController"
 import type { Rng } from "@game/core-src/games/mecard/sim/base/Rng"
 
+import { cortexMaker } from "./cortex"
 import { UsageError } from "./errors"
 import { funnelParameters } from "./funnelSettings"
 
@@ -116,6 +117,7 @@ function depthKind(name: keyof typeof DEPTH_AIS): StrategyKind {
 const FUNNEL_TEXTS: Readonly<Record<FunnelName, string>> = {
     funnel: "regarde toutes les chaînes, les trie par heuristiques puis sur un combat imaginé, et joue les meilleures sur une copie du combat (réglable : funnel(nom:valeur;…))",
     funnel_heuristic: "funnel très léger qui choisit par ses seules heuristiques (nbChainIsValid:100, nbChainCanBeGood:50, nbChainSeemsGood:1)",
+    funnel_simple: "funnel le plus léger, positions de départ, aux poids réglés par « tune » (nbChainIsValid:30, nbChainCanBeGood:10, nbChainSeemsGood:1)",
     funnel_no_future: "funnel qui ne joue que le round en cours (nbChainIsGood:1)",
     funnel_small: "funnel resserré (nbChainIsValid:10000, nbChainCanBeGood:100, nbChainSeemsGood:20)",
     funnel_tiny: "funnel très resserré (nbChainIsValid:5000, nbChainCanBeGood:50, nbChainSeemsGood:10, nbChainIsGood:3)",
@@ -141,6 +143,20 @@ function funnelKind(name: FunnelName): StrategyKind {
             }
         },
     }
+}
+
+/** The `cortex` AI, a network scoring the chains, set up by the settings written with its name. */
+const CORTEX: StrategyKind = {
+    name: "cortex",
+    description: "un réseau de neurones note les chaînes, les meilleures sont jouées sur une copie du combat (cortex(weights:fichier;finalists:5;candidates:1500;rows:600;explored:0;record:fichier)) ; sans weights, le réseau n'est pas entraîné",
+    settable: true,
+    create: (_, usables, settings) => {
+        const base = settings ? `cortex(${settings})` : "cortex"
+        return {
+            name: usables ? base : `${base}-usables`, usables, deck: false, choosesUsables: usables,
+            ai: cortexMaker(settings ?? "", usables, "--ai"),
+        }
+    },
 }
 
 /** The alias of the latest `smartN`, the default AI: it is set to the last version at each new one. */
@@ -249,6 +265,7 @@ export const STRATEGIES: readonly StrategyKind[] = [
         create: (argument, usables) => STRATEGIES.find(kind => kind.name === LATEST)!.create(argument, usables),
     },
     ...(Object.keys(FUNNEL_PRESETS) as FunnelName[]).map(funnelKind),
+    CORTEX,
 ]
 
 /** The AIs that take a number of chains to try. */
@@ -273,7 +290,7 @@ export function parseStrategy(text: string, option: string): Strategy {
     }
     const [, , settings, argument, unused] = match
     if(settings !== undefined && !kind.settable){
-        throw new UsageError(`${option} : « ${kind.name} » ne prend pas de réglages entre parenthèses (seules les IA funnel en prennent).`)
+        throw new UsageError(`${option} : « ${kind.name} » ne prend pas de réglages entre parenthèses (seules les IA funnel et cortex en prennent).`)
     }
     if(argument !== undefined && !COUNTED.has(kind.name)){
         throw new UsageError(`${option} : « ${kind.name} » ne prend pas d'argument (seuls ${[...COUNTED].map(each => `${each}:K`).join(", ")} en prennent un).`)

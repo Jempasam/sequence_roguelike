@@ -3,6 +3,7 @@ import type { Color } from "../../../../engine/math"
 import { Component, EMPTY_HINT, Rect } from "../../../../engine/ui"
 import type { SizeHint, UiEvent } from "../../../../engine/ui"
 
+import { drawFeetShadow } from "./feetShadow"
 import type { PnjActor } from "./PnjActor"
 import type { PartPlace } from "./PnjPose"
 
@@ -81,6 +82,9 @@ export interface PnjViewOptions {
 
     /** Is it hit by the pointer? It is by default, to follow it; one behind panels is not. */
     readonly interactive?: boolean
+
+    /** Does it cast a shadow under its feet, as one standing on a ground? It casts none by default. */
+    readonly shadow?: boolean
 }
 
 /**
@@ -113,6 +117,7 @@ export class PnjView extends Component {
         const depth = options.depth ?? 0
         this.#depth = typeof depth === "number" ? { x: depth, y: depth } : depth
         this.#interactive = options.interactive ?? true
+        this.#shadow = options.shadow ?? false
     }
 
 
@@ -232,6 +237,10 @@ export class PnjView extends Component {
         const pnj = this.actor.pnj
         painter.push()
         painter.setBlend("alpha")
+        if(this.#shadow){
+            const reach = pnj.layout.height * scale
+            drawFeetShadow(painter, feetX + this.#shiftX, feetY + this.#shiftY, reach)
+        }
         painter.translate(feetX + this.#shiftX, feetY + this.#shiftY)
         painter.scale(scale)
         const { layout } = pnj
@@ -281,6 +290,7 @@ export class PnjView extends Component {
     readonly #pointer: PnjPointer|null
     readonly #depth: { readonly x: number, readonly y: number }
     readonly #interactive: boolean
+    readonly #shadow: boolean
     #hat: PnjHat|null = null
     #hatColor: Color|null = null
     #mask: PnjAccessory|null = null

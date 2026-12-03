@@ -130,7 +130,7 @@ export function summoning(
     { equip, thrown = false, size = 1 }: Summoning = {},
 ): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const at = spots(unit, unit).filter(spot => battle.arena.inside(spot, UNIT_RADIUS * size))
             const summoned = summonOf(unit, battle)
             if(thrown){

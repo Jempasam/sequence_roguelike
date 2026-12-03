@@ -66,7 +66,7 @@ export class OneMindCard extends ModifierCard {
             return given ? unit.unplayed().filter(card => resembles(card, given, shared)) : []
         }
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const units = reached(battle, unit, unit)
                 hold(battle, SHORT_TIME, [Previews.polygon(zone(unit, unit), CONTROL_COLOR)])
                 if(!given) return

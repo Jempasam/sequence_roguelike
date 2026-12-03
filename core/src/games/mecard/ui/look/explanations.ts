@@ -75,7 +75,7 @@ const KEYWORD_HELP: ReadonlyMap<Keyword, Text> = new Map<Keyword, Text>([
     ]],
     [FIGHT, ["Une rencontre sur la carte, contre des ", MONSTER.as("monstres"), " ou des ", ADVENTURER.as("aventuriers"), "."]],
     [REWARD, [
-        "Ce que le groupe récupère après avoir gagné un ", FIGHT,"."
+        "Ce que le groupe récupère après avoir gagné un ", FIGHT,".",
     ]],
     [MONSTER, ["Une ", UNIT, " jouée par le jeu, ses ", CARTE.as("cartes"), " jouées dans un ordre prédéfini : son ", DECK, " n'est pas mélangé."]],
     [PET, ["Comme un ", MONSTER, ", ses ", CARTE.as("cartes"), " jouées dans un ordre prédéfini, mais on ne le trouve pas en ", FIGHT, "."]],

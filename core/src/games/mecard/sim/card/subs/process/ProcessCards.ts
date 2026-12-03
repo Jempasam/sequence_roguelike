@@ -38,7 +38,7 @@ export class ProcessCard extends ActionCard {
         effect?: (ctx: PreviewContext) => Preview,
     ){
         super(name, description, rarity, {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 battle.startProcess(unit, process(unit))
                 hold(battle, SHORT_TIME, [Previews.label(unit.position, word, NOTE_COLOR)])
             },

@@ -21,22 +21,22 @@ export class Tally {
     /** Become a copy of another, which is left as it is. */
     public copy(from: Tally): this {
         this.#values.set(from.#values)
+        this.#seen.set(from.#seen)
         // The order is shared until a new signal comes, which few chains bring.
         this.#order = from.#order
-        this.#seen = from.#seen
         this.#owned = false
         return this
     }
 
     public add(signal: Signal, value: number): void {
         const at = PLACE[signal]
-        if((this.#seen & 1 << at) === 0){
+        if(this.#seen[at] === 0){
             if(!this.#owned){
                 this.#order = [...this.#order]
                 this.#owned = true
             }
             this.#order.push(at)
-            this.#seen |= 1 << at
+            this.#seen[at] = 1
         }
         this.#values[at] += value
     }
@@ -61,8 +61,8 @@ export class Tally {
     /** The places of the signals seen, in the order they first came in. */
     #order: number[] = []
 
-    /** One bit for each place seen. */
-    #seen = 0
+    /** 1 for each place seen. */
+    readonly #seen = new Uint8Array(SIGNALS.length)
 
     /** Is the order its own, rather than that of the tally it copied? */
     #owned = true

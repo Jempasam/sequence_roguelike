@@ -81,7 +81,7 @@ export const PISTO_BUBBLE = new ActionCard("Pisto-bulle", [
     VIOLENT_PUSH.as("pousse violemment"), " de ", PISTO_PUSH, " ", DISTANCE, " : choc, ", PUSH_DAMAGE, " ", DamageType.PHYSICAL,
     ". Une bulle arrêtée par une unité éclate.",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         for(const bubble of bubblesOf(battle, unit)){
             Turn.turn(battle, bubble, unit.direction)
             battle.applyStatus(bubble, MOMENTUM, 1)
@@ -99,7 +99,7 @@ export const PISTO_BUBBLE = new ActionCard("Pisto-bulle", [
 export const BURSTING = new ActionCard("Éclatement", [
     "Fait éclater toutes tes ", BULLE.as("bulles"), ", où qu'elles soient : les explosives explosent.",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         for(const bubble of bubblesOf(battle, unit)) bubble.hearts.slay(null)
         hold(battle, SHORT_TIME)
     },
@@ -111,7 +111,7 @@ export const PROGRAMMED_BUBBLE = new ActionCard("Bulle programmée", [
     INVOCATION.as("Invoque"), " devant toi une ", BULLE.as("bulle"), " de ", new HeartCount(2), " de ", TIME_HEART, ", qui joue les cartes qui suivent dans ta chaîne. ",
     "Tu ne les joues pas : elles vont à la défausse.",
 ], Rarity.EPIC, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const cards = battle.cutChain(unit, unit.chain.cursor)
         if(cards.length > 0){
             placeChainSummon(battle, unit, bubbleSummon({

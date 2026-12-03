@@ -191,7 +191,7 @@ export class PnjScreen {
         let hats: PnjAccessory[]
         let masks: PnjAccessory[]
         let items: PnjAccessory[]
-        const loadAll = async (looks: readonly PnjHatLook[]): Promise<PnjAccessory[]> => {
+        const loadAll = async(looks: readonly PnjHatLook[]): Promise<PnjAccessory[]> => {
             const pictures = await Promise.all(looks.map(look => this.assets.image(pathOf(look.path))))
             return pictures.map((picture, index) => {
                 const texture = Texture.fromPixels(this.ui.gpu, picture)

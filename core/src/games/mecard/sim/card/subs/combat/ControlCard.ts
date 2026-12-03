@@ -57,7 +57,7 @@ export class ControlCard extends ActionCard {
             return { target, facing: toward ? toCaster : toCaster.opposite }
         }
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const controlling = controlled(battle, unit, unit)
                 if(!controlling){
                     battle.events.push({ type: "skipped", unit, reason: "personne en face" })

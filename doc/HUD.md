@@ -1,7 +1,7 @@
 # Titre : Interface de combat
 
 # Description : l'interface de combat
-L'interface de combat est tout ce qui entoure l'arène pendant un combat : les cartes de la main, la chaîne en cours de composition, les decks, les cœurs et statuts des unités, les boutons de lecture et les bulles d'explication. Elle est faite de composants du moteur d'interface posés dans les zones d'une grille, chacune ayant sa place à chaque phase du combat (pioche, préparation, exécution, fin).
+L'interface de combat est tout ce qui se pose sur l'arène pendant un combat, celle-ci occupant tout l'écran : les cartes de la main, la chaîne en cours de composition, les decks, les cœurs et statuts des unités, la frise des phases, les boutons de lecture et les bulles d'explication. Ses volets ont chacun leur place à chaque phase, et un clic sur leur titre les replie : l'unité choisie et le journal en haut à gauche (onglets Stats, Journal), les actions du joueur en bas à gauche (utilisables, main, decks), les unités en haut à droite, la chaîne en bas à droite, débordant vers la gauche. En haut au centre : la frise des phases, sous elle le bouton du round (lancer, « Prêt », passer, ou attente), puis les boutons de lecture et la vue tactique. Les statuts et processus de l'unité survolée, sinon choisie, sont listés sur la vue, au coin bas gauche de ce que les volets laissent.
 
 Elle ne décide de rien : elle lit le combat par un hôte (`HudHost`) et n'agit que par des actions (`HudActions`). Le sens des textes vient de la simulation ; icônes, surlignage et explications au survol sont de son ressort.
 
@@ -13,7 +13,8 @@ Elle ne décide de rien : elle lit le combat par un hôte (`HudHost`) et n'agit 
 
 # Classes associées : code de l'interface de combat
 - `Hud` ([core/src/games/mecard/ui/battle/Hud.ts](../core/src/games/mecard/ui/battle/Hud.ts)) : l'ensemble, reconstruit depuis le jeu ; `HudHost` et `HudActions` en sont les deux interfaces.
-- `battleGrid` ([core/src/games/mecard/ui/hud/BattleGrid.ts](../core/src/games/mecard/ui/hud/BattleGrid.ts)) : les zones de l'écran de combat.
+- `battleGrid` ([core/src/games/mecard/ui/hud/BattleGrid.ts](../core/src/games/mecard/ui/hud/BattleGrid.ts)) : la place des volets de l'écran de combat.
+- `PhaseStrip` ([core/src/games/mecard/ui/hud/PhaseStrip.ts](../core/src/games/mecard/ui/hud/PhaseStrip.ts)) : la frise des étapes d'un round (pioche, choix, préparation, utilisables, combat).
 - `CardView` ([core/src/games/mecard/ui/hud/CardView.ts](../core/src/games/mecard/ui/hud/CardView.ts)) : une carte dessinée, en main, en chaîne ou en miniature ; `CardFlight` la fait voler depuis la pioche.
 - `ChainStrip` ([core/src/games/mecard/ui/hud/ChainStrip.ts](../core/src/games/mecard/ui/hud/ChainStrip.ts)) : une chaîne de cartes et les liens entre elles.
 - `DeckView`, `DeckPile` ([core/src/games/mecard/ui/hud/DeckView.ts](../core/src/games/mecard/ui/hud/DeckView.ts)) : un deck offert, une pile de cartes.

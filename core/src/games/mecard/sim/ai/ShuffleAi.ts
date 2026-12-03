@@ -5,7 +5,8 @@ import { CardChain } from "../card/CardChain"
 import { loadBattle, saveBattle } from "../save/battleSave"
 
 import { DeckAi } from "./Bot"
-import { available, combine, commitOthers, decideRoot, guessLevels, levelsOf, positionsOf, score } from "./lookaheadHelpers"
+import { RoundJudge } from "../evaluation/RoundJudge"
+import { available, combine, commitOthers, decideRoot, guessLevels, levelsOf, positionsOf } from "./lookaheadHelpers"
 import type { Combination } from "./lookaheadHelpers"
 import { PredictionMemo } from "./PredictingController"
 import type { PredictingController } from "./PredictingController"
@@ -108,11 +109,12 @@ export class ShuffleAi implements PredictingController {
                 const copy = loadBattle(save)
                 const mine = copy.units[unitIndex]
                 const copied = available(mine, copy)
+                const judge = new RoundJudge(copy, mine, [])
                 copy.commit(mine, new CardChain(positions.map(position => copied[position])))
                 commitOthers(copy, view, group.plans)
                 copy.endPreparation()
                 copy.playRound()
-                scores.push({ value: score(copy, mine.team), weight: group.weight })
+                scores.push({ value: judge.score(), weight: group.weight })
             }
             const value = combine(this.#combine, scores)
             if(value > bestScore){

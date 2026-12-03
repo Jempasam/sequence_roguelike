@@ -35,7 +35,7 @@ export class LeapCard extends ActionCard {
             return pose.position.plus(pose.direction.times(length * unit.stats.move.value))
         }
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const to = target(unit, unit)
                 hold(battle, LEAP_TIME, [Previews.arrow([unit.position, to], MOVE_WIDTH / 2, MOVE_COLOR)])
                 if(Leap.leap(battle, unit, to)) Leap.unblock(battle, unit)

@@ -37,7 +37,7 @@ export const CROSS_CUT = new ActionCard("Taille croisée", [
     " devant : ", 1, "+",
     FORCE, " ", DamageType.PHYSICAL, " par branche. Au croisement, deux fois.",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const amount = 1 + unit.stats.strength.value
         const areas = xAreas(unit, unit)
         for(const area of areas) battle.strike(unit, area, amount, DamageType.PHYSICAL, () => 1, THRUST_LOOK)
@@ -73,7 +73,7 @@ export const FISHING: ActionCard = new ActionCard("Pêche", [
     TELEPORT.as("se téléporte"), " au centre, gagne ", FISHING_GOLD,
     " or par mort, et reprend une Pêche en main.",
 ], Rarity.EPIC, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const areas = cross(
             fishingCenter(unit, unit), unit.direction, FISHING_BAR * unit.stats.meleeRange.value, FISHING_WIDTH,
         )
@@ -124,7 +124,7 @@ export const DEATH_SCYTHE = new ActionCard("Faux de la mort", [
     " meurt, la même chose frappe toutes les ", UNIT.as("unités"), " de la carte, et recommence tant qu'il y a un mort, ",
     WAVES, " vagues au plus.",
 ], Rarity.LEGENDARY, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const amount = 1 + unit.stats.strength.value
         let hit = battle.strike(unit, reapArea(unit, unit), amount, DamageType.PHYSICAL, () => 1, SLASH_LOOK)
         hold(battle, SHORT_TIME, [Previews.polygon(reapArea(unit, unit), PHYSICAL_COLOR)])

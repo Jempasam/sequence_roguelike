@@ -7,6 +7,7 @@ import type { Travel } from "../../../sim/travel/Travel"
 import type { TravelAnchors } from "../../particles/ParticleContext"
 import type { TravelScreen } from "../TravelScreen"
 import type { AmbientContext, AmbientUnit } from "./AmbientContext"
+import { roundedScale } from "./scaledContext"
 import { isIndoors } from "./themes"
 
 /** The width of a map whose ambient is drawn at its own size, in virtual pixels. */
@@ -14,7 +15,7 @@ export const MAP_REFERENCE_WIDTH = 400
 
 /** What the ambient of a map asks of the screen that shows it. */
 export type ShownMap = Pick<TravelScreen, "shownMap"|"mapSettled"|"shownUnits"> & {
-    readonly anchors: Pick<TravelAnchors, "placePosition"|"mapArea">
+    readonly anchors: Pick<TravelAnchors, "placePosition"|"mapArea"|"mapOrigin">
 }
 
 /** The map as the ambient effects see it: the travel of the run, placed by the screen that shows it. */
@@ -34,9 +35,9 @@ export class TravelAmbientContext implements AmbientContext {
         public readonly coin: () => Sprite|null,
     ){}
 
-    /** A wider map shows a larger ambient. */
+    /** A wider map shows a larger ambient, by half steps: the map itself keeps its size. */
     public get scale(): number {
-        return this.area().width / MAP_REFERENCE_WIDTH
+        return roundedScale(this.area().width / MAP_REFERENCE_WIDTH)
     }
 
     /** Is the map of the travel shown: not the one of a floor left, still on the screen? */
@@ -75,8 +76,17 @@ export class TravelAmbientContext implements AmbientContext {
         return places
     }
 
+    /** The top left corner of the map, which scrolls with it. */
+    public origin(): Point {
+        return this.screen.anchors.mapOrigin() ?? { x: 0, y: 0 }
+    }
+
+    public bounds(): Area {
+        return { x: 0, y: 0, ...this.size() }
+    }
+
     public area(): Area {
-        return this.screen.anchors.mapArea() ?? { x: 0, y: 0, ...this.size() }
+        return this.screen.anchors.mapArea() ?? this.bounds()
     }
 
     public heroPosition(): Point|null {

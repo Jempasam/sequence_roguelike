@@ -63,6 +63,11 @@ export class Glide {
         if(this.#gathered?.unit === unit) this.tell()
     }
 
+    /** Is the move being gathered one of a unit? Its strides are then told later, together. */
+    public gathering(unit: Unit): boolean {
+        return this.#gathered?.unit === unit
+    }
+
     /**
      * Add a stride to what is gathered.
      *

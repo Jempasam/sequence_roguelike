@@ -83,7 +83,7 @@ export abstract class MoveCard extends AbstractCard<Action> {
 
     static #moving(card: MoveCard): Action {
         return {
-            use: function (ctx){
+            use: function(ctx){
                 const distance = card.length * ctx.unit.stats.move.value
                 const gone = Walk.travel(ctx, card.way(ctx.unit), distance, card.speed)
                 const impact = card.impact()

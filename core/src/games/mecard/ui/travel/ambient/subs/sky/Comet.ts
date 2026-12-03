@@ -21,10 +21,10 @@ const SCENE: Scene = {
         const sprite = context.sprite(HALO)
         if(!sprite) return null
         const { additive, random } = context
-        const { width, height } = context.size()
-        const way = wayAcross(random, 0, width)
+        const { x, y, width, height } = context.bounds()
+        const way = wayAcross(random, x, width)
         const length = width + HEAD * 2
-        const top = height * (0.06 + random() * 0.15)
+        const top = y + height * (0.06 + random() * 0.15)
         const drop = height * 0.2
         const lasting = Math.max(1, 1 / context.scale)
         const trail = new Rate()

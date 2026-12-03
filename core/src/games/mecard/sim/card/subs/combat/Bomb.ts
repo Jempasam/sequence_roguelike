@@ -61,7 +61,7 @@ export class BombCard extends ActionCard {
             return pose.position.plus(pose.direction.times(throwLength * unit.stats.throwRange.value))
         }
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const from = unit.position
                 const point = landing(unit, unit)
                 if(!battle.arena.inside(point)) return

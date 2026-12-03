@@ -6,6 +6,24 @@ import type { Gpu } from "./Gpu"
 const BYTE_MAX = 255
 
 /**
+ * How a texture is read. The default is the one of pixel art: the nearest texel, clamped at the edges, no
+ * mipmaps. A surface seen at any distance wants `linear`, `repeat` and mipmaps instead.
+ */
+export interface Sampling {
+    readonly filter: "nearest" | "linear"
+    readonly wrap: "clamp" | "repeat"
+
+    /** Smaller copies for the distance, built after each upload. Needs sides that are powers of two. */
+    readonly mipmaps: boolean
+}
+
+/** The sampling of pixel art. */
+export const PIXEL_SAMPLING: Sampling = { filter: "nearest", wrap: "clamp", mipmaps: false }
+
+/** The sampling of a surface that tiles and is seen from near and far. */
+export const SURFACE_SAMPLING: Sampling = { filter: "linear", wrap: "repeat", mipmaps: true }
+
+/**
  * Pixels on the GPU, premultiplied, filtered NEAREST and clamped at the edges, as pixel art needs. Neither
  * a power of two nor mipmaps are required.
  *
@@ -31,17 +49,56 @@ export class Texture {
 
         width: number,
         height: number,
+
+        /** How it is read. */
+        public readonly sampling: Sampling = PIXEL_SAMPLING,
     ){
         checkSize(gpu, width, height)
+        const pot = isPowerOfTwo(width) && isPowerOfTwo(height)
+        if(!pot && (sampling.mipmaps || sampling.wrap === "repeat")){
+            throw new Error(`A texture of ${width}×${height} cannot repeat nor have mipmaps in WebGL 1: its`
+                + " sides must be powers of two.")
+        }
         this.#width = width
         this.#height = height
         this.#handle = this.#create(width, height)
     }
 
     /** A texture holding an image. */
-    public static fromPixels(gpu: Gpu, pixels: PixelData): Texture {
-        const texture = new Texture(gpu, pixels.width, pixels.height)
+    public static fromPixels(gpu: Gpu, pixels: PixelData, sampling: Sampling = PIXEL_SAMPLING): Texture {
+        const texture = new Texture(gpu, pixels.width, pixels.height, sampling)
         texture.#upload(0, 0, pixels)
+        return texture
+    }
+
+
+    /**
+     * A texture holding an image and its mipmaps made by hand, such as by `cutoutMipmaps`, instead of the
+     * ones the GPU averages.
+     *
+     * @param levels - The image, then each level half as large, down to a single texel.
+     * @throws {@link Error} When the sampling has no mipmaps, or a level is not half the one before.
+     */
+    public static fromMipmaps(gpu: Gpu, levels: readonly PixelData[], sampling: Sampling): Texture {
+        if(!sampling.mipmaps) throw new Error("A texture given its mipmaps must be sampled with mipmaps.")
+        const [first] = levels
+        levels.forEach((level, index) => {
+            const width = Math.max(1, first.width >> index)
+            const height = Math.max(1, first.height >> index)
+            if(level.width !== width || level.height !== height){
+                throw new Error(`Level ${index} of the mipmaps is ${level.width}×${level.height}, not`
+                    + ` ${width}×${height}.`)
+            }
+        })
+        const last = levels[levels.length - 1]
+        if(last.width !== 1 || last.height !== 1) throw new Error("The mipmaps must go down to a single texel.")
+        const texture = new Texture(gpu, first.width, first.height, sampling)
+        const gl = gpu.gl
+        gpu.state.texture(0, texture.handle)
+        levels.forEach((level, index) => {
+            gl.texImage2D(gl.TEXTURE_2D, index, gl.RGBA, level.width, level.height, 0, gl.RGBA,
+                gl.UNSIGNED_BYTE, premultiplied(level.data))
+        })
         return texture
     }
 
@@ -149,10 +206,20 @@ export class Texture {
         const { gl, state } = this.gpu
         const texture = gl.createTexture()
         state.texture(0, texture)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+        const { filter, wrap, mipmaps } = this.sampling
+        const linear = filter === "linear"
+        const min = mipmaps
+            ? (linear ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST_MIPMAP_NEAREST)
+            : (linear ? gl.LINEAR : gl.NEAREST)
+        const repeat = wrap === "repeat" ? gl.REPEAT : gl.CLAMP_TO_EDGE
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, linear ? gl.LINEAR : gl.NEAREST)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeat)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, repeat)
+        if(mipmaps){
+            const anisotropy = gl.getExtension("EXT_texture_filter_anisotropic")
+            if(anisotropy) gl.texParameterf(gl.TEXTURE_2D, anisotropy.TEXTURE_MAX_ANISOTROPY_EXT, 8)
+        }
         this.allocate(width, height)
         return texture
     }
@@ -162,6 +229,7 @@ export class Texture {
         this.gpu.state.texture(0, this.handle)
         gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, pixels.width, pixels.height, gl.RGBA, gl.UNSIGNED_BYTE,
             premultiplied(pixels.data))
+        if(this.sampling.mipmaps) gl.generateMipmap(gl.TEXTURE_2D)
     }
 }
 
@@ -176,6 +244,10 @@ export function premultiplied(data: Uint8Array): Uint8Array {
         out[i + 3] = alpha
     }
     return out
+}
+
+function isPowerOfTwo(value: number): boolean {
+    return (value & (value - 1)) === 0
 }
 
 function checkSize(gpu: Gpu, width: number, height: number): void {

@@ -5,11 +5,33 @@ import type { DataLayout } from "./Shader"
 /** The most vertices one draw call or one `Model` holds, since the indices have 16 bits. */
 export const MAX_VERTICES = 65535
 
-/** Where the attributes of a vertex start, in bytes. */
+/** Where the attributes of a vertex start, in bytes, and how its texture coordinates are held. */
+export interface VertexFormat {
+    readonly stride: number
+    readonly uv: number
+    readonly color: number
+    readonly data: number
+
+    /**
+     * Are the texture coordinates floats? Otherwise they are whole unsigned 16-bit numbers, texels of a
+     * sprite. The `"floats"` layout holds floats, for coordinates in metres, fractional or negative.
+     */
+    readonly floatUv: boolean
+}
+
+/** Where the position of a vertex starts, in bytes, whatever the layout. */
 export const POSITION_OFFSET = 0
-export const UV_OFFSET = 12
-export const COLOR_OFFSET = 16
-export const DATA_OFFSET = 20
+
+const FORMATS: Readonly<Record<DataLayout, VertexFormat>> = {
+    none: { stride: 20, uv: 12, color: 16, data: 20, floatUv: false },
+    bytes: { stride: 24, uv: 12, color: 16, data: 20, floatUv: false },
+    floats: { stride: 40, uv: 12, color: 20, data: 24, floatUv: true },
+}
+
+/** The format of a vertex in a layout of `aData`. */
+export function formatOf(layout: DataLayout): VertexFormat {
+    return FORMATS[layout]
+}
 
 /**
  * The numbers describing a vertex handed to the engine: its position `x, y, z`, its texture coordinates
@@ -18,14 +40,13 @@ export const DATA_OFFSET = 20
 export const RAW_VERTEX_SIZE = 9
 
 /** The size of a vertex for each layout of `aData`, in bytes. */
-const STRIDES: Readonly<Record<DataLayout, number>> = { none: 20, bytes: 24, floats: 36 }
 
 /** The largest value of a byte, 1 once normalized. */
 const BYTE_MAX = 255
 
 /** The size of a vertex in a layout of `aData`, in bytes. */
 export function strideOf(layout: DataLayout): number {
-    return STRIDES[layout]
+    return FORMATS[layout].stride
 }
 
 /**
@@ -76,6 +97,7 @@ export class Geometry {
      */
     constructor(layout: DataLayout, vertexCapacity: number, indexCapacity: number, growable: boolean){
         this.#layout = layout
+        this.#format = formatOf(layout)
         this.#stride = strideOf(layout)
         this.#growable = growable
         this.#allocate(vertexCapacity, new Uint16Array(indexCapacity))
@@ -115,6 +137,7 @@ export class Geometry {
         if(layout === this.#layout) return
         if(!this.isEmpty) throw new Error("A geometry changes its layout only when empty.")
         this.#layout = layout
+        this.#format = formatOf(layout)
         this.#stride = strideOf(layout)
         this.#allocate(this.#vertexCapacity, this.#indices)
     }
@@ -144,17 +167,23 @@ export class Geometry {
         this.#f32[f] = x
         this.#f32[f + 1] = y
         this.#f32[f + 2] = z
-        this.#u16[(offset + UV_OFFSET) >> 1] = u
-        this.#u16[((offset + UV_OFFSET) >> 1) + 1] = v
-        this.#u32[(offset + COLOR_OFFSET) >> 2] = color
+        const format = this.#format
+        if(format.floatUv){
+            this.#f32[(offset + format.uv) >> 2] = u
+            this.#f32[((offset + format.uv) >> 2) + 1] = v
+        } else {
+            this.#u16[(offset + format.uv) >> 1] = u
+            this.#u16[((offset + format.uv) >> 1) + 1] = v
+        }
+        this.#u32[(offset + format.color) >> 2] = color
         if(this.#layout === "bytes"){
-            const b = offset + DATA_OFFSET
+            const b = offset + format.data
             this.#u8[b] = toByte(d0)
             this.#u8[b + 1] = toByte(d1)
             this.#u8[b + 2] = toByte(d2)
             this.#u8[b + 3] = toByte(d3)
         } else if(this.#layout === "floats"){
-            const d = (offset + DATA_OFFSET) >> 2
+            const d = (offset + format.data) >> 2
             this.#f32[d] = d0
             this.#f32[d + 1] = d1
             this.#f32[d + 2] = d2
@@ -190,7 +219,7 @@ export class Geometry {
             this.#f32[out] = m[0] * x + m[4] * y + m[8] * z + m[12]
             this.#f32[out + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]
             this.#f32[out + 2] = m[2] * x + m[6] * y + m[10] * z + m[14]
-            const c = offset + COLOR_OFFSET
+            const c = offset + this.#format.color
             for(let k = 0; k < 4; k++){
                 this.#u8[start + c + k] = Math.round(fromColors[c + k] * clamp(tint[k]))
             }
@@ -207,6 +236,7 @@ export class Geometry {
 
 
     #layout: DataLayout
+    #format: VertexFormat
     #stride: number
     readonly #growable: boolean
     #vertexCapacity = 0

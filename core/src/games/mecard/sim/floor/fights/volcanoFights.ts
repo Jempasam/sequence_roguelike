@@ -4,20 +4,21 @@ import {
 import { GEYSER, HOLE, ROCK_BLOCK } from "../../catalog/hazards"
 import { AGGRESSION, BATTLE, BOSS, ELITE } from "../../fight/fights"
 import { PYROMANCER_KIT, BERSERKER_KIT } from "../../catalog/kits"
+import { ASH_PLATEAU, CRATER_RIM, LAVA_FLOW, VOLCANO_NOOK } from "../../catalog/arenas"
 import { designed, designedKits, lay, put } from "./designed"
 
 /** The fights of the volcano: lava and fire lizards, a magma dragon at the end. */
 export const VOLCANO_FIGHTS = [
     designedKits({
         category: AGGRESSION, layers: [4, 9], name: "Pillards du cratère",
-        hazards: [lay(ROCK_BLOCK, 2, 3), lay(ROCK_BLOCK, 4, 3)],
+        arenas: [CRATER_RIM, LAVA_FLOW],
         description: "Un pyromancien et un berserker incendient tout sur leur passage.",
         kits: [PYROMANCER_KIT, BERSERKER_KIT],
     }),
     designed({
         category: ELITE, layers: [5, 9], name: "L'hydre phénix et ses lézards",
+        arenas: [CRATER_RIM, LAVA_FLOW],
         hazards: [
-            lay(ROCK_BLOCK, 1, 3),
             lay(GEYSER, 5, 3),
         ],
         description: "Une hydre qui renaît de ses cendres, des lézards de feu pour l'attiser.",
@@ -30,8 +31,8 @@ export const VOLCANO_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [0, 4], name: "Lézards des cendres",
+        arenas: [VOLCANO_NOOK],
         hazards: [
-            lay(ROCK_BLOCK, 1, 3),
             lay(GEYSER, 4, 3),
         ],
         description: "Deux lézards de feu et leur lance-flammes, un diablotin qui danse entre eux.",
@@ -44,9 +45,9 @@ export const VOLCANO_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [0, 5], name: "Étincelles",
+        arenas: [VOLCANO_NOOK],
         hazards: [
             lay(GEYSER, 2, 3),
-            lay(ROCK_BLOCK, 5, 3),
         ],
         description: "Un mage de feu protégé par des diablotins.",
         populate: stage => {
@@ -57,12 +58,22 @@ export const VOLCANO_FIGHTS = [
         },
     }),
     designed({
+        category: BATTLE, layers: [2, 8], name: "Le cratère éventré",
+        arenas: [CRATER_RIM],
+        hazards: [lay(GEYSER, 1, 3)],
+        description: "Un cratère rond criblé de trous, des lézards de feu sur ses bords.",
+        populate: stage => {
+            put(stage, FIRE_LIZARD, 2, 1)
+            put(stage, FIRE_LIZARD, 4, 1)
+            put(stage, FIRE_MAGE, 3, 0)
+            put(stage, IMP, 5, 0)
+            if(stage.level >= 2) put(stage, STONE_GOLEM, 3, 1)
+        },
+    }),
+    designed({
         category: BATTLE, layers: [3, 7], name: "Coulée de pierre",
-        hazards: [
-            lay(ROCK_BLOCK, 1, 3),
-            lay(ROCK_BLOCK, 3, 4),
-            lay(ROCK_BLOCK, 5, 3),
-        ],
+        arenas: [CRATER_RIM, LAVA_FLOW, ASH_PLATEAU],
+        hazards: [lay(ROCK_BLOCK, 1, 3), lay(ROCK_BLOCK, 5, 3)],
         description: "Un golem de pierre qui avance dans la coulée, des lézards sur ses flancs.",
         populate: stage => {
             put(stage, STONE_GOLEM, 3, 0)
@@ -74,10 +85,10 @@ export const VOLCANO_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [6, 9], name: "Forge du volcan",
+        arenas: [ASH_PLATEAU],
         hazards: [
             lay(GEYSER, 1, 3),
             lay(GEYSER, 5, 3),
-            lay(ROCK_BLOCK, 3, 4),
         ],
         description: "Berserkers en première ligne, lézards et mages de feu qui les couvrent d'étincelles.",
         populate: stage => {
@@ -91,6 +102,7 @@ export const VOLCANO_FIGHTS = [
     }),
     designed({
         category: ELITE, layers: [4, 9], name: "Les gardiens de la lave",
+        arenas: [CRATER_RIM, LAVA_FLOW],
         hazards: [
             lay(GEYSER, 3, 3),
             lay(HOLE, 1, 4),
@@ -108,9 +120,8 @@ export const VOLCANO_FIGHTS = [
     }),
     designed({
         category: ELITE, layers: [4, 9], name: "Éruption de diablotins",
+        arenas: [CRATER_RIM, LAVA_FLOW],
         hazards: [
-            lay(ROCK_BLOCK, 2, 3),
-            lay(ROCK_BLOCK, 4, 3),
             lay(GEYSER, 3, 4),
         ],
         description: "Six diablotins et trois mages de feu : tout brûle.",
@@ -123,10 +134,10 @@ export const VOLCANO_FIGHTS = [
     }),
     designed({
         category: BOSS, layers: [11, 11], name: "Le dragon de magma et ses lézards",
+        arenas: [CRATER_RIM],
         hazards: [
             lay(GEYSER, 1, 3),
             lay(GEYSER, 5, 3),
-            lay(ROCK_BLOCK, 3, 3),
         ],
         description: "Le dragon de magma au centre du cratère, des lézards de feu devant, des mages derrière.",
         populate: stage => {

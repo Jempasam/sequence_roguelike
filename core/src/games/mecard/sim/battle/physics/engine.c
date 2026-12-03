@@ -38,11 +38,16 @@ double* groupBodies(Group* group){
     return group->x;
 }
 
-/** Give a group the walls of an arena. */
+/** Give a group the box of an arena. */
 void setArena(Group* group, double width, double height){
     group->hasArena = 1;
     group->width = width;
     group->height = height;
+}
+
+/** Give a group the walls standing inside its arena, written as the shapes of another group. */
+void setWalls(Group* group, const Group* walls){
+    group->walls = walls;
 }
 
 /** Where the answers of a query are read. */

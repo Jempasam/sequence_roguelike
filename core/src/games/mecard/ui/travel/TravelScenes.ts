@@ -279,6 +279,7 @@ export class TravelScenes {
             pointer: this.pointer,
             depth: { x: depths.x.near, y: depths.y.near },
             interactive: false,
+            shadow: true,
         }
         const clothes = look.clothes && engineColor(look.clothes)
         let view: PnjView|PixelArtView

@@ -83,9 +83,10 @@ export const TREE = hazardType({
 })
 
 export const ROCK_BLOCK = hazardType({
-    id: "rock", name: "Rocher", description: "Un bloc de roche : il arrête les pas et les tirs.",
+    id: "rock", name: "Rocher",
+    description: "Un bloc de roche : il arrête les pas et les tirs, mais ce qui pousse le déplace.",
     icon: visual("units/rock"), direction: Vector2.DOWN,
-    bodies: [{ body: { ...tall("Rocher", "units/rock"), size: ROCK_SIZE } }],
+    bodies: [{ body: { ...tall("Rocher", "units/rock"), size: ROCK_SIZE, touchable: true, movable: true } }],
 })
 
 export const TORII = hazardType({

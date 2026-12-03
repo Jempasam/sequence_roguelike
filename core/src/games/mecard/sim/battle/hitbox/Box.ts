@@ -147,8 +147,8 @@ export class Box implements Hitbox {
         return Areas.check(area, this.outline(at))
     }
 
-    public crossesWalls(at: Pose, arena: Arena): boolean {
-        return this.outline(at).some(corner => arena.solid(corner, 0))
+    public crossesEdges(at: Pose, arena: Arena): boolean {
+        return this.outline(at).some(corner => arena.crossesEdges(corner, 0))
     }
 
 

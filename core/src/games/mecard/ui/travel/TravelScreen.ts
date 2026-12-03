@@ -432,6 +432,12 @@ export class TravelScreen {
             const gutter = this.#mapGutter
             return { x: x - gutter, y, width: width + 2 * gutter, height }
         },
+        mapOrigin: () => {
+            const scroll = this.#mapScroll
+            if(!this.visible || !scroll.areaOnLayer(this.#anchorArea)) return null
+            const { x, y } = this.#anchorArea
+            return { x, y: y - scroll.offset }
+        },
     }
 
     /** The middle of a component in the interface, none when it is not shown. */
@@ -1263,15 +1269,15 @@ export class TravelScreen {
                             concat(place.halt, " : ", place.halt.description),
                         ]
                     }
-                    else{
+                    else {
                         text = concat(place.halt, " : ", place.halt.description)
                     }
                 }
-                else{
+                else {
                     if(place.fight){
                         text = concat(place.fight.category, " : ", place.fight.category.description)
                     }
-                    else{
+                    else {
                         text = "Rien à faire ici."
                     }
                 }

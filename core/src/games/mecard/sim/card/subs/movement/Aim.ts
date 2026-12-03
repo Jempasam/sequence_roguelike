@@ -77,7 +77,7 @@ export class AimCard extends ActionCard {
             return target?.position.minus(pose.position).normalized ?? null
         }
         return {
-            use: function (ctx){
+            use: function(ctx){
                 const { battle, unit } = ctx
                 const way = toward({ battle, unit, pose: unit }, true)
                 if(way){

@@ -25,7 +25,7 @@ export function castShadow(context: AmbientContext, flier: Follower, altitude: n
     const area = context.area()
     const size = flier.size * SHRINK
     const tall = flier.sprite ? size * flier.sprite.height / flier.sprite.width : size
-    const gap = context.size().height * between(random, GAP)
+    const gap = context.bounds().height * between(random, GAP)
     const ground = Math.min(altitude + gap, area.y + area.height - tall / 2)
     return follow({
         system: flier.system, sprite: flier.sprite, mirrored: flier.mirrored, size, color: 0x000000,

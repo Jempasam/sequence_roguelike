@@ -64,6 +64,7 @@ import { hueOfName } from "../sync/lobby/Profile"
 
 import { chainText, heartsText } from "./describe"
 import { placeTransitions } from "./travel/placeLooks"
+import { ARENA_STYLES } from "./look/arenaStyles"
 import { shippedParallaxes, shippedPictures } from "./look/visualPath"
 import { visual } from "../sim/base/Visual"
 import type { Visual } from "../sim/base/Visual"
@@ -378,6 +379,8 @@ const AMBIENT_STATUS_TEXT: Record<AmbientStatus, string> = {
 }
 
 const FIGHT: Arg<MecardContext, FightType> =named("le combat", allFightTypes, type => type.id)
+const ARENA_LOOK: Arg<MecardContext, string> = named("le décor",
+    () => Object.keys(ARENA_STYLES), key => key)
 const KIT: Arg<MecardContext, Kit> = named("le kit", () => ALL_KITS, kit => wordOf(kit.name))
 const PET: Arg<MecardContext, Monster> = named("le familier", () => ALL_PETS, pet => wordOf(pet.name))
 const USABLE: Arg<MecardContext, Usable> = named("l'utilisable", () => ALL_USABLES, each => wordOf(each.name))
@@ -783,6 +786,17 @@ function battleCommands(): Record<string, Command<MecardContext, unknown>> {
                     ctx.refresh()
                 }),
             }),
+            decor: command("battle decor <visuel> : change le décor de l'arène du combat.", [ARENA_LOOK],
+                (ctx: MecardContext, key) => {
+                    const { arena } = ctx.battle
+                    if(!arena.shape){
+                        ctx.print("Ce terrain n'a pas de décor : seules les arènes à forme en ont un.")
+                        return
+                    }
+                    arena.look = visual(key)
+                    ctx.print(`Décor : ${key}.`)
+                    ctx.refresh()
+                }),
             win: command("battle win : tue les ennemis qui décident de la victoire.", [], (ctx: MecardContext) => {
                 endBy(ctx, unit => !isAlly(ctx, unit))
                 ctx.print("Les ennemis sont tombés.")
@@ -1489,13 +1503,13 @@ const TRANSITION_WAYS = ["endroit", "envers"] as const
 function toolCommands(): Record<string, Command<MecardContext, unknown>> {
     return {
         noreload: command("noreload : désactive le hot reload de vite.", [], _ => {
-            try{
-                if ((import.meta as any).hot) {
-                    (import.meta as any).hot.on('vite:beforeFullReload', () => {
-                        throw '(skipping full reload)';
-                    });
+            try {
+                if((import.meta as any).hot) {
+                    (import.meta as any).hot.on("vite:beforeFullReload", () => {
+                        throw "(skipping full reload)"
+                    })
                 }
-            }catch(_){}
+            } catch(_){}
         }),
         pnj: command("pnj : ouvre le banc d'essai des PNJ, leurs animations, chapeaux et vêtements.", [], ctx => {
             ctx.showPnj()

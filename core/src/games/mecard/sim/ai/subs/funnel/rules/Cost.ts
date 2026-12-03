@@ -2,14 +2,22 @@ import type { Unit } from "../../../../battle/Unit"
 import { groupOf } from "../../../../card/Card"
 
 import type { Candidate } from "../candidates"
+import type { Signal } from "../FunnelParameters"
 import type { Rule } from "../Rule"
 import type { Tally } from "../Tally"
 import type { World } from "../World"
 
+/** The signals a {@link Cost} counts in, one for each thing a chain costs. */
+export interface CostSignals {
+    readonly cards: Signal
+    readonly usables: Signal
+}
+
 /** What the chain costs: the cards that leave the hand, and the usables used. */
 export class Cost implements Rule<null> {
 
-    constructor(private readonly unit: Unit){}
+    /** @param signals - What it counts in: each level that reads costs weighs them on its own. */
+    constructor(private readonly unit: Unit, private readonly signals: CostSignals){}
 
 
     public start(): null {
@@ -21,8 +29,8 @@ export class Cost implements Rule<null> {
     }
 
     public end(_: null, __: World|null, { cards, usables }: Candidate, tally: Tally): void {
-        tally.add("cardSpent", this.#spent(cards))
-        tally.add("usableUsed", usables.length)
+        tally.add(this.signals.cards, this.#spent(cards))
+        tally.add(this.signals.usables, usables.length)
     }
 
 

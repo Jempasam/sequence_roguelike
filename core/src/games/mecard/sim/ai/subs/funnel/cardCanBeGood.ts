@@ -14,7 +14,7 @@ const UNTOLD = 1
 /** What a tree of cards is worth on its own, by what its sheet shows. */
 function worth(cards: readonly Card[], blocks: Blocks, weights: Weights): number {
     const tally = new Tally()
-    new CardValue().read(null, blocks.tree(cards), null, tally)
+    new CardValue().read(null, blocks.tree(cards), null, null, tally)
     return tally.score(weightsInOrder(weights))
 }
 

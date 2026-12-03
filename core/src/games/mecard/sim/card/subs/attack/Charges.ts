@@ -48,7 +48,7 @@ export const THRUST_CHARGE = new ActionCard("Charge d'estoc", [
     WALK.as("Fonce"), " de ", DASH_LENGTH, "×", AGILITE, " ", DISTANCE, " devant en traversant les ", UNIT.as("unités"), " : ", 1,
     "+", FORCE, " ", DamageType.PHYSICAL, " à chacune de celles sur le chemin.",
 ], Rarity.RARE, {
-    use: function (ctx){
+    use: function(ctx){
         const { battle, unit } = ctx
         const start = unit.position
         const length = DASH_LENGTH * unit.stats.move.value
@@ -108,7 +108,7 @@ export const DEMON_SLASH = new ActionCard("Demon Slash", [
     AGILITE, " ", DISTANCE, ", ", SLASH_MAX, "×", AGILITE, " ", DISTANCE, " au plus. Si le slash est allongé au moins ",
     SLASH_DOUBLE, " fois, inflige ", 1, "+", FORCE, " ", DamageType.PHYSICAL, " supplémentaires.",
 ], Rarity.EPIC, {
-    use: function (ctx){
+    use: function(ctx){
         const { battle, unit } = ctx
         const start = unit.position
         const { length, extensions } = slashReach(battle, unit, start, unit.direction)

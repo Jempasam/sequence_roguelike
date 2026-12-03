@@ -24,7 +24,7 @@ export class DemonHalt extends DeckHalt {
                 clothes: rgba(0.8, 0.1, 0.15),
                 hatColor: rgba(1, 0.75, 0.2),
                 cues: { arrive: "surprise" },
-                item: "demonFork"
+                item: "demonFork",
             },
         )
     }

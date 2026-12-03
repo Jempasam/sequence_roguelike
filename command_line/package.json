@@ -5,6 +5,7 @@
     "type": "module",
     "exports": {
         "./convert": "./src/convert.ts",
+        "./evolve": "./src/evolve/index.ts",
         "./sim": "./src/sim/index.ts"
     },
     "scripts": {

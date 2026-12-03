@@ -32,7 +32,7 @@ export class TavernHalt extends AbstractHalt {
             {
                 hat: "beret",
                 clothes: rgba(1, 0.6, 0.25),
-                hatColor: rgba(0.55, 0.2, 0.15)
+                hatColor: rgba(0.55, 0.2, 0.15),
             },
         )
         this.#kits = tavernKits(run.rng, run.heroes)

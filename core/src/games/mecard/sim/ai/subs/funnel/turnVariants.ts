@@ -1,4 +1,4 @@
-import type { Side } from "../../../analysis/CardSheet"
+import type { Side } from "../../../consequence/CardSheet"
 import type { Vector2 } from "../../../base/Vector2"
 import { pathTo } from "../../../battle/pathfinding"
 import { nearestTurn, TURNS } from "../../../card/subs/movement/TurnCard"

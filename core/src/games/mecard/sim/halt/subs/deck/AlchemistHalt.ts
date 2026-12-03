@@ -40,7 +40,7 @@ export class AlchemistHalt extends DeckHalt {
                 hat: "turban",
                 clothes: rgba(0.35, 0.9, 0.45),
                 hatColor: rgba(0.35, 0.8, 0.3),
-                item: "potion"
+                item: "potion",
             },
         )
     }

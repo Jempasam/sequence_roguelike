@@ -28,30 +28,45 @@ typedef struct {
  */
 enum { FREE, BRUSHING, BLOCKED };
 
-/** A cast being walked: what moves, among what, and the bodies near its way. */
+/**
+ * A cast being walked: what moves, among what, and the bodies and the walls inside the arena near its way. A
+ * cast not bounded by the arena has no wall near.
+ */
 typedef struct {
     const Group* group;
     const Shape* mover;
     int bounded;
     const int* near;
     int count;
+    const int* nearWalls;
+    int wallCount;
 } Way;
 
-/** One look at each body near the way, which tells the three answers at once. */
+/** What a point is to a moving shape among some bodies of a group, a verdict taking over a lighter one. */
+static int probeAmong(
+    const Group* group, const int* near, int count, const Shape* mover, double x, double y, int verdict
+){
+    for(int at = 0; at < count; at++){
+        int index = near[at];
+        Shape other = shapeAt(group, index);
+        double gap = shapeGap(mover, x, y, &other, group->x[index], group->y[index]);
+        if(gap < -rules.slack) return BLOCKED;
+        if(gap < 0) verdict = BRUSHING;
+    }
+    return verdict;
+}
+
+/** One look at each wall and body near the way, which tells the three answers at once. */
 static int probe(const Way* way, double x, double y){
     const Group* group = way->group;
     if(way->bounded && group->hasArena && crossesWalls(way->mover, x, y, group->width, group->height)){
         return BLOCKED;
     }
-    int verdict = FREE;
-    for(int at = 0; at < way->count; at++){
-        int index = way->near[at];
-        Shape other = shapeAt(group, index);
-        double gap = shapeGap(way->mover, x, y, &other, group->x[index], group->y[index]);
-        if(gap < -rules.slack) return BLOCKED;
-        if(gap < 0) verdict = BRUSHING;
-    }
-    return verdict;
+    int verdict = way->wallCount > 0
+        ? probeAmong(group->walls, way->nearWalls, way->wallCount, way->mover, x, y, FREE)
+        : FREE;
+    if(verdict == BLOCKED) return BLOCKED;
+    return probeAmong(group, way->near, way->count, way->mover, x, y, verdict);
 }
 
 /**
@@ -86,13 +101,19 @@ static Cast castShape(
     double distance, int bounded
 ){
     static int near[MAX_BODIES];
-    // PRECONDITION: THE BODIES NEAR ALL THE WAY THAT MAY BE TRIED //
+    static int nearWalls[MAX_BODIES];
+    // PRECONDITION: THE BODIES AND WALLS NEAR ALL THE WAY THAT MAY BE TRIED //
     double behind = (distance < 0 ? distance : 0) - rules.slack;
     double beyond = (distance > 0 ? distance : 0) + rules.lookAhead + rules.step;
-    int count = nearBodies(
-        group, fromX + dirX * behind, fromY + dirY * behind, fromX + dirX * beyond, fromY + dirY * beyond,
-        mover->reach, near);
-    Way way = { group, mover, bounded, near, count };
+    double startX = fromX + dirX * behind;
+    double startY = fromY + dirY * behind;
+    double endX = fromX + dirX * beyond;
+    double endY = fromY + dirY * beyond;
+    int count = nearBodies(group, startX, startY, endX, endY, mover->reach, near);
+    int wallCount = bounded && group->walls
+        ? nearBodies(group->walls, startX, startY, endX, endY, mover->reach, nearWalls)
+        : 0;
+    Way way = { group, mover, bounded, near, count, nearWalls, wallCount };
     // STEP BY STEP //
     double raw = ceil(distance / rules.step);
     int steps = raw > 1 ? (int) raw : 1;

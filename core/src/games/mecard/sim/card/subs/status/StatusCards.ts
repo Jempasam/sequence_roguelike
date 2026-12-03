@@ -59,7 +59,7 @@ export const WEAKENING_BLOWS = new ActionCard("Coups affaiblissant", [
     "Les ", UNIT.as("unités"), " touchées sur ", WEAKENING_LENGTH, " ", DISTANCE, " devant, jusqu'à la fin du ", BATTLE_ROUND, ", ",
     "prennent un écho de ", 1, "+", FORCE, " à chaque blessure.",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const area = ahead(unit, unit, WEAKENING_LENGTH, WEAKENING_WIDTH)
         for(const target of battle.fetch(area, unit)){
             battle.startProcess(target, new WeakeningBlows(1 + unit.stats.strength.value))

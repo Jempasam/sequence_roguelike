@@ -5,7 +5,8 @@ import { Fault, NetSync, signalingAt, startGame } from "@game/core"
 
 import { assetsDirectories, audioWorkerFile, saveDirectory, sdlAddonFile } from "./directories"
 import {
-    FsAssets, FsStorage, NodeNet, NodeTimer, SdlClipboard, SdlGfx, SdlInput, SdlLoop, SdlWorkerAudio,
+    FsAssets, FsStorage, NodeNet, NodeTimer, SdlClipboard, SdlFocus, SdlGfx, SdlInput, SdlLoop,
+    SdlWorkerAudio,
 } from "./platform"
 
 /** The signaling server when `--signal` names no other: the one `npm run server` starts on this host. */
@@ -34,6 +35,7 @@ const game = startGame({
     gfx: new SdlGfx(window),
     loop: new SdlLoop(window),
     input: new SdlInput(window),
+    focus: new SdlFocus(window),
     clipboard: new SdlClipboard(),
     audio: new SdlWorkerAudio(audioWorkerFile(), sdlAddonFile()),
     assets: new FsAssets(assetsDirectories()),

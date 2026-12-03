@@ -43,7 +43,7 @@ type Aftermath = (battle: Battle, unit: Unit, target: Unit, wasFeverish: boolean
 /** A blow on the first unit ahead only, then something done to it. */
 function blowing(length: number, after: Aftermath, what: string): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const area = ahead(unit, unit, length, BLOW_WIDTH)
             const target = nearest(battle.fetch(area, unit), unit.position)
             if(target){

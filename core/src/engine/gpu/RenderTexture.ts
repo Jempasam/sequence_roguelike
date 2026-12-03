@@ -139,6 +139,6 @@ class DepthTexture extends Texture {
     protected override allocate(width: number, height: number): void {
         const gl = this.gpu.gl
         const format = gl.DEPTH_COMPONENT
-        gl.texImage2D(gl.TEXTURE_2D, 0, format, width, height, 0, format, gl.UNSIGNED_SHORT, null)
+        gl.texImage2D(gl.TEXTURE_2D, 0, format, width, height, 0, format, gl.UNSIGNED_INT, null)
     }
 }

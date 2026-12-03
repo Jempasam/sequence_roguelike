@@ -41,8 +41,14 @@ export interface PhysicsGroupDef<B extends Body> {
     /** In an order that matters: of two bodies found, the first one wins. */
     readonly bodies: readonly B[]
 
-    /** The walls around them, none by default. */
+    /** The arena around them, its box and its walls, none by default. */
     readonly arena?: Arena|null
+
+    /**
+     * Do the walls inside the box of the arena count, as they do by default? Without them only its edges do,
+     * as for a sight that nothing stops.
+     */
+    readonly walled?: boolean
 }
 
 /** What {@link Physics.overlap} gives when a wall is in the way. */
@@ -223,23 +229,15 @@ export class Physics {
      *
      * @throws {@link Error} Outside a scope, or when the groups of the open scopes hold too many bodies.
      */
-    public static create<B extends Body>({ bodies, arena }: PhysicsGroupDef<B>): PhysicsGroup<B> {
+    public static create<B extends Body>(def: PhysicsGroupDef<B>): PhysicsGroup<B> {
+        const { bodies, arena, walled = true } = def
         const scope = Physics.#scope
         if(!scope) throw new Error("A physics group is created inside a scope.")
-        const address = engine.createGroup(bodies.length)
-        if(address === 0) throw new Error(`No room for a physics group of ${bodies.length} bodies.`)
-        const start = engine.groupBodies(address) / Float64Array.BYTES_PER_ELEMENT
-        const capacity = bodies.length + (bodies.length & 1)
-        for(let index = 0; index < bodies.length; index++){
-            const { position, direction, hitbox } = bodies[index]
-            const at = start + index
-            numbers[at] = position.x
-            numbers[at + capacity] = position.y
-            numbers[at + capacity * 2] = direction.x
-            numbers[at + capacity * 3] = direction.y
-            writeShape(hitbox, at + capacity * 4, capacity)
+        const address = Physics.#write(bodies)
+        if(arena){
+            engine.setArena(address, arena.width, arena.height)
+            if(walled && arena.walls.length > 0) engine.setWalls(address, Physics.#write(arena.walls))
         }
-        if(arena) engine.setArena(address, arena.width, arena.height)
         return new PhysicsGroup(bodies, address, scope)
     }
 
@@ -378,4 +376,22 @@ export class Physics {
 
 
     static #scope: Scope|null = null
+
+    /** Write bodies in a new group of the engine: where it stands. */
+    static #write(bodies: readonly Body[]): number {
+        const address = engine.createGroup(bodies.length)
+        if(address === 0) throw new Error(`No room for a physics group of ${bodies.length} bodies.`)
+        const start = engine.groupBodies(address) / Float64Array.BYTES_PER_ELEMENT
+        const capacity = bodies.length + (bodies.length & 1)
+        for(let index = 0; index < bodies.length; index++){
+            const { position, direction, hitbox } = bodies[index]
+            const at = start + index
+            numbers[at] = position.x
+            numbers[at + capacity] = position.y
+            numbers[at + capacity * 2] = direction.x
+            numbers[at + capacity * 3] = direction.y
+            writeShape(hitbox, at + capacity * 4, capacity)
+        }
+        return address
+    }
 }

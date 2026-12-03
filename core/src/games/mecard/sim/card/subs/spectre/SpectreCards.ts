@@ -35,7 +35,7 @@ export const ETHEREAL_FORM = new ProcessCard("Forme éthérée", [
 /** A haunt: the first unit ahead is the host, which the caster, unsubstantial, follows from behind. */
 function haunting(range: number): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const { unit: host } = battle.ray(unit, range)
             if(!host){
                 battle.events.push({ type: "skipped", unit, reason: NOBODY })
@@ -73,7 +73,7 @@ function playersAround(battle: Battle, unit: Unit, pose: Pose, range: number): U
 /** A plagiarism: the last cards played by the units around are copied at the end of the chain of the caster. */
 function plagiarizing(range: number, most: number): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const players = playersAround(battle, unit, unit, range).slice(0, most)
             hold(battle, SHORT_TIME, [Previews.polygon(unit.around(range), CONTROL_COLOR)])
             if(players.length === 0){

@@ -1,5 +1,6 @@
 import { Rng } from "@game/core-src/games/mecard/sim/base/Rng"
 import { BATTLE, BOSS, ELITE } from "@game/core-src/games/mecard/sim/fight/fights"
+import { sketchStage } from "@game/core-src/games/mecard/sim/fight/sketchStage"
 import { Journey } from "@game/core-src/games/mecard/sim/run/Journey"
 import type { Monster } from "@game/core-src/games/mecard/sim/catalog/monsters"
 import type { FightCategory } from "@game/core-src/games/mecard/sim/fight/FightCategory"
@@ -9,7 +10,7 @@ import type { Place } from "@game/core-src/games/mecard/sim/run/Journey"
 import { normalize, UsageError } from "./errors"
 import type { Fighter, FighterKind, Roster } from "./fighters"
 import { fight } from "./fight"
-import type { Combatant, FightResult } from "./fight"
+import type { Combatant, FightResult, FightSpec } from "./fight"
 import { MAX_FOES } from "./match"
 import type { Pick, Row } from "./match"
 import { takenKey } from "./sources"
@@ -48,6 +49,9 @@ export interface Setup {
 
     /** Is a battle that times out given to the side that hurt the other the most, if any did? */
     readonly softWin: boolean
+
+    /** Is it drawn what each unit no deck AI plays shows, see {@link FightSpec.randomSight}? */
+    readonly randomSight?: boolean
     readonly seed: number
     readonly ai: Ais
 
@@ -56,6 +60,9 @@ export interface Setup {
 
     /** Is every battle written down in full, for `--log`? */
     readonly journal?: boolean
+
+    /** Told of each battle as it stands before each of its rounds. */
+    readonly beforeRound?: FightSpec["beforeRound"]
 }
 
 /** A hash of texts and numbers, a seed. */
@@ -90,12 +97,12 @@ function foe(fighter: Fighter, setup: Setup, index: number): Combatant {
 /** The monsters a fight of a place puts in the arena, as it would at that level. */
 function monstersOf(place: Place, level: number, rng: Rng): Monster[] {
     const monsters: Monster[] = []
-    place.fight!.populate({
+    place.fight!.populate(sketchStage({
         rng, level, layer: place.layer,
         add: monster => { monsters.push(monster) },
         addKit: kit => { throw new UsageError(`« ${place.fight!.name} » se bat contre le kit ${kit.name} : sim ne sait pas encore jouer un combat de kits.`) },
         addHero: hero => { throw new UsageError(`« ${place.fight!.name} » se bat contre ${hero.name} : sim ne sait pas encore jouer un combat de fantômes.`) },
-    })
+    }))
     return monsters
 }
 
@@ -197,8 +204,10 @@ export function playGame(row: Row, game: number, aiName: string, setup: Setup): 
         maxRounds: setup.maxRounds,
         stall: setup.stall,
         softWin: setup.softWin,
+        randomSight: setup.randomSight,
         defaults: { allies: setup.ai.allies ?? setup.ai.kit, foes: setup.ai.foes ?? setup.ai.kit },
         journal: setup.journal,
+        beforeRound: setup.beforeRound,
     })
     if(!result.log) return result
     const header = [

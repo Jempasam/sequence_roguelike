@@ -1,4 +1,4 @@
-import { COLOR_OFFSET, DATA_OFFSET, POSITION_OFFSET, strideOf, UV_OFFSET } from "./Geometry"
+import { formatOf, POSITION_OFFSET } from "./Geometry"
 import type { Gpu } from "./Gpu"
 import type { DataLayout } from "./Shader"
 
@@ -60,21 +60,22 @@ export function createVertexArray(
     const vertexArray = state.vertexArrays.createVertexArrayOES()
     if(!vertexArray) throw new Error("WebGL could not create a vertex array, likely because the context was lost.")
     state.vertexArray(vertexArray)
-    const stride = strideOf(layout)
+    const format = formatOf(layout)
+    const { stride } = format
     gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer)
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer)
     gl.enableVertexAttribArray(0)
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, POSITION_OFFSET)
     gl.enableVertexAttribArray(1)
-    gl.vertexAttribPointer(1, 2, gl.UNSIGNED_SHORT, false, stride, UV_OFFSET)
+    gl.vertexAttribPointer(1, 2, format.floatUv ? gl.FLOAT : gl.UNSIGNED_SHORT, false, stride, format.uv)
     gl.enableVertexAttribArray(2)
-    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, stride, COLOR_OFFSET)
+    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, stride, format.color)
     if(layout === "bytes"){
         gl.enableVertexAttribArray(3)
-        gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, stride, DATA_OFFSET)
+        gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, stride, format.data)
     } else if(layout === "floats"){
         gl.enableVertexAttribArray(3)
-        gl.vertexAttribPointer(3, 4, gl.FLOAT, false, stride, DATA_OFFSET)
+        gl.vertexAttribPointer(3, 4, gl.FLOAT, false, stride, format.data)
     }
     return vertexArray
 }

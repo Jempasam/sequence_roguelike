@@ -5,7 +5,9 @@
     "type": "module",
     "exports": {
         ".": "./src/index.ts",
+        "./botw": "./src/games/botw/index.ts",
         "./cosmos": "./src/games/cosmos/index.ts",
+        "./scribblenauts": "./src/games/scribblenauts/index.ts",
         "./mecard/forwarded": "./src/games/mecard/ui/forward/Forwarded.ts",
         "./mecard/around": "./src/games/mecard/ui/forward/around.ts",
         "./mecard/forwardables": "./src/games/mecard/ui/forward/forwardables.ts",

@@ -164,6 +164,7 @@ Casse, accents et blancs sont ignorés. Réservés : `, * = ( )`. Noms exacts : 
 | `smart[:K]` | alias du dernier `smartN` : `smart8` aujourd'hui, redéfini à chaque nouvelle version. Le nom réel (`smart8:6`) reste celui des tableaux et des journaux |
 | `funnel` | regarde toutes les chaînes, les trie par heuristiques, puis sur un combat imaginé, et joue les meilleures sur une copie du combat ; réglable, voir ci-dessous |
 | `funnel_heuristic` | `funnel(nbChainIsValid:100;nbChainCanBeGood:50;nbChainSeemsGood:1)` : très léger, choisit par ses seules heuristiques |
+| `funnel_simple` | `funnel(nbChainIsValid:30;nbChainCanBeGood:10;nbChainSeemsGood:1;nbChainIsGood:1;positions:start)` avec ses propres poids, réglés par `tune` (voir [CLI.md](CLI.md)) |
 | `funnel_no_future` | `funnel(nbChainIsGood:1)` : ne joue que le round en cours |
 | `funnel_small` | `funnel(nbChainIsValid:10000;nbChainCanBeGood:100;nbChainSeemsGood:20)` |
 | `funnel_tiny` | `funnel(nbChainIsValid:5000;nbChainCanBeGood:50;nbChainSeemsGood:10;nbChainIsGood:3)` |
@@ -172,6 +173,42 @@ Casse, accents et blancs sont ignorés. Réservés : `, * = ( )`. Noms exacts : 
 | `funnel_low_sim` | `funnel(nbChainSeemsGood:20)` : moins de chaînes jouées sur une copie du combat |
 | `funnel_ultra_low_sim` | `funnel(nbChainSeemsGood:10)` |
 | `funnel_brute` | `funnel` sans aucune limite : tout est joué sur une copie du combat. Très lent, sert à juger les heuristiques |
+
+### `cortex` : le réseau de neurones
+
+`cortex` énumère les chaînes comme `funnel`, les fait toutes noter par un réseau (encodeur de carte, attention entre unités et cartes, état qui lit la chaîne carte après carte), puis joue les meilleures sur une copie du combat. Sans `weights`, le réseau **n'est pas entraîné** : ses notes sont au hasard.
+
+| Réglage | Sens | Défaut |
+|---|---|---|
+| `weights:fichier` | les poids écrits par l'entraînement | réseau au hasard |
+| `finalists:N` | chaînes les mieux notées jouées sur une copie du combat ; 1 : le réseau choisit seul | 5 |
+| `candidates:N` | chaînes notées au plus, tirées au hasard au-delà | 350 |
+| `rows:N` | suites de cartes examinées au plus, avant leurs variantes | 600 |
+| `explored:N` | chaînes tirées au hasard parmi les autres, jouées aussi pour apprendre | 0 |
+| `record:fichier` | écrit chaque décision et les notes des chaînes jouées (binaire, voir `ai/subs/cortex/recordBytes.ts` ; ajoutées à la suite ; un fichier de plus par thread) | aucun |
+
+Ce que le réseau sait des autres unités (`ai/subs/cortex/sight.ts`) :
+
+| Autre unité | Chaîne | Main |
+|---|---|---|
+| IA `deck` | toujours : vue si elle est posée et montrée, sinon déduite | non |
+| autre, chaîne posée et montrée (`showChain`, ou même camp) | vue | non |
+| autre, chaîne inconnue | non | si montrée (`showHand`, ou même camp) |
+
+Ce qu'une unité adverse cache, `cortex` le cache aussi à sa propre simulation. Les autres IA ne le font pas. `sim --random-sight` tire au hasard ce que montre chaque unité sans IA `deck`, pour que les données couvrent tous les cas ; sans lui, personne ne pose sa chaîne avant les autres.
+
+Données, puis entraînement, puis jeu, depuis la racine (`scripts/cortexData.ts` enregistre des combats variés sur plusieurs processus) :
+
+```
+npm run cli -- sim --match "{kits}/random:fight:cave" --ai "cortex(finalists:24;explored:8;record:data.ctx)" --jobs 1 --games 6
+npm run cli -- train data.ctx --out weights.json --seconds 10
+npm run cli -- sim --match "{kits}/random:fight:cave" --ai "funnel,cortex(weights:weights.json)"
+npm run cli -- bench cortex weights.json
+```
+
+`train --every 30` mesure toutes les 30 s d'apprentissage ; les poids écrits sont ceux de la meilleure perte de vérification. `train --weights weights.json` reprend un entraînement (l'optimiseur, lui, repart de zéro). La perte de **vérification** (des combats jamais appris) dit si le réseau apprend ou retient par cœur : si elle monte quand celle d'apprentissage descend, il faut plus de données.
+
+Le calcul du réseau, au jeu comme à l'entraînement, est écrit en C (`ai/subs/cortex/engine.c` et ses `.h`). `Network.test.ts` compare ses notes et ses gradients à la référence figée de `parity.json` (calculée avec PyTorch), et à des différences finies : changer l'architecture demande de refaire cette référence ou de la remplacer.
 
 ### Réglages de `funnel`
 

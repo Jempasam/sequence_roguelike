@@ -73,8 +73,8 @@ export const AI_NAMES = [
     "deck", "random", "smart1", "smart2", "smart3", "smart4", "smart5", "smart6", "smart7", "smart8",
     "smart8_path", "smart9_2", "smart9_1_2", "smart9_1_2_3", "smart10", "smart10_blind", "smart10_position", "smart10_future",
     "smart10_smartfuture", "smart10_safe", "smart10_unsafe", "smart",
-    "funnel", "funnel_heuristic", "funnel_no_future", "funnel_small", "funnel_tiny", "funnel_random",
-    "funnel_ultra_random", "funnel_low_sim", "funnel_ultra_low_sim", "funnel_brute",
+    "funnel", "funnel_heuristic", "funnel_simple", "funnel_no_future", "funnel_small", "funnel_tiny",
+    "funnel_random", "funnel_ultra_random", "funnel_low_sim", "funnel_ultra_low_sim", "funnel_brute",
 ] as const
 
 /**

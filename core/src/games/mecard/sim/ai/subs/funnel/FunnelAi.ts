@@ -1,5 +1,5 @@
-import { CARD_SHEETS } from "../../../analysis/CardSheetStore"
-import type { CardSheetStore } from "../../../analysis/CardSheetStore"
+import { CONSEQUENCES } from "../../../consequence/ConsequenceStore"
+import type { ConsequenceStore } from "../../../consequence/ConsequenceStore"
 import { Observable } from "../../../base/Observable"
 import type { Rng } from "../../../base/Rng"
 import type { Battle } from "../../../battle/Battle"
@@ -23,10 +23,14 @@ import { chainIsValid } from "./chainIsValid"
 import { chainSeemsGood, seemsGoodWalk } from "./chainSeemsGood"
 import { FUNNEL_DEFAULTS } from "./FunnelParameters"
 import type { FunnelParameters, Signals } from "./FunnelParameters"
+import { predictedHits } from "./predictedHits"
+import type { Hit } from "./predictedHits"
 import { REWRITES } from "./RewriteStore"
+import { bestReach } from "./rules/EndReadiness"
 import type { RewriteStore } from "./RewriteStore"
 import { Scene } from "./Scene"
 import { best, keep, sample } from "./selection"
+import { situationOf } from "./situation"
 
 /** A candidate a funnel played on a copy of the battle. */
 export interface FunnelTrial {
@@ -37,6 +41,19 @@ export interface FunnelTrial {
 
     /** What the heuristics on an imagined battle saw of it, read only when asked. */
     signals(): Signals
+}
+
+/** What a funnel decided for a unit. */
+export interface FunnelDecision {
+    /** The unit that decided, in the view it decided in. */
+    readonly unit: Unit
+    readonly view: Battle
+
+    /** What it chose, none when nothing. */
+    readonly chosen: Candidate|undefined
+
+    /** The blows guessed to reach the unit as it plays what it chose, read only when asked. */
+    predicted(): readonly Hit[]
 }
 
 /**
@@ -62,13 +79,16 @@ export class FunnelAi implements UnitController {
         private readonly rng: Rng,
         private readonly usables: boolean = true,
         public readonly parameters: FunnelParameters = FUNNEL_DEFAULTS,
-        private readonly sheets: CardSheetStore = CARD_SHEETS,
+        private readonly sheets: ConsequenceStore = CONSEQUENCES,
         private readonly rewrites: RewriteStore = REWRITES,
     ){}
 
 
     /** Told of each candidate it played on a copy, for whoever learns from it. */
     public readonly evaluated = new Observable<FunnelTrial>(error => { throw error })
+
+    /** Told of each decision once taken, for whoever measures it. */
+    public readonly decided = new Observable<FunnelDecision>(error => { throw error })
 
     public decide(unit: Unit, view: Battle, depth: number): BattlePlan {
         const chosen = this.#search(unit, view, depth)
@@ -109,7 +129,7 @@ export class FunnelAi implements UnitController {
 
         // CHAINS THAT CAN BE GOOD //
         FUNNEL_COUNTS.canBeGood += candidates.length
-        const rough = canBeGoodWalk(unit, p.weights, blocks)
+        const rough = canBeGoodWalk(unit, p.weights, blocks, situationOf(view, unit))
         candidates = best(candidates, chainCanBeGood(rough), p.nbChainCanBeGood, rng, {
             group: cardSetKey, perGroup: p.nbChainCanBeGoodPerCardSet,
         })
@@ -118,7 +138,10 @@ export class FunnelAi implements UnitController {
         const scene = new Scene(view, unit, p.positions, depthOrOwn(depth, p.guessDepth), this)
         const variants = withVariants(candidates, scene, blocks, p.turnVariants)
         FUNNEL_COUNTS.seemsGood += variants.length
-        const fine = seemsGoodWalk(scene, p.weights, blocks)
+        const blocksOf = (other: Unit): Blocks => {
+            return new Blocks(other, view.cardsOf(other), this.sheets, this.rewrites)
+        }
+        const fine = seemsGoodWalk(scene, p.weights, blocks, blocksOf, bestReach(blocks, cards))
         const seeming = best(variants, chainSeemsGood(fine), p.nbChainSeemsGood, rng, {
             group: sequenceKey, perGroup: p.nbChainSeemsGoodPerSequence,
         })
@@ -137,6 +160,12 @@ export class FunnelAi implements UnitController {
         }
         const finalists = best(seeming, judged(1), p.nbChainIsGood, rng)
         const [chosen] = best(finalists, judged(2), 1, rng)
+        this.decided.notify({
+            unit, view, chosen,
+            predicted: () => {
+                return predictedHits(scene, blocks, blocksOf, chosen ?? { cards: [], usables: [] })
+            },
+        })
         return chosen
     }
 }

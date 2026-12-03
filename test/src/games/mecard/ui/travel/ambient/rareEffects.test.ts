@@ -145,7 +145,7 @@ describe("a rare effect played to its end", () => {
     test.each(ALL.map(([id, floor]) => [id, floor.name, floor] as const))(
         "%s on %s, seen from far → it stays under the particle budget",
         (id, _name, floor) => {
-            const far = { scale: 0.5, size: () => ({ width: 640, height: 480 }) }
+            const far = { scale: 0.5, bounds: () => ({ x: 0, y: 0, width: 640, height: 480 }) }
             const most = mostAlive(id, onMap(floor, far))
             expect(most.alpha).toBeLessThan(BUDGET)
             expect(most.additive).toBeLessThan(BUDGET)
@@ -341,7 +341,7 @@ describe("the rain of cards", () => {
     })
 
     test("seen from far → every card stays whole, under the particle budget", () => {
-        const far = { scale: 0.5, size: () => ({ width: 640, height: 480 }) }
+        const far = { scale: 0.5, bounds: () => ({ x: 0, y: 0, width: 640, height: 480 }) }
         expect(mostAlive("card-rain", onMap(FOREST_FLOOR, far)).alpha).toBeLessThan(BUDGET)
     })
 })
@@ -363,7 +363,7 @@ describe("a rare effect at the scale of its space", () => {
 
     test.each(["sky-whale", "witch-flight", "comet"])("%s in a wider space → it takes longer to cross", id => {
         const frames = (width: number): number => {
-            return playOut(id, onMap(SWAMP_FLOOR, { size: () => ({ width, height: 240 }) }))
+            return playOut(id, onMap(SWAMP_FLOOR, { bounds: () => ({ x: 0, y: 0, width, height: 240 }) }))
         }
         expect(frames(640)).toBeGreaterThan(frames(320))
     })
@@ -373,7 +373,7 @@ describe("a rare effect at the scale of its space", () => {
         ["constellation", FOREST_FLOOR], ["eclipse", FOREST_FLOOR],
     ] as const)("%s in a small space → its picture fits in it", (id, floor) => {
         const widths: number[] = []
-        const context = onMap(floor, { scale: 2.5, size: () => ({ width: 128, height: 96 }) })
+        const context = onMap(floor, { scale: 2.5, bounds: () => ({ x: 0, y: 0, width: 128, height: 96 }) })
         for(const system of [context.alpha, context.additive]){
             const emit = system.emit.bind(system)
             system.emit = spec => {

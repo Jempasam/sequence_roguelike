@@ -7,6 +7,11 @@ Les effets de particules et de petits êtres (météo, nuées, vols, éruptions)
 
 Chaque trajet est une configuration de quatre briques indépendantes : où il va (itinéraire), par quel chemin (route), qui le fait (distribution) et comment cela se déplace (voyageur). Ajouter un personnage à une halte, c'est ajouter une ligne à la table des familles.
 
+# Point de repère
+Chaque espace donne, en plus de son échelle, un point de repère (`origin()`) : le coin de la carte, qui défile avec elle, ou le point (0, 0) de l'arène, qui suit la vue du combat. Les effets lisent toutes les positions depuis ce point et ce qu'ils dessinent le suit. L'interface (`bounds()`) a donc un coin qui n'est pas forcément à (0, 0) : ce qui vient d'un bord ou du ciel part de lui.
+
+Les positions suivent l'échelle exacte de l'espace, pour rester en place pendant un zoom ; les tailles sont dessinées à l'échelle arrondie au demi-pas.
+
 # Catégories et rythmes
 Chaque effet d'ambiance, trajet ou scène, déclare sa catégorie (`category`). Chaque catégorie a son pool, avec son attente et son nombre d'animations à la fois ([ui/travel/ambient/pools.ts](../core/src/games/mecard/ui/travel/ambient/pools.ts)). On ne reste que quelques secondes sur un écran : même les catégories rares attendent peu.
 

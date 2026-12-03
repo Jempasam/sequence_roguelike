@@ -61,7 +61,7 @@ describe("Walk", () => {
         const read = { blocks: 0 }
         const rule: Rule<number> = {
             start: () => 0,
-            read: (before, _, __, tally) => {
+            read: (before, _, __, ___, tally) => {
                 read.blocks++
                 tally.add("damage", 1)
                 return before + 1

@@ -45,7 +45,7 @@ function nextTwo({ rest }: RewriteSpot): readonly [Element, Element]|null {
 /** What calls an element, its negative that of another. */
 function crossing(invoked: Element, applied: Element): Action {
     return {
-        use: function (ctx){
+        use: function(ctx){
             const { position, direction } = conjured(ctx.battle, ctx.unit)
             invoked.invoke(ctx, position, direction, applied)
             hold(ctx.battle, SHORT_TIME)

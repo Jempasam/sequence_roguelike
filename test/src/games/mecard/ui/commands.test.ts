@@ -594,6 +594,26 @@ describe("Mecard battle commands", () => {
         expect(battle().bot).toBe(kept)
     })
 
+    test("battle decor in a shaped arena → it takes that look, an unknown one refused", () => {
+        const { console, battle } = game()
+        console.submit("battle fight la-galerie-profonde")
+        console.submit("battle decor rivages")
+        expect(errors(console)).toEqual([])
+        expect(battle().arena.look?.visual).toBe("rivages")
+        console.submit("battle decor inconnu")
+        expect(errors(console)).not.toEqual([])
+        expect(battle().arena.look?.visual).toBe("rivages")
+    })
+
+    test("battle decor in the plain square → told it has none, left as it was", () => {
+        const { console, battle } = game()
+        console.submit("battle arena")
+        console.submit("battle decor rivages")
+        expect(errors(console)).toEqual([])
+        expect(battle().arena.look).toBeNull()
+        expect(console.lines.at(-1)?.text).toContain("pas de décor")
+    })
+
     test("battle win, then lose → the battle ends for good, on the right side", () => {
         const { console, battle, run } = game()
         console.submit("battle arena")

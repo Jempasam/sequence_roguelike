@@ -52,7 +52,7 @@ export function shareableFromJson(text: string, memberOf: (id: string) => GameMe
             }
             return each
         })
-    } catch {
+    } catch{
         return null
     }
     return parsed as GameModeShareable

@@ -25,7 +25,7 @@ const PAS_DE_DEUX_RANGE = LONG_CONE_RANGE
 /** A long narrow cone: the closest unit in it, ally or enemy, and the caster trade places and facings. */
 function dancing(range: number, cosHalf: number): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const partner = closestInCone(battle, unit, unit, range, cosHalf)
             if(!partner){
                 battle.events.push({ type: "skipped", unit, reason: NOBODY })

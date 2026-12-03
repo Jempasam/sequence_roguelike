@@ -145,7 +145,7 @@ describe("Physics against the shapes in TypeScript", () => {
             const found = Physics.scope(() => {
                 return Physics.overlap(Physics.create({ bodies: [], arena }), mover.hitbox, mover)
             })
-            expect(found === WALL).toBe(mover.hitbox.crossesWalls(mover, arena))
+            expect(found === WALL).toBe(mover.hitbox.crossesEdges(mover, arena))
         }
     })
 

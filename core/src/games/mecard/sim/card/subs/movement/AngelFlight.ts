@@ -54,7 +54,7 @@ function flying(): Action {
         return ally && frontOf(unit, ally)
     }
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const found = spot(battle, unit, unit)
             if(!found){
                 battle.events.push({ type: "skipped", unit, reason: NOBODY })

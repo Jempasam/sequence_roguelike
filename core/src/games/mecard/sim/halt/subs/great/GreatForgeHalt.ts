@@ -34,7 +34,7 @@ export class GreatForgeHalt extends DeckHalt {
                 hatColor: GREAT_COLOR,
                 cues: { pick: "strike" },
                 item: "hammer",
-                itemColor: GREAT_COLOR
+                itemColor: GREAT_COLOR,
             },
         )
     }
@@ -60,7 +60,7 @@ export class GreatForgeHalt extends DeckHalt {
                         const made = this.run.changeDeck(deck, changed => forge(withCopies(changed, cards, hero.unlimited), cards))
                         this.#forged = n + 1
                         const more = n + 1 < ROUNDS && this.run.heroes.some(other => other.decks.some(each => this.fits(each)))
-                        if (more) this.start(ctx)
+                        if(more) this.start(ctx)
                         else ctx.tell([FUSION.as("Forgée"), " :"], fusionShown(made, deck))
                     }, { back: pick })
                 }, { back: ask, unlimited: hero.unlimited, among: composable })

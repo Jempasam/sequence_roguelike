@@ -1,23 +1,20 @@
+import { Ground } from "../arena/Ground"
 import { Vector2 } from "../base/Vector2"
-import { ArenaTemplate } from "../arena/ArenaTemplate"
-import { layWalls } from "../arena/walls"
 import { Arena } from "../battle/Arena"
 import { Battle } from "../battle/Battle"
+import { UNIT_RADIUS } from "../battle/Unit"
 import type { Unit } from "../battle/Unit"
 import type { Monster } from "../catalog/monsters"
 import { Heart } from "../heart/Heart"
 import { RED_HEART } from "../heart/subs/RedHeartKind"
 import type { Spot } from "../run/Journey"
-import { ARENA_SIZE, monsterStart, partyStarts } from "../run/formation"
+import { ARENA_SIZE } from "../run/formation"
 import { firstDeck, foeOf, heroOf, heroSpec, scaledKit } from "../run/Hero"
 import type { Hero } from "../run/Hero"
 import type { Run } from "../run/Run"
 
 import type { Fight, FightResult, MonsterPose } from "./Fight"
 import type { FightType } from "./FightType"
-
-/** How many spots the monsters of a fight in a shaped arena are given to start on. */
-const MAX_SHAPED_MONSTERS = 12
 
 /**
  * The fight of the party against some monsters, in an arena with the hazards its type lays out, every
@@ -45,47 +42,61 @@ export class StandardFight implements Fight {
         place: Spot,
     ){
         const { rng, heroesTeam, monstersTeam, heroes } = run
-        const shape = type.arena
-        const arena = shape
-            ? Arena.shaped(new ArenaTemplate(shape.rows), shape.look ?? null)
-            : new Arena(ARENA_SIZE, ARENA_SIZE)
-        const { template } = arena
-        const starts = template ? template.starts(true, heroes.length) : partyStarts(heroes.length)
-        const monsterStarts = template ? template.starts(false, MAX_SHAPED_MONSTERS) : []
-        const monsterStartAt = (index: number): Vector2 => {
-            return template ? monsterStarts[index] ?? template.middle() : monsterStart(index)
-        }
-        const battle = new Battle(arena, rng.int(2 ** 31))
-        layWalls(battle)
+        let ground = new Ground(ARENA_SIZE, ARENA_SIZE, null, rng)
+        const battle = new Battle(new Arena(ARENA_SIZE, ARENA_SIZE), rng.int(2 ** 31))
         battle.bot = run.bot
+        const starts = ground.party(heroes.length)
+        const party: Unit[] = []
         heroes.forEach((hero, index) => {
             const unit = battle.add(heroSpec(hero, heroesTeam, starts[index], Vector2.UP))
             battle.refill(unit)
             this.#units.set(hero, unit)
+            party.push(unit)
         })
         const level = run.travel.floor.level
         const monsters: Monster[] = []
         let placed = 0
         const addHero = (fighter: Hero, pose: MonsterPose = {}): void => {
-            const index = placed++
+            placed++
+            const position = pose.position ?? ground.monster(UNIT_RADIUS, pose.rank, pose.side)
+            if(pose.position) ground.keep(position, UNIT_RADIUS)
             const unit = battle.add({
                 name: fighter.name, sprite: fighter.sprite, team: monstersTeam,
                 controller: pose.controller ?? "bot",
-                position: pose.position ?? monsterStartAt(index), direction: pose.direction ?? Vector2.DOWN,
+                position, direction: pose.direction ?? Vector2.DOWN,
                 hearts: fighter.hearts, decks: fighter.decks, unlimited: fighter.unlimited, items: fighter.items,
                 usables: fighter.usables, bases: { showChain: true, showHand: true, ...fighter.bases },
             })
             battle.refill(unit)
         }
+        let laid = 0
         type.populate({
             rng, level, layer: place.layer,
+            get ground() { return ground },
+            arena: own => {
+                if(placed > 0 || laid > 0) throw new Error("A fight chooses its arena before it puts a unit in.")
+                battle.arena = Arena.shaped(own.shape, own.look ?? null)
+                ground = new Ground(battle.arena.width, battle.arena.height, own.shape, rng)
+                ground.party(heroes.length).forEach((spot, index) => { party[index].position = spot })
+                return ground
+            },
+            lay: (hazard, at, direction) => {
+                laid++
+                hazard.lay(battle, at, direction)
+            },
+            layNear: (hazard, side, depth, direction) => {
+                laid++
+                hazard.lay(battle, ground.hazard(hazard, side, depth, direction), direction)
+            },
             addHero,
             addKit: (kit, pose) => addHero(scaledKit(heroOf(kit), level), pose),
             add: (monster, pose = {}) => {
-                const index = placed++
+                placed++
                 monsters.push(monster)
                 const foe = foeOf(monster, `${monster.name} ${monsters.length}`, level)
-                const position = pose.position ?? monsterStartAt(index)
+                const radius = UNIT_RADIUS * (monster.size ?? 1)
+                const position = pose.position ?? ground.monster(radius, pose.rank, pose.side)
+                if(pose.position) ground.keep(position, radius)
                 const unit = battle.add({
                     ...heroSpec(foe, monstersTeam, position, pose.direction ?? Vector2.DOWN),
                     controller: pose.controller ?? "bot",
@@ -94,7 +105,6 @@ export class StandardFight implements Fight {
             },
         })
         this.monsters = monsters
-        for(const { type: hazard, at, direction } of type.hazards ?? []) hazard.lay(battle, at, direction)
         // The battle knows no purse: what the heroes win in it goes to the one of the run.
         battle.onGetGold.add(({ unit, amount }) => {
             if(unit.team === heroesTeam) run.gold += amount

@@ -8,7 +8,7 @@ import type { Area } from "../Area"
  */
 
 /** The cosine and the sine of each thirty-second of a turn, from 0, written out: no trigonometry needed. */
-const THIRTY_SECONDS: readonly (readonly [number, number])[] = (() => {
+export const THIRTY_SECONDS: readonly (readonly [number, number])[] = (() => {
     const quarter: (readonly [number, number])[] = [
         [1, 0],
         [0.9807852804032304, 0.19509032201612825],

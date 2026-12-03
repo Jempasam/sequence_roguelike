@@ -52,7 +52,7 @@ export class HeadJumpCard extends ActionCard {
 
     static #jumping(length: number, amount: number, jumps: number): Action {
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 for(let jump = 0; jump < jumps && unit.alive; jump++){
                     const to = unit.position.plus(unit.direction.times(length * unit.stats.move.value))
                     hold(battle, LEAP_TIME, [Previews.arrow([unit.position, to], MOVE_WIDTH / 2, MOVE_COLOR)])

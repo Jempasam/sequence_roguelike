@@ -1,10 +1,11 @@
 import {
-    Fault, NetSync, signalingAt, startCosmos, startGame,
+    Fault, NetSync, signalingAt, startBotw, startCosmos, startGame, startScribblenauts,
 } from "@game/core"
 import type { SyncPort } from "@game/core"
 
 import {
-    BrowserNet, FetchAssets, IndexedDbStorage, TabSync, WebAudio, WebClipboard, WebGfx, WebInput, WebLoop, WebTimer,
+    BrowserNet, FetchAssets, IndexedDbStorage, TabSync, WebAudio, WebClipboard, WebFocus, WebGfx, WebInput,
+    WebLoop, WebTimer,
 } from "./platform"
 
 // peerjss://0.peerjs.com
@@ -34,13 +35,18 @@ if(query.has("noreload")){
     }catch(_){}
 }
 
-// `?cosmos` runs the procedural universe instead of the game.
-const run = query.has("cosmos") ? startCosmos : startGame
+// `?cosmos` runs the procedural universe instead of the game, `?scribble` the explorer of the dictionary of
+// Super Scribblenauts, which reads the light dictionary from the folder SCRIBBLE_DATA names, `?botw` the open
+// world in three dimensions.
+const run = query.has("botw") ? startBotw
+    : query.has("cosmos") ? startCosmos
+        : query.has("scribble") ? startScribblenauts : startGame
 
 run({
     gfx: new WebGfx(canvas),
     loop: new WebLoop(),
     input: new WebInput(canvas),
+    focus: new WebFocus(),
     clipboard: new WebClipboard(navigator.clipboard),
     audio: new WebAudio(new AudioContext()),
     assets: new FetchAssets(import.meta.env.BASE_URL, BUILD_ID),

@@ -9,8 +9,8 @@ import { RELOCATED } from "../relocation/signals"
 import { CONCEALED, LOST_SIGHT, REVEALED, SPOTTED } from "./signals"
 
 /** The stats a change of may bring a unit into sight, or take it out. */
-const SIGHT_STATS: ReadonlySet<keyof UnitStats> = new Set<keyof UnitStats>([
-    "sightRange", "sightAngle", "concealed", "opaque", "tangible",
+export const SIGHT_STATS: ReadonlySet<keyof UnitStats> = new Set<keyof UnitStats>([
+    "sightRange", "sightAngle", "concealed", "opaque", "tangible", "size",
 ])
 
 /**

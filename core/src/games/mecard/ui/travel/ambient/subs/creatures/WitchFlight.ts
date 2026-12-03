@@ -31,10 +31,10 @@ const SCENE: Scene = {
         const sprite = context.sprite(WITCH)
         if(!sprite) return null
         const { alpha, additive, random } = context
-        const { width, height } = context.size()
-        const way = wayAcross(random, 0, width)
+        const { x: left, y: top, width, height } = context.bounds()
+        const way = wayAcross(random, left, width)
         const length = width + SIZE * 2
-        const y = height * (0.15 + random() * 0.2)
+        const y = top + height * (0.15 + random() * 0.2)
         const sparks = new Rate()
         const witch: Follower = {
             system: alpha, sprite, size: SIZE, mirrored: way.reversed, duration: length / SPEED,

@@ -1,4 +1,4 @@
-import type { CardSheet, PlaceEffect } from "../../../../analysis/CardSheet"
+import type { CardSheet, PlaceEffect } from "../../../../consequence/CardSheet"
 
 import type { Block } from "../blocks"
 import type { Rule } from "../Rule"
@@ -10,7 +10,7 @@ const SHORT = 1.5
 /** How much the gap must have changed, in meters, to tell. */
 const NOTABLE = 0.5
 
-function length({ across, ahead }: { across: number, ahead: number }): number {
+export function length({ across, ahead }: { across: number, ahead: number }): number {
     return Math.sqrt(across * across + ahead * ahead)
 }
 
@@ -25,7 +25,7 @@ function pushed(effects: readonly PlaceEffect[]): number {
 }
 
 /** What a sheet tells of the gap to a foe. */
-interface Gap {
+export interface Gap {
     /** Does it hurt, and only close by? */
     readonly short: boolean
 
@@ -39,7 +39,7 @@ interface Gap {
 /** The gap of each sheet read: it hangs on nothing else, so it is found once. */
 const GAPS = new WeakMap<CardSheet, Gap>()
 
-function gapOf(sheet: CardSheet): Gap {
+export function gapOf(sheet: CardSheet): Gap {
     let gap = GAPS.get(sheet)
     if(!gap){
         const blows = sheet.foe.filter(effect => effect.damage > 0)
@@ -63,7 +63,7 @@ export class Reach implements Rule<number> {
         return 0
     }
 
-    public read(gap: number, { sheet }: Block, _: unknown, tally: Tally): number {
+    public read(gap: number, { sheet }: Block, _: unknown, __: unknown, tally: Tally): number {
         const found = gapOf(sheet)
         if(found.short && gap > NOTABLE) tally.add("reachOpened", 1)
         if(found.short && gap < -NOTABLE) tally.add("reachClosed", 1)

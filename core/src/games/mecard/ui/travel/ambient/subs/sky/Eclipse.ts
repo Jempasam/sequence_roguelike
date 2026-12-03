@@ -33,16 +33,16 @@ const SCENE: Scene = {
         const halo = context.sprite(HALO)
         if(!disc || !halo) return null
         const { alpha, additive, random } = context
-        const { width, height } = context.size()
+        const { x, y, width, height } = context.bounds()
         const size = Math.min(SIZE, width * SHARE)
         const path = (progress: number): Point => {
-            return { x: width * (0.38 + 0.24 * progress), y: height * 0.18 }
+            return { x: x + width * (0.38 + 0.24 * progress), y: y + height * 0.18 }
         }
         const corona = new Rate()
         return together([
             follow({
                 system: alpha, size: Math.max(width, height) * 1.5, color: 0x000000, opacity: VEIL,
-                duration: DURATION, path: () => ({ x: width / 2, y: height / 2 }),
+                duration: DURATION, path: () => ({ x: x + width / 2, y: y + height / 2 }),
             }),
             follow({
                 system: alpha, sprite: halo, size: size * 2.4, color: 0xffd890, duration: DURATION, path,

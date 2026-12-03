@@ -46,7 +46,7 @@ export class BounceDashCard extends ActionCard {
 
     static #dashing(length: number, bounces: number): Action {
         return {
-            use: function (ctx){
+            use: function(ctx){
                 const { battle, unit } = ctx
                 const leg = length * unit.stats.move.value
                 for(let bounce = 0; bounce <= bounces && unit.alive; bounce++){

@@ -28,7 +28,7 @@ function lastBefore(unit: Unit, self: Action): Action|null {
 
 /** Make every enemy near copy the last action of the unit, at its next step, where it stands. */
 const reflecting: Action = {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const copied = lastBefore(unit, reflecting)
         if(!copied){
             hold(battle, SHORT_TIME, [Previews.label(unit.position, "rien à refléter", NOTE_COLOR)])

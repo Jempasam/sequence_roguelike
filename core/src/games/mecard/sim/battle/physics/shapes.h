@@ -100,6 +100,24 @@ static int crossesWalls(const Shape* shape, double x, double y, double width, do
 }
 
 /**
+ * Does a shape set at a point cross a wall of the arena of a group: an edge of its box, or by more than a slack
+ * one of the walls inside it?
+ */
+static int hitsWall(const Group* group, const Shape* mover, double x, double y, double slack){
+    static int near[MAX_BODIES];
+    if(group->hasArena && crossesWalls(mover, x, y, group->width, group->height)) return 1;
+    const Group* walls = group->walls;
+    if(!walls) return 0;
+    int count = nearBodies(walls, x, y, x, y, slack < 0 ? INFINITY : mover->reach, near);
+    for(int at = 0; at < count; at++){
+        int index = near[at];
+        Shape other = shapeAt(walls, index);
+        if(shapeGap(mover, x, y, &other, walls->x[index], walls->y[index]) < -slack) return 1;
+    }
+    return 0;
+}
+
+/**
  * What a shape set at a point overlaps by more than a slack: a wall of the arena of the group when bounded,
  * else the first body of the group, else nothing.
  */
@@ -107,7 +125,7 @@ static int overlapping(
     const Group* group, const Shape* mover, double x, double y, double slack, int bounded
 ){
     static int near[MAX_BODIES];
-    if(bounded && group->hasArena && crossesWalls(mover, x, y, group->width, group->height)) return WALL;
+    if(bounded && hitsWall(group, mover, x, y, slack)) return WALL;
     // PRECONDITION: ONLY BODIES TOUCHING CAN OVERLAP, WHILE A NEGATIVE SLACK ASKS FOR BODIES APART TOO //
     int count = nearBodies(group, x, y, x, y, slack < 0 ? INFINITY : mover->reach, near);
     for(int at = 0; at < count; at++){
@@ -184,22 +202,35 @@ static double boxEntry(
     return larger(0, near);
 }
 
+/** How far along a line a body of a group is first met, negative when the line misses it. */
+static double bodyEntry(
+    const Group* group, int index, double fromX, double fromY, double dirX, double dirY
+){
+    Shape shape = shapeAt(group, index);
+    double x = group->x[index];
+    double y = group->y[index];
+    return shape.kind == SHAPE_DISK
+        ? diskEntry(&shape, x, y, fromX, fromY, dirX, dirY)
+        : boxEntry(&shape, x, y, fromX, fromY, dirX, dirY);
+}
+
 /**
- * The body of a group a line meets first within a reach, the later of two met as far, none for none.
+ * The body of a group a line meets first within a reach, the later of two met as far, none for none: a wall
+ * inside the arena met first stops the line short of any body.
  *
- * @param reached - Told how far the line goes: to that body, else its whole reach.
+ * @param reached - Told how far the line goes: to that body or wall, else its whole reach.
  */
 static int firstAlong(
     const Group* group, double fromX, double fromY, double dirX, double dirY, double reach, double* reached
 ){
     int hit = NOTHING;
+    const Group* walls = group->walls;
+    for(int index = 0; walls && index < walls->count; index++){
+        double entry = bodyEntry(walls, index, fromX, fromY, dirX, dirY);
+        if(entry >= 0 && entry <= reach) reach = entry;
+    }
     for(int index = 0; index < group->count; index++){
-        Shape shape = shapeAt(group, index);
-        double x = group->x[index];
-        double y = group->y[index];
-        double entry = shape.kind == SHAPE_DISK
-            ? diskEntry(&shape, x, y, fromX, fromY, dirX, dirY)
-            : boxEntry(&shape, x, y, fromX, fromY, dirX, dirY);
+        double entry = bodyEntry(group, index, fromX, fromY, dirX, dirY);
         if(entry >= 0 && entry <= reach){
             reach = entry;
             hit = index;

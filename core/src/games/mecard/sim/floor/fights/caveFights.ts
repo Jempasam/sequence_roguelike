@@ -2,22 +2,21 @@ import { ARCHER, BRUTE, GOBLIN, GOBLIN_HEALER, GOLEM, SLIME } from "../../catalo
 import { HOLE, PUDDLE_ZONE, ROCK_BLOCK } from "../../catalog/hazards"
 import { AGGRESSION, BATTLE, BOSS, ELITE } from "../../fight/fights"
 import { BRAWLER_KIT, ARCHER_KIT } from "../../catalog/kits"
+import { CAVE_NOOK, FORKED_TUNNEL, STALAGMITE_CAVERN, UNDERGROUND_LAKE } from "../../catalog/arenas"
 import { designed, designedKits, lay, put } from "./designed"
 
 /** The fights of the cave: gobelins and their friends, a golem at the end. */
 export const CAVE_FIGHTS = [
     designedKits({
         category: AGGRESSION, layers: [4, 9], name: "Brigands de la caverne",
-        hazards: [lay(ROCK_BLOCK, 2, 3), lay(ROCK_BLOCK, 4, 3)],
+        arenas: [STALAGMITE_CAVERN, FORKED_TUNNEL],
+        hazards: [lay(ROCK_BLOCK, 2, 3)],
         description: "Un cogneur et un archer te barrent la route.",
         kits: [BRAWLER_KIT, ARCHER_KIT],
     }),
     designed({
         category: BATTLE, layers: [0, 4], name: "Infirmerie gobeline",
-        hazards: [
-            lay(ROCK_BLOCK, 1, 3),
-            lay(ROCK_BLOCK, 5, 3),
-        ],
+        arenas: [STALAGMITE_CAVERN],
         description: "Un gobelin soigneur qui panse les siens, deux gobelins devant, un archer.",
         populate: stage => {
             put(stage, GOBLIN_HEALER, 3, 0)
@@ -28,8 +27,8 @@ export const CAVE_FIGHTS = [
     }),
     designed({
         category: ELITE, layers: [3, 6], name: "Hôpital de campagne",
+        arenas: [STALAGMITE_CAVERN],
         hazards: [
-            lay(ROCK_BLOCK, 3, 3),
             lay(PUDDLE_ZONE, 1, 3),
         ],
         description: "Deux soigneurs gobelins qui remettent debout deux brutes.",
@@ -43,10 +42,7 @@ export const CAVE_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [0, 4], name: "Patrouille de gobelins",
-        hazards: [
-            lay(ROCK_BLOCK, 1, 3),
-            lay(ROCK_BLOCK, 5, 3),
-        ],
+        arenas: [CAVE_NOOK],
         description: "Deux gobelins devant, un archer qui les couvre.",
         populate: stage => {
             put(stage, GOBLIN, 2, 1)
@@ -57,10 +53,10 @@ export const CAVE_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [0, 5], name: "Slimes en goguette",
+        arenas: [UNDERGROUND_LAKE],
         hazards: [
             lay(PUDDLE_ZONE, 2, 3),
             lay(PUDDLE_ZONE, 4, 4),
-            lay(ROCK_BLOCK, 5, 2),
         ],
         description: "Des slimes qui se divisent, et un gobelin derrière eux.",
         populate: stage => {
@@ -72,11 +68,8 @@ export const CAVE_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [3, 7], name: "Embuscade de la brute",
-        hazards: [
-            lay(ROCK_BLOCK, 1, 3),
-            lay(ROCK_BLOCK, 3, 4),
-            lay(ROCK_BLOCK, 5, 3),
-        ],
+        arenas: [STALAGMITE_CAVERN, FORKED_TUNNEL],
+        hazards: [lay(ROCK_BLOCK, 1, 3), lay(ROCK_BLOCK, 5, 3)],
         description: "Une brute au centre, flanquée de gobelins, des archers derrière.",
         populate: stage => {
             put(stage, BRUTE, 3, 1)
@@ -89,10 +82,10 @@ export const CAVE_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [6, 9], name: "Nid de gobelins",
+        arenas: [STALAGMITE_CAVERN, FORKED_TUNNEL],
         hazards: [
             lay(HOLE, 2, 3),
             lay(HOLE, 4, 3),
-            lay(ROCK_BLOCK, 3, 4),
         ],
         description: "Une horde de gobelins en deux rangs, menée par une brute.",
         populate: stage => {
@@ -104,9 +97,8 @@ export const CAVE_FIGHTS = [
     }),
     designed({
         category: ELITE, layers: [4, 9], name: "Garde de la brute",
+        arenas: [UNDERGROUND_LAKE, STALAGMITE_CAVERN],
         hazards: [
-            lay(ROCK_BLOCK, 2, 3),
-            lay(ROCK_BLOCK, 4, 3),
             lay(HOLE, 3, 4),
         ],
         description: "Deux brutes au front, deux archers et un slime derrière.",
@@ -121,6 +113,7 @@ export const CAVE_FIGHTS = [
     }),
     designed({
         category: ELITE, layers: [4, 9], name: "Marée de slimes",
+        arenas: [UNDERGROUND_LAKE],
         hazards: [
             lay(PUDDLE_ZONE, 1, 3),
             lay(PUDDLE_ZONE, 3, 3),
@@ -136,6 +129,7 @@ export const CAVE_FIGHTS = [
     }),
     designed({
         category: BOSS, layers: [11, 11], name: "Le golem runique et sa cour",
+        arenas: [UNDERGROUND_LAKE],
         hazards: [
             lay(ROCK_BLOCK, 1, 3),
             lay(ROCK_BLOCK, 5, 3),

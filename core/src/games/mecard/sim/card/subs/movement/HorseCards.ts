@@ -73,7 +73,7 @@ export const SHY_AWAY = new ActionCard("Écart", [
     "Pousse de ", SHY_SHOVE, " ", DISTANCE, " sur ta droite l'", UNIT, " la plus proche, alliée ou ennemie, à ", SHY_RANGE, " ",
     DISTANCE, ". Aucun dégât.",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const target = nearestOther(battle, unit, unit)
         if(!target){
             hold(battle, SHORT_TIME, [Previews.label(unit.position, "personne en vue", NOTE_COLOR)])
@@ -106,7 +106,7 @@ export const KICK = new ActionCard("Ruade", [
     DamageType.PHYSICAL, ", et la ", VIOLENT_PUSH.as("pousse violemment"), " de ", KICK_SHOVE, " ", DISTANCE, ". Choc : ",
     PUSH_DAMAGE, " ", DamageType.PHYSICAL, ".",
 ], Rarity.COMMON, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const kick = KICK_DAMAGE + unit.stats.strength.value
         const hit = battle.strike(unit, kickArea(unit, unit), kick, DamageType.PHYSICAL, () => 1, SMASH_LOOK)
         for(const target of hit) Pushing.shoveViolently(kicked(battle, unit, unit, target))

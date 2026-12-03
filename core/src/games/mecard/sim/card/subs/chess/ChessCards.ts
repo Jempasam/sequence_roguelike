@@ -158,7 +158,7 @@ export const PROMOTION = new ActionCard("Promotion", [
     "L'allié le plus proche à ", PROMOTION_RANGE, " ", DISTANCE, " devient une pièce d'échecs pour ", PROMOTION_ROUNDS,
     " ", BATTLE_ROUND.as("rounds"), ".",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const ally = battle.nearestAllyFromEdge(unit, PROMOTION_RANGE)
         if(ally) battle.applyStatus(ally, CHESS_PIECE, PROMOTION_ROUNDS)
         hold(battle, SHORT_TIME, [Previews.label(unit.position, "promotion", NOTE_COLOR)])
@@ -182,7 +182,7 @@ function nearestPiece(battle: Battle, unit: Unit, from: Vector2): Unit|null {
 export const CASTLING = new ActionCard("Roque", [
     SWAPPING.as("Échange ta place"), " avec la pièce la plus proche.",
 ], Rarity.COMMON, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const piece = nearestPiece(battle, unit, unit.position)
         if(!piece){
             battle.events.push({ type: "skipped", unit, reason: "aucune pièce" })
@@ -215,7 +215,7 @@ export const CHECK = new ActionCard("Échec", [
     "Chaque pièce à ", CHECK_RADIUS, " ", DISTANCE, " autour de toi ", TURN.as("se tourne"), " vers l'", UNIT, " ennemie la plus proche ",
     "et frappe : ", CHECK_DAMAGE, "+", FORCE, " ", DamageType.PHYSICAL, " à ", CHECK_REACH, " ", DISTANCE, ".",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         for(const piece of piecesOf(battle, unit)){
             if(unit.hitbox.gap(unit, piece.hitbox, piece) > CHECK_RADIUS) continue
             const enemy = battle.nearestEnemy(piece)

@@ -30,22 +30,25 @@ export class Fog {
      * Cut the veil again when what it is cut from changed, before anything of the frame is drawn: it draws
      * into its own texture, then gives the painter back its target.
      *
-     * @param meter - How many pixels a meter of the arena takes.
+     * @param meter - How many pixels a meter of the arena takes in the veil: it is cut again for another one,
+     * so one that does not change while the arena zooms.
      */
     public prepare(painter: Painter, sight: BattleSight, arena: Arena, meter: number): void {
         const { fields, revision } = sight
+        this.#meter = meter
         this.#shown = fields !== null
         if(!fields) return
         const width = Math.max(1, Math.round(arena.width * meter))
         const height = Math.max(1, Math.round(arena.height * meter))
         const sized = this.#texture?.width === width && this.#texture.height === height
-        if(sized && revision === this.#revision) return
+        if(sized && revision === this.#revision && arena === this.#arena) return
         if(!sized || !this.#texture || !this.#surface){
             this.#texture?.dispose()
             this.#texture = new RenderTexture(painter.gpu, width, height)
             this.#surface = new TextureSurface(painter.gpu, this.#texture)
         }
         this.#revision = revision
+        this.#arena = arena
         const outlines = [...fields.values()].map(field => {
             return distinct(field.map(point => ({ x: point.x * meter, y: point.y * meter })))
         })
@@ -55,8 +58,20 @@ export class Fog {
         // Written as they are, so what is cut out replaces the veil rather than lying over it.
         painter.setBlend("copy")
         painter.setDepthTest("always")
-        painter.setTint(VEIL)
-        painter.rect(0, 0, width, height)
+        // THE VEIL: THE FLOOR ALONE, NOT WHAT LIES AROUND IT NOR THE TOP OF WHAT STANDS IN IT //
+        if(arena.shape){
+            const [floor, ...obstacles] = arena.shape.loops
+            painter.clear(NO_VEIL)
+            painter.setTint(VEIL)
+            painter.polygon(floor.map(point => ({ x: point.x * meter, y: point.y * meter })))
+            painter.setTint(NO_VEIL)
+            for(const hole of obstacles){
+                painter.polygon(hole.map(point => ({ x: point.x * meter, y: point.y * meter })))
+            }
+        } else {
+            painter.setTint(VEIL)
+            painter.rect(0, 0, width, height)
+        }
         // THE SOFT EDGES FIRST, THEN EVERY ZONE, WHICH COVERS THE EDGES THAT LIE INSIDE ANOTHER //
         painter.setTint(SOFT_VEIL)
         for(const outline of outlines) if(outline.length > 2) painter.multiLine(outline, SOFT_WIDTH, true)
@@ -72,13 +87,20 @@ export class Fog {
         painter.setTarget(target)
     }
 
-    /** Lay the veil over the arena, whose top left corner lies at a point, when there is any. */
-    public draw(painter: Painter, left: number, top: number): void {
+    /**
+     * Lay the veil over the arena, whose top left corner lies at a point, when there is any.
+     *
+     * @param meter - How many pixels a meter of the arena takes as drawn: the veil is stretched to it.
+     */
+    public draw(painter: Painter, left: number, top: number, meter: number): void {
         if(!this.#shown || !this.#texture) return
+        const scale = meter / this.#meter
         painter.push()
         painter.setBlend("alpha")
         painter.setTint(PLAIN)
-        painter.sprite(this.#texture.sprite, left, top)
+        painter.translate(left, top)
+        painter.scale(scale)
+        painter.sprite(this.#texture.sprite, 0, 0)
         painter.pop()
     }
 
@@ -95,8 +117,12 @@ export class Fog {
     #surface: TextureSurface|null = null
     #shown = false
 
-    /** The fields the veil was last cut from. */
+    /** How many pixels a meter takes in the veil. */
+    #meter = 1
+
+    /** The fields the veil was last cut from, and the arena it was cut for. */
     #revision = -1
+    #arena: Arena|null = null
 }
 
 /** An outline with no point on the one before it, which a thick line could not turn at. */

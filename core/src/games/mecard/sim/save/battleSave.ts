@@ -4,6 +4,8 @@ import { Vector2 } from "../base/Vector2"
 import { loadedVisual, savedVisual } from "../base/Visual"
 import type { VisualData } from "../base/Visual"
 import type { Rgba } from "../base/Rgba"
+import { ArenaShape } from "../arena/ArenaShape"
+import type { SavedShape } from "../arena/ArenaShape"
 import { Arena } from "../battle/Arena"
 import { Battle } from "../battle/Battle"
 import { Team } from "../battle/Team"
@@ -13,6 +15,7 @@ import type { Controller, StatBases } from "../battle/Unit"
 import { UNIT_HITBOX } from "../battle/Unit"
 import type { SavedHitbox } from "../battle/hitbox/Hitbox"
 import { loadedHitbox } from "../battle/hitbox/loadedHitbox"
+import { LOST_POSITION } from "../battle/sight/sight"
 import { CardChain } from "../card/CardChain"
 import { handIndexOf } from "../card/Card"
 import type { Card } from "../card/Card"
@@ -25,7 +28,7 @@ import { CARD_CODECS, HEART_NAMES, ITEM_NAMES, USABLE_NAMES } from "./catalogNam
 import { STATUS_CODECS } from "./statusCodecs"
 
 /** The version of the shape of a save, raised whenever it changes, so an old save is refused clearly. */
-export const BATTLE_SAVE_VERSION = 16
+export const BATTLE_SAVE_VERSION = 17
 
 /** A point or a direction, as `[x, y]`. */
 type SavedVector = readonly [number, number]
@@ -97,7 +100,8 @@ export interface SavedUnit {
     /** Each status, by its kind as {@link STATUS_CODECS} writes it, and its level. */
     readonly statuses: readonly (readonly [string, number])[]
 
-    readonly bases: StatBases
+    /** The base of each stat, but an infinite one, which JSON cannot write: it is that of a new unit. */
+    readonly bases: Partial<StatBases>
 
     /** Does it count for its team? */
     readonly decisive: boolean
@@ -121,6 +125,12 @@ export interface BattleSave {
     readonly arena: {
         readonly width: number
         readonly height: number
+
+        /** Its shape, none for a plain rectangle. */
+        readonly shape?: SavedShape
+
+        /** How it looks, none when it is drawn from its shape. */
+        readonly look?: VisualData|null
     }
     readonly rng: number
     readonly round: number
@@ -128,6 +138,9 @@ export interface BattleSave {
 
     /** The team left standing, by its index, none during the battle and for a draw. */
     readonly winner: number|null
+
+    /** Do the opaque bodies hide what stands behind them? */
+    readonly fog: boolean
 
     readonly teams: readonly SavedTeam[]
     readonly units: readonly SavedUnit[]
@@ -187,6 +200,20 @@ export interface SecretOptions {
 
     /** The seed of the shuffles and of the random numbers that replace the real ones, to make them repeatable. */
     readonly seed?: number
+
+    /**
+     * The units the viewer does not see, by their index: sent far out of the arena, at
+     * {@link LOST_POSITION}, with no chain nor usable chosen, the rest of them as the other options say.
+     * Those of its team are left as they are. {@link Battle.secretize} tells those its team does not see;
+     * none for {@link secretizeSave} alone, which cannot tell.
+     */
+    readonly unseen?: readonly number[]
+
+    /** Units, by their index, whose hand alone is hidden: what they committed stays as it is. */
+    readonly closedHands?: readonly number[]
+
+    /** Units, by their index, whose committed chain is taken back into their hand, as if not chosen yet. */
+    readonly withdrawn?: readonly number[]
 }
 
 /**
@@ -217,20 +244,37 @@ export function secretizeSave(save: BattleSave, viewer: number, options: SecretO
     const hiddenOf = (cards: readonly { readonly unit: number, readonly cards: readonly SavedCard[] }[]) => {
         return cards.map(each => secretHand(each.unit) ? { unit: each.unit, cards: secretCards(each.cards) } : each)
     }
+    const lost = new Set((options.unseen ?? []).filter(index => save.units[index].team !== team))
+    const closed = new Set(options.closedHands)
+    const withdrawn = new Set(options.withdrawn)
     const units = save.units.map((unit, index) => {
         const view = unit.team === team ? allyDeck : otherDeck
         const decks = unit.decks.map(deck => ({ pile: pileOf(deck.pile, view), discard: deck.discard }))
-        if(!secretHand(index)) return { ...unit, decks }
+        const placed = lost.has(index) ? sentAway(unit) : unit
+        const back = withdrawn.has(index) ? save.played.find(each => each.unit === index)?.cards ?? [] : []
+        const hand = [...unit.hand, ...back]
+        if(!secretHand(index) && !closed.has(index)) return { ...placed, decks, hand }
         return {
-            ...unit, decks, hand: secretCards(unit.hand),
+            ...placed, decks, hand: secretCards(hand),
             homes: unit.homes.map(([, deck]) => [secret, deck] as const),
         }
     })
     return {
         ...save, units,
         rng: hideRng ? hidden.int(2 ** 32) : save.rng,
-        plans: hiddenOf(save.plans),
-        played: hiddenOf(save.played),
+        plans: hiddenOf(save.plans).filter(each => !lost.has(each.unit) && !withdrawn.has(each.unit)),
+        played: hiddenOf(save.played).filter(each => !withdrawn.has(each.unit)),
+        activated: save.activated.filter(each => !lost.has(each.unit)),
+    }
+}
+
+/** A unit nobody knows the place of: far out of the arena, facing down, the ground it covers gone with it. */
+function sentAway(unit: SavedUnit): SavedUnit {
+    const byX = LOST_POSITION.x - unit.position[0]
+    const byY = LOST_POSITION.y - unit.position[1]
+    return {
+        ...unit, position: [LOST_POSITION.x, LOST_POSITION.y], direction: [Vector2.DOWN.x, Vector2.DOWN.y],
+        zone: unit.zone?.map(([x, y]): SavedVector => [x + byX, y + byY]) ?? null,
     }
 }
 
@@ -247,9 +291,14 @@ export function saveBattle(battle: Battle, options: SaveOptions = {}): BattleSav
     }
     return {
         version: BATTLE_SAVE_VERSION,
-        arena: { width: state.arena.width, height: state.arena.height },
+        arena: {
+            width: state.arena.width, height: state.arena.height,
+            ...state.arena.shape ? { shape: state.arena.shape.save() } : {},
+            ...state.arena.look ? { look: savedVisual(state.arena.look) } : {},
+        },
         rng: state.rng, round: state.round, phase: state.phase,
         winner: state.winner ? teams.indexOf(state.winner) : null,
+        fog: state.fog,
         teams: teams.map(team => ({ name: team.name, color: team.color ? colorOf(team.color) : null })),
         units: state.units.map(unit => savedUnit(unit, teams.indexOf(unit.spec.team), pile)),
         initiative: [...state.initiative],
@@ -285,9 +334,12 @@ export function battleStateOf(save: BattleSave): BattleState {
     const card = cardLoader()
     const units = save.units.map(unit => loadedUnit(unit, teams, card))
     return {
-        arena: new Arena(save.arena.width, save.arena.height),
+        arena: save.arena.shape
+            ? Arena.shaped(ArenaShape.load(save.arena.shape), loadedVisual(save.arena.look))
+            : new Arena(save.arena.width, save.arena.height, null, loadedVisual(save.arena.look)),
         rng: save.rng, round: save.round, phase: save.phase,
         winner: save.winner === null ? null : teams[save.winner],
+        fog: save.fog,
         units,
         initiative: save.initiative,
         plans: new Map(save.plans.map(({ unit, cards }) => [unit, new CardChain(cards.map(card))])),
@@ -315,9 +367,17 @@ function loadedArea(saved: SavedArea): Area {
     return saved.map(([x, y]) => new Vector2(x, y))
 }
 
+/** What each card was written as. A card never changes, so it is written once, and forgotten with it. */
+const WRITTEN_CARDS = new WeakMap<Card, SavedCard>()
+
 /** @throws {@link Error} For a card neither of the catalog nor holding cards. */
 export function savedCard(card: Card): SavedCard {
-    return CARD_CODECS.save(card)
+    let written = WRITTEN_CARDS.get(card)
+    if(written === undefined){
+        written = CARD_CODECS.save(card)
+        WRITTEN_CARDS.set(card, written)
+    }
+    return written
 }
 
 /**
@@ -396,7 +456,7 @@ function savedUnit(unit: UnitState, team: number, pile: (cards: readonly Card[])
         items: (spec.items ?? []).map(item => item.name),
         usables: (spec.usables ?? []).map(each => [each.usable.name, each.charges]),
         statuses: unit.statuses.map(status => [STATUS_CODECS.save(status.type), status.level]),
-        bases: unit.bases,
+        bases: Object.fromEntries(Object.entries(unit.bases).filter(([, base]) => base !== Infinity)),
         decisive: spec.decisive ?? true,
         zone: spec.zone ? savedArea(spec.zone) : null,
         hitbox: (spec.hitbox ?? UNIT_HITBOX).save(),

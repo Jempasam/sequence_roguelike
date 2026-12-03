@@ -147,17 +147,24 @@ export class Box implements Hitbox {
         return Areas.check(area, this.outline(at))
     }
 
-    public crossesWalls(at: Pose, arena: Arena): boolean {
-        return this.outline(at).some(corner => arena.solid(corner, 0))
+    public crossesEdges(at: Pose, arena: Arena): boolean {
+        return this.outline(at).some(corner => arena.crossesEdges(corner, 0))
     }
 
 
-    /** How far a point lies from the rectangle, negative inside, down to the nearest side. */
+    /**
+     * How far a point lies from the rectangle, negative inside, down to the nearest side. Computed with
+     * `sqrt`, exact on every machine, which `Math.hypot` is not.
+     */
     #distanceTo(at: Pose, point: Vector2): number {
         const offset = point.minus(at.position)
         const beyondAlong = Math.abs(offset.dot(at.direction)) - this.length / 2
         const beyondAcross = Math.abs(offset.dot(at.direction.right)) - this.width / 2
-        if(beyondAlong > 0 || beyondAcross > 0) return Math.hypot(Math.max(beyondAlong, 0), Math.max(beyondAcross, 0))
+        if(beyondAlong > 0 || beyondAcross > 0){
+            const along = Math.max(beyondAlong, 0)
+            const across = Math.max(beyondAcross, 0)
+            return Math.sqrt(along * along + across * across)
+        }
         return Math.max(beyondAlong, beyondAcross)
     }
 

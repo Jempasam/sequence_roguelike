@@ -13,12 +13,23 @@ import {
     baseOf,
     foeOf,
     heroOf,
+    KIT_SIGHT_ANGLE,
     merged,
     monsterHearts,
+    scaledKit,
     statsOf,
 } from "@game/core-src/games/mecard/sim/run/Hero"
 
 // --- Tests ---
+
+describe("heroOf", () => {
+    test("a hero made from a kit → sees only the half turn ahead, scaled for a floor or not", () => {
+        const hero = heroOf(LANCER_KIT)
+        expect(KIT_SIGHT_ANGLE).toBe(180)
+        expect(statsOf(hero).sightAngle.value).toBe(KIT_SIGHT_ANGLE)
+        expect(statsOf(scaledKit(hero, 5)).sightAngle.value).toBe(KIT_SIGHT_ANGLE)
+    })
+})
 
 describe("allyOf", () => {
     test("a goblin → played by a bot, its hearts and its draw, its deck not kept in order", () => {

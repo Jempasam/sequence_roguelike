@@ -64,7 +64,7 @@ export const KAMIKAZE = new ActionCard("Kamikaze", [
     "Explose : ", BOMB_DAMAGE, " ", DamageType.PHYSICAL, " à chaque ", UNIT, " à ", KAMIKAZE_RADIUS, " ",
     DISTANCE, " autour. Puis meurt.",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         battle.explode(unit.around(KAMIKAZE_RADIUS), BOMB_DAMAGE, sourceOf(unit), unit)
         unit.hearts.slay(null)
         hold(battle, SHORT_TIME)
@@ -76,7 +76,7 @@ export const KAMIKAZE = new ActionCard("Kamikaze", [
 export const FLASH = new ActionCard("Flash", [
     "Chaque ", UNIT, " à ", FLASH_REACH, " ", DISTANCE, " autour gagne ", STUNNED, " ", 1, ". Puis meurt.",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const flash = unit.around(FLASH_REACH)
         battle.post(fading(FLASH_TIME, [polygonOf(flash, FLASH_COLOR)]))
         for(const target of battle.fetch(flash, unit)) battle.applyStatus(target, STUNNED, 1)
@@ -91,7 +91,7 @@ export const BLAZE = new ActionCard("Embrasement", [
     "Chaque ", UNIT, " sur ta zone : ", FLAMES_DAMAGE, " ", DamageType.ELEMENTAL, " et ", new Burn(FLAMES_BURN),
     ". Puis meurt.",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         for(const target of battle.fetch(groundOf(unit, unit), unit)){
             target.hearts.damage(FLAMES_DAMAGE, DamageType.ELEMENTAL, sourceOf(unit))
             battle.applyStatus(target, BURN, FLAMES_BURN)
@@ -106,7 +106,7 @@ export const BLAZE = new ActionCard("Embrasement", [
 export const RANDOM_STEP = new ActionCard("Pas au hasard", [
     TURN.as("Se tourne"), " au hasard et ", WALK.as("avance"), " de ", WANDER_LENGTH, "×", AGILITE, " ", DISTANCE, ".",
 ], Rarity.COMMON, {
-    use: function (ctx){
+    use: function(ctx){
         const { battle, unit } = ctx
         Turn.turn(battle, unit, battle.rng.pick(EIGHT_WAYS) ?? unit.direction)
         Walk.travel(ctx, unit.direction, WANDER_LENGTH * unit.stats.move.value, Walk.WALK_SPEED)

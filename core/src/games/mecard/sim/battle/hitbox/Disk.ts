@@ -76,7 +76,7 @@ export class Disk implements Hitbox {
         return Areas.checkCircle(area, at.position, this.radius)
     }
 
-    public crossesWalls(at: Pose, arena: Arena): boolean {
-        return arena.solid(at.position, this.radius)
+    public crossesEdges(at: Pose, arena: Arena): boolean {
+        return arena.crossesEdges(at.position, this.radius)
     }
 }

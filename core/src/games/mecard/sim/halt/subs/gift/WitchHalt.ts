@@ -31,7 +31,7 @@ export class WitchHalt extends AbstractHalt {
                 clothes: rgba(0.6, 0.3, 0.8),
                 hatColor: rgba(0.5, 0.25, 0.7),
                 cues: { done: "spin" },
-                item: "witchWand"
+                item: "witchWand",
             },
         )
         this.#usables = witchUsables(run.rng)

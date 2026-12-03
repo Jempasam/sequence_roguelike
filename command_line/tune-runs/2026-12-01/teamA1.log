@@ -1,0 +1,139 @@
+
+=== screen 2026-11-30T22:32:36.155Z
+432 situations, solo et équipe, contre monstres et en duel
+poids : part des décisions changées au plus
+  roughUnusedSlots : 20.1 % (cherché)
+  roughDamage : 19.2 % (cherché)
+  roughMulti : 18.8 % (cherché)
+  roughFreeUsed : 18.8 % (cherché)
+  roughEarlyDamage : 15.5 % (cherché)
+  roughOutOfReach : 11.8 % (cherché)
+  roughWastedUsable : 10.6 % (cherché)
+  roughInReach : 7.4 % (cherché)
+  roughKill : 5.8 % (cherché)
+  roughDecisiveKill : 4.9 % (cherché)
+  roughRetreat : 4.9 % (cherché)
+  roughTree : 2.5 % (fixe)
+  roughEarlyCare : 1.9 % (fixe)
+  roughRedundantStatus : 1.6 % (fixe)
+  roughSummonEarly : 1.4 % (fixe)
+  roughHeal : 0.7 % (fixe)
+  roughShield : 0.5 % (fixe)
+  roughDeadCard : 0.5 % (fixe)
+11 poids cherchés ; ancres fixes : damage, foeDamage
+
+
+
+=== search 2026-11-30T22:34:25.497Z
+
+=== search 2026-11-30T23:51:36.340Z
+génération 11 : 252 combats par candidat, moyenne 0.614, meilleur 0.636, population 0.598, 0 abandon(s), 207 s
+génération 12 : 264 combats par candidat, moyenne 0.560, meilleur 0.611, population 0.567, 0 abandon(s), 143 s
+12 générations, 34.7 min de recherche
+poids : départ -> moyenne
+  roughUnusedSlots : 0.00 -> -0.07
+  roughDamage : 0.00 -> 0.14
+  roughMulti : 0.00 -> 0.12
+  roughFreeUsed : 0.00 -> 0.06
+  roughEarlyDamage : 0.00 -> -0.01
+  roughOutOfReach : 0.00 -> -0.16
+  roughWastedUsable : 0.00 -> -0.09
+  roughInReach : 0.00 -> 0.19
+  roughKill : 0.00 -> 0.04
+  roughDecisiveKill : 0.00 -> 0.09
+  roughRetreat : 0.00 -> -0.04
+
+
+
+=== search 2026-12-01T00:09:59.318Z
+génération 14 : 280 combats par candidat, moyenne 0.572, meilleur 0.630, population 0.598, 0 abandon(s), 159 s
+génération 15 : 288 combats par candidat, moyenne 0.553, meilleur 0.628, population 0.561, 11 abandon(s), 490 s
+15 générations, 48.7 min de recherche
+poids : départ -> moyenne
+  roughUnusedSlots : 0.00 -> -0.13
+  roughDamage : 0.00 -> -0.16
+  roughMulti : 0.00 -> -0.01
+  roughFreeUsed : 0.00 -> 0.08
+  roughEarlyDamage : 0.00 -> 0.03
+  roughOutOfReach : 0.00 -> -0.06
+  roughWastedUsable : 0.00 -> -0.10
+  roughInReach : 0.00 -> 0.21
+  roughKill : 0.00 -> 0.05
+  roughDecisiveKill : 0.00 -> 0.12
+  roughRetreat : 0.00 -> -0.02
+
+
+
+=== search 2026-12-01T00:24:00.280Z
+génération 16 : 316 combats par candidat, moyenne 0.639, meilleur 0.658, population 0.586, 0 abandon(s), 495 s
+génération 17 : 344 combats par candidat, moyenne 0.652, meilleur 0.692, population 0.631, 14 abandon(s), 646 s
+17 générations, 67.7 min de recherche
+poids : départ -> moyenne
+  roughUnusedSlots : 0.00 -> -0.07
+  roughDamage : 0.00 -> -0.24
+  roughMulti : 0.00 -> -0.02
+  roughFreeUsed : 0.00 -> 0.09
+  roughEarlyDamage : 0.00 -> -0.05
+  roughOutOfReach : 0.00 -> -0.12
+  roughWastedUsable : 0.00 -> -0.08
+  roughInReach : 0.00 -> 0.16
+  roughKill : 0.00 -> -0.01
+  roughDecisiveKill : 0.00 -> 0.14
+  roughRetreat : 0.00 -> -0.00
+
+
+
+=== search 2026-12-01T00:43:01.870Z
+génération 18 : 376 combats par candidat, moyenne 0.567, meilleur 0.593, population 0.562, 2 abandon(s), 567 s
+génération 19 : 408 combats par candidat, moyenne 0.539, meilleur 0.553, population 0.533, 4 abandon(s), 578 s
+19 générations, 86.8 min de recherche
+poids : départ -> moyenne
+  roughUnusedSlots : 0.00 -> -0.09
+  roughDamage : 0.00 -> -0.15
+  roughMulti : 0.00 -> 0.02
+  roughFreeUsed : 0.00 -> 0.13
+  roughEarlyDamage : 0.00 -> 0.03
+  roughOutOfReach : 0.00 -> -0.07
+  roughWastedUsable : 0.00 -> -0.04
+  roughInReach : 0.00 -> 0.21
+  roughKill : 0.00 -> -0.01
+  roughDecisiveKill : 0.00 -> 0.11
+  roughRetreat : 0.00 -> 0.01
+
+
+
+=== search 2026-12-01T01:02:07.582Z
+génération 20 : 436 combats par candidat, moyenne 0.598, meilleur 0.610, population 0.582, 6 abandon(s), 810 s
+20 générations, 100.3 min de recherche
+poids : départ -> moyenne
+  roughUnusedSlots : 0.00 -> -0.08
+  roughDamage : 0.00 -> -0.18
+  roughMulti : 0.00 -> -0.01
+  roughFreeUsed : 0.00 -> 0.13
+  roughEarlyDamage : 0.00 -> 0.02
+  roughOutOfReach : 0.00 -> -0.14
+  roughWastedUsable : 0.00 -> -0.02
+  roughInReach : 0.00 -> 0.21
+  roughKill : 0.00 -> -0.02
+  roughDecisiveKill : 0.00 -> 0.10
+  roughRetreat : 0.00 -> 0.01
+
+
+
+=== report 2026-12-01T01:15:38.668Z
+20 générations, 1 recherche(s) lue(s)
+poids : départ -> moyenne ± dispersion
+  roughUnusedSlots : 0.00 -> -0.08 ±0.06 (garder)
+  roughDamage : 0.00 -> -0.18 ±0.14 (garder)
+  roughMulti : 0.00 -> -0.01 ±0.12 (RETIRER)
+  roughFreeUsed : 0.00 -> 0.13 ±0.06 (garder)
+  roughEarlyDamage : 0.00 -> 0.02 ±0.12 (RETIRER)
+  roughOutOfReach : 0.00 -> -0.14 ±0.15 (garder)
+  roughWastedUsable : 0.00 -> -0.02 ±0.05 (RETIRER)
+  roughInReach : 0.00 -> 0.21 ±0.10 (garder)
+  roughKill : 0.00 -> -0.02 ±0.08 (RETIRER)
+  roughDecisiveKill : 0.00 -> 0.10 ±0.09 (garder)
+  roughRetreat : 0.00 -> 0.01 ±0.05 (RETIRER)
+à mettre à 0 : roughMulti, roughEarlyDamage, roughWastedUsable, roughKill, roughRetreat
+
+

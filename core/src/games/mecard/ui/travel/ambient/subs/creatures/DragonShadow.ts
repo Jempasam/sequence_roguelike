@@ -46,13 +46,13 @@ const SCENE: Scene = {
         const pictures = WINGS.map(wing => context.sprite(wing))
         if(pictures.includes(null)) return null
         const { alpha, random } = context
-        const { width, height } = context.size()
+        const { x: left, y: top, width, height } = context.bounds()
         const size = Math.min(SIZE, width * SHARE)
         const length = width + size
         const duration = length / SPEED
-        const y = height * (0.3 + random() * 0.3)
+        const y = top + height * (0.3 + random() * 0.3)
         const slope = height * (random() - 0.5) * 0.25
-        const way = wayAcross(random, 0, width)
+        const way = wayAcross(random, left, width)
         const shadows = pictures.map((sprite, beat) => follow({
             system: alpha, sprite, size, mirrored: way.reversed, color: 0x000000, opacity: 0.32, duration,
             path: (progress, age) => Math.floor(age / BEAT) % 2 === beat
@@ -66,5 +66,5 @@ const SCENE: Scene = {
 
 /** A dragon passes overhead: only its shadow and its wind are seen. */
 export const DRAGON_SHADOW = sceneEffect({
-    id: "dragon-shadow", category: "surprise", floors: DRAGON_FLOORS, weight: 1, spacing: 40, scene: SCENE,
+    id: "dragon-shadow", category: "surprise", floors: DRAGON_FLOORS, outdoors: true, weight: 1, spacing: 40, scene: SCENE,
 })

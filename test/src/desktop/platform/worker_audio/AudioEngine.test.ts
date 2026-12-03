@@ -44,6 +44,46 @@ describe("voices", () => {
         expect(engine.voices).toBe(0)
     })
 
+    test("a sound that loops → still sounding long after its length, then stopped by a fade out", () => {
+        const voice = engine.play(constant(1, 100), 1, [], true)!
+        for(let round = 0; round < 10; round++) engine.render(FRAMES)
+        expect(engine.voices).toBe(1)
+        engine.stop(voice)
+        const fade = engine.render(FRAMES)
+        expect(fade[0]).toBeGreaterThan(0.9)
+        expect(fade[2 * 40]).toBeLessThan(fade[0])
+        expect(fade[2 * 100]).toBeCloseTo(0)
+        expect(engine.voices).toBe(0)
+    })
+
+    test("a loop → the samples come round with no gap", () => {
+        const ramp = Float32Array.from({ length: 10 }, (_, i) => (i + 1) / 10)
+        const voice = engine.play(engine.addSound([ramp], 1000), 1, [], true)!
+        const block = engine.render(FRAMES)
+        for(let i = 0; i < 40; i++) expect(block[2 * i]).toBeCloseTo(((i % 10) + 1) / 10, 1)
+        engine.stop(voice)
+        renderAll()
+    })
+
+    test("a voice stopped twice → it ends once, the next voice is not touched", () => {
+        const voice = engine.play(constant(1, 100), 1, [], true)!
+        engine.stop(voice)
+        engine.stop(voice)
+        renderAll()
+        expect(engine.voices).toBe(0)
+        const other = engine.play(constant(1, 100), 1, [], true)!
+        engine.stop(voice)
+        engine.render(FRAMES)
+        expect(engine.voices).toBe(1)
+        engine.stop(other)
+        renderAll()
+        expect(engine.voices).toBe(0)
+    })
+
+    test("a sound that is unknown and looped → no voice", () => {
+        expect(engine.play(99, 1, [], true)).toBeNull()
+    })
+
     test("a stereo sound keeps its two sides apart", () => {
         const sides = [new Float32Array(FRAMES).fill(0.25), new Float32Array(FRAMES).fill(0.5)]
         const sound = engine.addSound(sides, 1000)

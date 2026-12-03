@@ -1,0 +1,10 @@
+432 situations, solo et équipe, contre monstres et en duel
+poids : part des décisions changées au plus
+  endFoeReach : 22.0 % (cherché)
+  endBehind : 19.7 % (cherché)
+  foeShare : 2.1 % (fixe)
+  staleStatus : 1.9 % (fixe)
+  lethalTaken : 0.9 % (fixe)
+  foeCornered : 0.9 % (fixe)
+  focusFire : 0.5 % (fixe)
+2 poids cherchés ; ancres fixes : damage, foeDamage

@@ -4,6 +4,7 @@ import type { Point } from "../../../../../../../engine/math"
 import { burst } from "../../../../../../../engine/particles"
 import type { AmbientContext } from "../../AmbientContext"
 import { AmbientEffect } from "../../AmbientEffect"
+import { matchesTags } from "../../tags"
 
 /**
  * Throw a streak of light from a point, down and to the right.
@@ -30,9 +31,9 @@ export function shootStar(context: AmbientContext, from: Point, lasting = 1): vo
 const SHOOTING_STAR_EFFECT: Effect<AmbientContext> = {
     create(context){
         const { random } = context
-        const { width, height } = context.size()
-        const x = width * (0.1 + random() * 0.5)
-        const y = height * (0.05 + random() * 0.2)
+        const bounds = context.bounds()
+        const x = bounds.x + bounds.width * (0.1 + random() * 0.5)
+        const y = bounds.y + bounds.height * (0.05 + random() * 0.2)
         return once(() => shootStar(context, { x, y }))
     },
 }
@@ -43,7 +44,7 @@ export const SHOOTING_STAR = new AmbientEffect({
     category: "surprise",
     spacing: 40,
     stackable: false,
-    isPlayable: context => context.outdoors(),
+    isPlayable: context => context.outdoors() && matchesTags(context.floor(), undefined, ["FIRE"]),
     weight: () => 1,
     effect: SHOOTING_STAR_EFFECT,
 })

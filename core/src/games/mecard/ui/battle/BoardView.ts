@@ -6,101 +6,62 @@ import { TextLayout } from "../../../../engine/text"
 import type { BitmapFont } from "../../../../engine/text"
 import * as Areas from "../../sim/battle/area/Areas"
 import { Vector2 } from "../../sim/base/Vector2"
+import { ArenaShape } from "../../sim/arena/ArenaShape"
 import { Disk } from "../../sim/battle/hitbox/Disk"
-import type { Hitbox } from "../../sim/battle/hitbox/Hitbox"
 import type { Indicator } from "../../sim/battle/preview/Preview"
 import type { Battle } from "../../sim/battle/Battle"
 import type { Unit } from "../../sim/battle/Unit"
 
+import { BattleSight } from "./BattleSight"
+import { BoardCamera, MIN_METER } from "./BoardCamera"
+import { Fog } from "./Fog"
 import { colorOf, NOTICE_EDGE } from "../look/colors"
-import { frameSprite } from "../look/FxSprites"
-import type { FxResolved } from "../look/FxSprites"
-import { anchorOf, impactDrawing, strikeDrawings } from "../look/fxDrawings"
-import type { FxDrawing } from "../look/fxDrawings"
-import type { BattleScene, PlayedImpact, PlayedStrike, SceneUnit } from "./BattleScene"
+import { impactDrawing } from "../look/fxDrawings"
+import type { BattleScene, PlayedImpact, SceneUnit } from "./BattleScene"
 import { hitboxMetrics } from "../look/hitboxMetrics"
-import { drawSprite, FEET_DROP, modeOf, SPRITE_METER, spriteReach } from "../look/spriteModes"
+import { modeOf, spriteReach } from "../look/spriteModes"
 import type { SpriteView } from "../look/spriteModes"
+import { VANISHING_SCALE } from "../look/unitDrawing"
 import type { UnitSprites } from "../look/UnitSprites"
+import { ARENA_SPREAD, ArenaProjection } from "./scene/arenaProjection"
+import { ArenaScene } from "./scene/ArenaScene"
+import { drawGrid, drawHazards, drawHoleEdges, drawOutline, INK } from "./scene/groundMarks"
+import type { MarkContext } from "./scene/groundMarks"
+import { drawField, drawFx, drawIndicator, drawNoticeRing, drawStrike } from "./scene/previewMarks"
+import { standingUnit, stands } from "./scene/standingUnits"
+import type { StandingUnit } from "./scene/standingUnits"
+import { drawBody, drawLyingUnit, drawTethers } from "./scene/unitMarks"
 
-/** The fewest pixels of the world a meter takes, however little room the arena is given. */
-const MIN_METER = 6
+/** How long an arrow pointing at a unit out of the room is, from its middle to its tip, in pixels. */
+const MARK_SIZE = 4
 
-/**
- * The room kept over the arena, in meters: what the sprite of a unit of the base size stands out above the
- * wall it touches.
- */
-const SPRITE_HEADROOM = 0.75
+/** How far from the edge of the room the middle of such an arrow lies, in pixels. */
+const MARK_INSET = 7
+
+/** How near a point must lie to the middle of an arrow to be on it, in pixels. */
+const MARK_REACH = 8
+
+/** The shadow along a side of the room the view may be moved past, as dark as it gets. */
+const SCROLL_SHADOW = new Color(0.05, 0.03, 0.01, 0.6)
+
+/** How many bands that shadow fades in, and how wide each is, in pixels. */
+const SHADOW_BANDS = 6
+const SHADOW_BAND = 3
+
+/** The chevron pointing past such a side: its color, half its width, its thickness, how far in it lies. */
+const CHEVRON = new Color(1, 0.93, 0.7)
+const CHEVRON_SIZE = 6
+const CHEVRON_THICKNESS = 2
+const CHEVRON_INSET = 9
 
 /** Half the height of a line of text, in pixels: a label is centered on its point. */
 const LABEL_HALF_HEIGHT = 4
-
-/** How opaque the area of a blow is at the start, when no picture of it is played. */
-const STRIKE_ALPHA = 0.5
-
-/** How white a unit is at the start of its flash when hit. */
-const FLASH_ALPHA = 0.8
-
-/** How long the head of an arrow is, at least, in pixels. */
-const ARROW_HEAD = 5
-
-/** The ink of the grid, as the paths of the map of the journey. */
-const GRID = new Color(0.3, 0.2, 0.13, 0.35)
-const INK = new Color(0.1, 0.06, 0.03)
-const NOTICED = NOTICE_EDGE
-
-/** The dot of a hazard in the tactical view. */
-const TACTICAL_MARK = new Color(1, 1, 1, 0.6)
-
-/** The color of the hitbox of a thing without a team: pillars, walls, the ground. */
-const NEUTRAL = new Color(1, 1, 1)
-
-/** How opaque the inside and the edge of a hitbox are, and how thick the edge is in pixels. */
-const HITBOX_FILL = 0.12
-
-/** How far the arrow of the front stands clear of the hitbox, in pixels. */
-const ARROW_GAP = 2
-
-/** How much thicker the lines of the arrow of the front are than the edge of the hitbox, in pixels. */
-const ARROW_THICKER = 0.75
-const HITBOX_EDGE = 0.6
-
-/** The same for a hitbox that is lit: the one planned, acting or hovered. */
-const LIT_FILL = 0.3
-const LIT_EDGE = 1
-const LIT_THICKNESS = 2
-
-/** How opaque the inside of a hitbox is where nothing else shows the body: no picture, or the tactical view. */
-const BARE_FILL = 0.5
 
 /** Added to the size of a unit that is only found by the ground it covers: it ranks after any body. */
 const ZONE_RANK = 100
 
 /** Added to the size of a unit that takes no room: it ranks after a unit of the same size standing there. */
 const GROUND_RANK = 0.01
-
-/** How thick a tie between two units is drawn, in meters. */
-const TETHER_THICKNESS = 0.2
-
-/** How much smaller a clone is drawn than it is. */
-const VANISHING_SCALE = 0.75
-
-/** The eight ways a lit sprite is drawn again around itself to outline it, in pixels. */
-const AROUND: readonly (readonly [number, number])[] = [
-    [-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1],
-]
-
-/** How many sides the outline of a hitbox is drawn with. */
-const HITBOX_SIDES = 24
-
-/** How far the shade under a body lies out of its hitbox, on every side, in meters. */
-const SHADE_MARGIN = 0.1
-
-/** How thick the lines of the grid are, in pixels. */
-const GRID_THICKNESS = 2
-
-/** A blow shown by a picture. */
-type SpriteFx = Extract<FxResolved, { kind: "sprite" }>
 
 /** A rectangle of the world, in pixels. */
 export interface WorldRect {
@@ -128,8 +89,13 @@ export function drawOrder(units: readonly SceneUnit[]): SceneUnit[] {
  *
  * @remarks
  * It owns no animation: the replay moves the scene, and the board only draws it. Positions and facings are
- * free. The grid on the floor marks the meters, a ruler
- * for the eye to judge distances and reaches, and nothing snaps to it.
+ * free. The grid on the floor marks the meters, a ruler for the eye to judge distances and reaches, and
+ * nothing snaps to it.
+ *
+ * The arena is a scene seen by a tilted eye, rendered by {@link BoardView.prepare}; in the tactical view it
+ * is a bare plan, seen by that same eye. Its camera lays the arena on the plane of the ground, in pixels of
+ * the world, and a projection tells where a point of that plane shows. Words, the blows on the units, the
+ * arrows to those out of view and the edges of the room are written over it.
  */
 export class BoardView {
 
@@ -146,8 +112,20 @@ export class BoardView {
     /** What the action hovered would do, drawn over the arena, none when nothing is hovered. */
     public indicators: readonly Indicator[] = []
 
-    /** Is the arena drawn as a plan: no shade, no picture, each body as its disc alone? */
+    /** Is the arena drawn as a plan: no scenery, no picture, each body as its disc? */
     public tactical = false
+
+    /** The look of the ground of the place, for an arena that has none of its own, none for flat colors. */
+    public ground: Visual|null = null
+
+    /** What the players see: what it does not show is neither drawn nor clicked. All shows until updated. */
+    public readonly sight = new BattleSight()
+
+    /** The fog of war laid over the ground, prepared before each frame from what is seen. */
+    public readonly fog = new Fog()
+
+    /** What part of the arena shows, and how close: all of it unless it is too large to read. */
+    public readonly camera = new BoardCamera()
 
     constructor(
         font: BitmapFont, white: Sprite,
@@ -164,35 +142,91 @@ export class BoardView {
 
 
     /**
-     * Fit the arena in a rectangle of the world, with room above it for the sprites of the units against
-     * its top wall: as many whole pixels a meter as fit, centered. Fitting the same rectangle again changes
-     * nothing.
+     * Lay the arena of a battle in a rectangle of the world, as its camera says. That battle is the one drawn
+     * from then on. Fitting the same rectangle again changes nothing the camera did not.
+     *
+     * @param clear - The part of the rectangle nothing lies over, where the chevrons of its edges and the
+     * marks of the units out of view are drawn: all of it by default.
      */
-    public fit(battle: Battle, room: WorldRect): void {
+    public fit(battle: Battle, room: WorldRect, clear: WorldRect = room): void {
+        this.#clear = {
+            left: Math.max(room.left, clear.left), top: Math.max(room.top, clear.top),
+            right: Math.min(room.right, clear.right), bottom: Math.min(room.bottom, clear.bottom),
+        }
         const { width, height } = battle.arena
-        const tall = height + SPRITE_HEADROOM
-        const meter = Math.max(MIN_METER, Math.floor(Math.min(
-            (room.right - room.left) / width, (room.bottom - room.top) / tall,
-        )))
+        const { meter, left, top } = this.camera.layout(battle.arena, room, ARENA_SPREAD)
+        this.#battle = battle
         this.#meter = meter
         this.#size = { width, height }
-        this.#left = Math.round((room.left + room.right - width * meter) / 2)
-        this.#top = Math.round((room.top + room.bottom - tall * meter) / 2 + SPRITE_HEADROOM * meter)
+        this.#left = left
+        this.#top = top
+        this.#room = room
+    }
+
+    /** Free the textures and models of its scene and its fog: they are made again if it is drawn again. */
+    public dispose(): void {
+        this.#arena.dispose()
+        this.fog.dispose()
     }
 
     /** How many pixels a meter takes, as last fitted. */
     public get meter(): number { return this.#meter }
 
-    /** The ground of the arena, its grid, in pixels of the world, as last fitted. */
+    /** The pixels a meter takes once no zoom is on its way: what a picture kept over the arena is made at. */
+    public get settledMeter(): number { return this.camera.settledMeter }
+
+    /** Where the point (0, 0) of the arena shows, in pixels of the world, as last fitted. */
+    public get origin(): Point {
+        return this.#projection.toScreen(this.#left, this.#top)
+    }
+
+    /** The rectangle around the ground of the arena that shows, in pixels of the world, as last fitted. */
     public get terrain(): Area {
-        const { width, height } = this.#size
-        return { x: this.#left, y: this.#top, width: width * this.#meter, height: height * this.#meter }
+        let { left, top, right, bottom } = this.#outline()
+        const room = this.#room
+        if(room){
+            left = Math.max(left, room.left)
+            top = Math.max(top, room.top)
+            right = Math.min(right, room.right)
+            bottom = Math.min(bottom, room.bottom)
+        }
+        return { x: left, y: top, width: right - left, height: bottom - top }
+    }
+
+    /** Does a point of the world show: those of the room do, all before any was fitted. */
+    public shows({ x, y }: Point): boolean {
+        const room = this.#room
+        if(!room) return true
+        return x >= room.left && x <= room.right && y >= room.top && y <= room.bottom
+    }
+
+    /** The point of the plane of the ground that shows at a point of the world. */
+    public groundAt({ x, y }: Point): Point {
+        return this.#projection.toGround(x, y)
+    }
+
+    /** A rectangle of the plane of the ground that shows whole within a rectangle of the world. */
+    public groundWithin({ left, top, right, bottom }: WorldRect): WorldRect {
+        const projection = this.#projection
+        const corners = [
+            projection.toGround(left, top), projection.toGround(right, top),
+            projection.toGround(right, bottom), projection.toGround(left, bottom),
+        ]
+        const [far, farRight, nearRight, near] = corners
+        return {
+            left: Math.max(far.x, near.x), top: far.y,
+            right: Math.min(farRight.x, nearRight.x), bottom: near.y,
+        }
+    }
+
+    /** The unit whose mark on the edge of the room lies under a point of the world, none when none does. */
+    public markAt(x: number, y: number): Unit|null {
+        return this.#edgeMarks().find(mark => Math.hypot(x - mark.x, y - mark.y) <= MARK_REACH)?.unit ?? null
     }
 
     /** Where a unit stands on the ground, in pixels of the world. */
     public positionOf(unit: Unit): Point {
-        const [x, y] = this.#pixels(this.scene.of(unit)?.position ?? unit.position)
-        return { x, y }
+        return this.#screenOf(this.scene.of(unit)?.position ?? unit.position)
     }
 
     /**
@@ -201,37 +235,61 @@ export class BoardView {
      */
     public heartsAnchor(unit: Unit): readonly [number, number] {
         const shown = this.scene.of(unit)
-        const pose = { position: shown?.position ?? unit.position, direction: shown?.direction ?? unit.direction }
-        const [cx, cy] = this.#pixels(pose.position)
+        const pose = {
+            position: shown?.position ?? unit.position, direction: shown?.direction ?? unit.direction,
+        }
+        const at = this.#screenOf(pose.position)
+        const scale = this.#projection.scaleAt(this.#top + pose.position.y * this.#meter)
         const sprite = this.tactical ? null : this.sprites.of(unit.sprite)
         if(sprite){
+            const standing = shown ? this.#standingOf(shown) : null
+            if(standing) return [at.x, standing.bounds.top - 1]
             const look = this.sprites.look(unit.sprite)
             const mode = modeOf(look, unit.hitbox)
-            return [cx, cy - spriteReach(sprite, mode, look, hitboxMetrics(unit.hitbox, pose), this.#view()) - 1]
+            const reach = spriteReach(sprite, mode, look, hitboxMetrics(unit.hitbox, pose), this.#view())
+            return [at.x, at.y - reach * scale - 1]
         }
-        const radius = unit.radius * this.#meter * (unit.vanishing ? 0.75 : 1)
-        return [cx, cy - radius - 1]
+        const radius = unit.radius * this.#meter * (unit.vanishing ? VANISHING_SCALE : 1)
+        return [at.x, at.y - radius * scale - 1]
     }
 
-    /** Where the middle of the top edge of what lies under a unit, its statuses, is, in virtual pixels of the arena. */
+    /** Where the middle of the top edge of what lies under a unit, its statuses, is, in world pixels. */
     public feetAnchor(unit: Unit): readonly [number, number] {
         const [cx, cy] = this.#pixels(this.scene.of(unit)?.position ?? unit.position)
-        return [cx, cy + unit.radius * this.#meter * (unit.vanishing ? 0.75 : 1) + 1]
+        const below = cy + unit.radius * this.#meter * (unit.vanishing ? VANISHING_SCALE : 1) + 1
+        const { x, y } = this.#projection.toScreen(cx, below)
+        return [x, y]
     }
 
     /**
-     * The living unit lying under a point of the world, none when none does: any unit, one that takes no
-     * room and a pillar too. Where several lie there, the body that is hit first wins, the smallest of
-     * them, so what lies under a unit never hides it; a ground covered only by the zone of a unit comes last.
+     * The living unit lying under a point of the world, none when none does. The pictures standing are found
+     * first, the nearest to the eye winning. Else any unit, by the ground it covers: where several lie
+     * there, the body that is hit first wins, the smallest of them, so what lies under a unit never hides it;
+     * a ground covered only by the zone of a unit comes last. None lies under a point that does not show.
      */
     public unitAt(x: number, y: number): Unit|null {
+        if(!this.shows({ x, y })) return null
+        const living = this.scene.living.filter(({ unit }) => this.sight.seen(unit))
+        // THE PICTURES STANDING //
+        let nearest: StandingUnit|null = null
+        for(const shown of living){
+            const standing = this.#standingOf(shown)
+            if(!standing) continue
+            const { left, top, right, bottom } = standing.bounds
+            if(x < left || x > right || y < top || y > bottom) continue
+            if(!nearest || standing.depth >= nearest.depth) nearest = standing
+        }
+        if(nearest) return nearest.shown.unit
+        // THE GROUND //
         const meter = this.#meter
-        const at = new Vector2((x - this.#left) / meter, (y - this.#top) / meter)
+        const ground = this.#projection.toGround(x, y)
+        const at = new Vector2((ground.x - this.#left) / meter, (ground.y - this.#top) / meter)
         let found: Unit|null = null
         let best = Infinity
-        for(const shown of this.scene.living){
+        for(const shown of living){
             const { unit } = shown
-            const onBody = unit.hitbox.gapToDisk(shown, new Disk(1 / meter), { position: at, direction: shown.direction }) <= 0
+            const pose = { position: at, direction: shown.direction }
+            const onBody = unit.hitbox.gapToDisk(shown, new Disk(1 / meter), pose) <= 0
             const onZone = unit.zone !== null && Areas.checkPoint(unit.zone, at)
             if(!onBody && !onZone) continue
             // A body lying on the ground comes after one standing, of the same size.
@@ -244,34 +302,52 @@ export class BoardView {
         return found
     }
 
-    /** Draw the arena and what is shown over it. */
-    public draw(painter: Painter, battle: Battle): void {
-        // Pushed, so the tint left by the last unit does not color whatever the frame draws next.
+    /**
+     * Render the scene of the arena into its texture, before anything of the frame is drawn.
+     *
+     * @param painter - One with no transform and no clip, given back its target.
+     */
+    public prepare(painter: Painter): void {
+        const battle = this.#battle
+        const room = this.#room
+        if(!battle || !room) return
+        const shape = battle.arena.shape ?? this.#boxOf(battle.arena.width, battle.arena.height)
+        if(!shape) return
+        const showing = this.#showing()
         painter.push()
         // The shapes are cut from the white of the font texture, so they batch with the letters.
         painter.setWhitePixel(this.#white)
-        this.#drawFloor(painter, battle)
-        this.#drawHazards(painter)
-        // The shades and the hitboxes lie under the sprites, which stand on them.
-        const { width, height } = battle.arena
-        const standing = drawOrder(this.scene.living)
-        painter.push()
-        painter.clip(this.#left, this.#top, width * this.#meter, height * this.#meter)
-        painter.setBlend("alpha")
-        for(const shown of standing) this.#drawBody(painter, shown)
-        this.#drawTethers(painter)
+        this.#arena.render(painter, {
+            shape, room,
+            scenery: !this.tactical,
+            look: battle.arena.look ?? this.ground,
+            meter: this.#meter, left: this.#left, top: this.#top,
+            projection: this.#projection,
+            sprites: this.sprites,
+            standing: showing.flatMap(shown => this.#standingOf(shown) ?? []),
+            isLit: each => this.#isLit(each.shown.unit),
+            drawMarks: marks => this.#drawGround(marks, battle, showing),
+            drawPreviews: layer => this.#drawPreviews(layer, battle),
+        })
         painter.pop()
-        for(const shown of standing) this.#drawUnit(painter, shown)
-        // What is shown over the arena stays in it: a reach wider than the room is cut at its walls.
-        painter.clip(this.#left, this.#top, width * this.#meter, height * this.#meter)
-        painter.setBlend("alpha")
-        for(const strike of this.scene.strikes) this.#drawStrike(painter, strike)
-        for(const impact of this.scene.impacts) this.#drawImpact(painter, impact)
-        painter.setBlend("alpha")
-        for(const shown of this.scene.indicators) this.#drawIndicator(painter, shown, 1)
-        for(const indicator of this.indicators) this.#drawIndicator(painter, indicator, 1)
-        this.#drawNotice(painter)
-        painter.setBlend("cutout")
+    }
+
+    /** Draw the arena of the battle last fitted and what is shown over it, nothing before any was. */
+    public draw(painter: Painter): void {
+        const battle = this.#battle
+        if(!battle) return
+        // Pushed, so the tint left by the last unit does not color whatever the frame draws next.
+        painter.push()
+        painter.setWhitePixel(this.#white)
+        const room = this.#room
+        // An arena may reach past its room, where nothing of it shows.
+        if(room){
+            painter.clip(room.left, room.top, room.right - room.left, room.bottom - room.top)
+        }
+        if(room) this.#arena.draw(painter, room)
+        this.#drawOver(painter, this.#showing())
+        this.#drawScrollEdges(painter)
+        this.#drawEdgeMarks(painter)
         painter.pop()
     }
 
@@ -279,218 +355,329 @@ export class BoardView {
     readonly #text: TextLayout
     readonly #white: Sprite
     readonly #faded = new Color()
+    readonly #arena = new ArenaScene()
+
+    /** The battle the arena was last fitted to, none before it was. */
+    #battle: Battle|null = null
+
+    /** The shapes of the plain arenas drawn, by size. */
+    readonly #boxes = new Map<string, ArenaShape|null>()
 
     /** How many pixels a meter takes. */
     #meter = MIN_METER
 
-    /** Where the top left corner of the arena lies, in pixels of the world. */
+    /** Where the top left corner of the arena lies on the plane of the ground, in pixels of the world. */
     #left = 0
     #top = 0
 
     /** The size of the arena fitted, in meters. */
     #size = { width: 0, height: 0 }
 
+    /** The rectangle the arena was last fitted in, none before. */
+    #room: WorldRect|null = null
+
+    /** The part of that rectangle nothing lies over, none before. */
+    #clear: WorldRect|null = null
+
+    /** How the ground shows: straight down before any room was fitted. */
+    get #projection(): ArenaProjection {
+        const room = this.#room
+        if(!room) return ArenaProjection.flat({ left: 0, top: 0, right: 0, bottom: 0 })
+        return ArenaProjection.tilted(room)
+    }
+
+    /** The rectangle of the world around the box of the arena as it shows. */
+    #outline(): WorldRect {
+        const { width, height } = this.#size
+        const projection = this.#projection
+        const right = this.#left + width * this.#meter
+        const bottom = this.#top + height * this.#meter
+        const corners = [
+            projection.toScreen(this.#left, this.#top), projection.toScreen(right, this.#top),
+            projection.toScreen(right, bottom), projection.toScreen(this.#left, bottom),
+        ]
+        const across = corners.map(corner => corner.x)
+        const down = corners.map(corner => corner.y)
+        return {
+            left: Math.min(...across), top: Math.min(...down),
+            right: Math.max(...across), bottom: Math.max(...down),
+        }
+    }
+
+    /** The units of the scene that show, as seen: faded as one goes out of sight, lit as it comes back. */
+    #showing(): SceneUnit[] {
+        return this.scene.living.map(shown => {
+            const opacity = this.sight.opacity(shown.unit) * shown.opacity
+            const flash = Math.max(shown.flash, this.sight.flash(shown.unit))
+            return opacity === shown.opacity && flash === shown.flash ? shown : { ...shown, opacity, flash }
+        }).filter(shown => shown.opacity > 0)
+    }
+
+    /** A unit as it stands in the scene, none for one lying on the ground, and in the tactical view. */
+    #standingOf(shown: SceneUnit): StandingUnit|null {
+        if(this.tactical) return null
+        return standingUnit(shown, this.sprites, {
+            meter: this.#meter, left: this.#left, top: this.#top, projection: this.#projection,
+        })
+    }
+
     /**
-     * What lies under a unit: its shade, then its hitbox, the exact shape it is hit and clicked by, seen through,
-     * in the color of the unit, white for what has no team, and the arrow of where it faces. It is lit while the
-     * unit is planned, acting or hovered. A body that takes no room has its hitbox too: it is what is clicked.
+     * What lies on the ground, flat on its plane: the grid, the hazards, the fog, the shades and hitboxes,
+     * the ties, the pictures lying there and the blows.
      */
-    #drawBody(painter: Painter, shown: SceneUnit): void {
-        const { unit } = shown
-        const lit = this.#isLit(unit)
-        const hitbox = this.#hitboxOf(unit)
-        this.#drawShade(painter, shown, hitbox)
+    #drawGround(painter: Painter, battle: Battle, showing: readonly SceneUnit[]): void {
+        const context = this.#markContext()
         painter.setBlend("alpha")
-        const { r, g, b } = unit.targetable ? colorOf(unit) : NEUTRAL
-        const bare = this.tactical || !this.sprites.of(unit.sprite)
-        const fill = lit ? LIT_FILL : bare ? BARE_FILL : HITBOX_FILL
-        const corners = this.#cornersOf(shown, hitbox)
-        painter.setTint(this.#faded.set(r, g, b, fill * shown.opacity))
-        painter.polygon(corners)
-        painter.setTint(this.#faded.set(r, g, b, (lit ? LIT_EDGE : HITBOX_EDGE) * shown.opacity))
-        painter.multiLine(corners, lit ? LIT_THICKNESS : 1, true)
-        if(!unit.targetable) return
-        // ARROW //
-        const [cx, cy] = this.#pixels(shown.position)
-        const ahead = shown.direction
-        const side = ahead.right
-        const half = Math.SQRT1_2
-        const right = this.#supportOf(corners, cx, cy, (ahead.x + side.x) * half, (ahead.y + side.y) * half)
-        const left = this.#supportOf(corners, cx, cy, (ahead.x - side.x) * half, (ahead.y - side.y) * half)
-        const along = (right.reach + left.reach + 2 * ARROW_GAP) * half
-        const across = (right.reach - left.reach) * half
-        const nx = (ahead.x + side.x) * half
-        const ny = (ahead.y + side.y) * half
-        const mx = (ahead.x - side.x) * half
-        const my = (ahead.y - side.y) * half
-        painter.multiLine([
-            { x: right.x + nx * ARROW_GAP, y: right.y + ny * ARROW_GAP },
-            { x: cx + ahead.x * along + side.x * across, y: cy + ahead.y * along + side.y * across },
-            { x: left.x + mx * ARROW_GAP, y: left.y + my * ARROW_GAP },
-        ], (lit ? LIT_THICKNESS : 1) + ARROW_THICKER)
-    }
-
-    /**
-     * The corner of an outline that stands farthest along a direction, a unit long, from a point, with how
-     * far along it lies: where a line across that direction touches the shape.
-     */
-    #supportOf(
-        corners: readonly { x: number, y: number }[], cx: number, cy: number, dx: number, dy: number,
-    ): { x: number, y: number, reach: number } {
-        let best = { x: cx, y: cy, reach: -Infinity }
-        for(const corner of corners){
-            const reach = (corner.x - cx) * dx + (corner.y - cy) * dy
-            if(reach > best.reach) best = { x: corner.x, y: corner.y, reach }
-        }
-        return best
-    }
-
-    /** The hitbox of a unit as the board shows it: a clone is drawn smaller than it is. */
-    #hitboxOf(unit: Unit): Hitbox {
-        return unit.vanishing ? unit.hitbox.scaled(VANISHING_SCALE) : unit.hitbox
-    }
-
-    /**
-     * The ties between units, from one to the other where the scene has them: the picture of the tie stretched,
-     * a plain line in its color while it has none, under the sprites.
-     */
-    #drawTethers(painter: Painter): void {
-        for(const { from, to, visual } of this.scene.tethers){
-            const a = this.scene.of(from)
-            const b = this.scene.of(to)
-            if(!a?.alive || !b?.alive) continue
-            const [ax, ay] = this.#pixels(a.position)
-            const [bx, by] = this.#pixels(b.position)
-            painter.setTint(this.#coloredBy(visual, 1))
-            const rope = this.sprites.tether(visual)
-            if(rope) rope.draw(painter, { x: ax, y: ay }, { x: bx, y: by }, TETHER_THICKNESS * this.#meter)
-            else painter.multiLine([{ x: ax, y: ay }, { x: bx, y: by }], Math.max(1, TETHER_THICKNESS * this.#meter / 3), false)
-        }
-    }
-
-    #drawFloor(painter: Painter, battle: Battle): void {
-        const { width, height } = battle.arena
-        const meter = this.#meter
-        // No floor of its own: the paper under the arena shows, the grid lying on it.
-        painter.setTint(GRID)
-        // The lines of the grid have the picture of the paths of the map of the journey, when loaded.
-        const rope = this.sprites.rope
-        const line = (ax: number, ay: number, bx: number, by: number): void => {
-            if(rope) rope.draw(painter, { x: ax, y: ay }, { x: bx, y: by }, GRID_THICKNESS)
-            else painter.rect(Math.min(ax, bx), Math.min(ay, by), Math.max(1, bx - ax), Math.max(1, by - ay))
-        }
-        const right = this.#left + width * meter
-        const bottom = this.#top + height * meter
-        for(let x = 1; x < width; x++) line(this.#left + x * meter, this.#top, this.#left + x * meter, bottom)
-        for(let y = 1; y < height; y++) line(this.#left, this.#top + y * meter, right, this.#top + y * meter)
-    }
-
-    /**
-     * The darker spot under a body: the rectangle around its hitbox, turned the way it faces, with a margin
-     * of a few centimeters more on every side, the picture stretched over it.
-     */
-    #drawShade(painter: Painter, shown: SceneUnit, hitbox: Hitbox): void {
-        const shade = this.sprites.shade
-        if(!shade || this.tactical) return
-        const [length, width] = hitbox.extent
-        const [cx, cy] = this.#pixels(shown.position)
+        drawGrid(painter, battle, context)
+        drawHazards(painter, showing, context)
+        // Over the ground, under whoever stands on it.
         painter.setBlend("alpha")
-        painter.setTint(this.#faded.set(1, 1, 1, shown.opacity))
-        painter.push()
-        painter.translate(Math.round(cx), Math.round(cy))
-        painter.rotate(Math.atan2(shown.direction.y, shown.direction.x))
-        painter.scale(
-            (length + 2 * SHADE_MARGIN) * this.#meter / shade.width,
-            (width + 2 * SHADE_MARGIN) * this.#meter / shade.height,
-        )
-        // The picture is faint: drawn twice, it darkens the paper enough to tell where a thing stands.
-        painter.sprite(shade, -shade.width / 2, -shade.height / 2)
-        painter.sprite(shade, -shade.width / 2, -shade.height / 2)
+        this.fog.draw(painter, this.#left, this.#top, this.#meter)
+        painter.setBlend("cutout")
+        if(this.tactical) drawOutline(painter, battle, context)
+        drawHoleEdges(painter, battle, context)
+        // THE SHADES AND THE HITBOXES, UNDER THE PICTURES //
+        const ordered = drawOrder(showing)
+        this.#clipToArena(painter, battle)
+        for(const shown of ordered) drawBody(painter, shown, context)
+        drawTethers(painter, shown => this.sight.seen(shown.unit), context)
         painter.pop()
+        if(!this.tactical){
+            for(const shown of ordered){
+                const { sprite } = shown.unit
+                if(this.sprites.of(sprite) && !stands(shown, this.sprites.look(sprite))){
+                    drawLyingUnit(painter, shown, context)
+                }
+            }
+        }
+        // THE BLOWS STAY IN THE ARENA: A REACH WIDER THAN IT IS CUT AT ITS WALLS //
+        this.#clipToArena(painter, battle)
+        for(const strike of this.scene.strikes) drawStrike(painter, strike, context)
+        painter.setBlend("cutout")
+        painter.pop()
+    }
+
+    /** What is previewed, flat on the plane of the ground: the sight, the indicators, the notice ring. */
+    #drawPreviews(painter: Painter, battle: Battle): void {
+        const context = this.#markContext()
+        // WHAT IS SHOWN OVER THE ARENA STAYS IN IT: A REACH WIDER THAN IT IS CUT AT ITS WALLS //
+        this.#clipToArena(painter, battle)
+        const unit = this.highlighted
+        const field = unit ? this.sight.fieldOf(unit) : undefined
+        const eye = unit ? this.scene.sight?.of(unit) : undefined
+        if(field && eye) drawField(painter, field, eye.sightAngle >= 360, context)
+        for(const indicator of this.scene.indicators) drawIndicator(painter, indicator, context)
+        for(const indicator of this.indicators) drawIndicator(painter, indicator, context)
+        const noticed = this.#noticed()
+        if(noticed) drawNoticeRing(painter, noticed.shown, context)
+        painter.setBlend("cutout")
+        painter.pop()
+    }
+
+    /** What the marks of the ground are drawn with. */
+    #markContext(): MarkContext {
+        return {
+            scene: this.scene, sprites: this.sprites, meter: this.#meter, left: this.#left, top: this.#top,
+            tactical: this.tactical, view: this.#view(), isLit: unit => this.#isLit(unit),
+        }
+    }
+
+    /** Push a state of the painter that blends and cuts at the walls of the arena, to be popped after. */
+    #clipToArena(painter: Painter, battle: Battle): void {
+        const { width, height } = battle.arena
+        painter.push()
+        painter.clip(this.#left, this.#top, width * this.#meter, height * this.#meter)
+        painter.setBlend("alpha")
+    }
+
+    /** What is over the arena, upright:the blows on the units, the words, the initials for no picture. */
+    #drawOver(painter: Painter, showing: readonly SceneUnit[]): void {
+        painter.setBlend("alpha")
+        for(const impact of this.scene.impacts){
+            if(this.sight.seen(impact.unit)) this.#drawImpact(painter, impact)
+        }
+        if(!this.tactical){
+            painter.setBlend("cutout")
+            painter.setTint(INK)
+            for(const { unit, position } of showing){
+                if(unit.zone || this.sprites.of(unit.sprite)) continue
+                const { x, y } = this.#screenOf(position)
+                this.#text.draw(painter, unit.name.slice(0, 1), Math.round(x) - 1, Math.round(y) - 4)
+            }
+        }
+        painter.setBlend("alpha")
+        for(const indicator of [...this.scene.indicators, ...this.indicators]){
+            if(indicator.kind !== "label") continue
+            const { r, g, b, a } = indicator.color
+            painter.setTint(this.#faded.set(r, g, b, a))
+            const { x, y } = this.#screenOf(indicator.at)
+            const left = Math.round(x - this.#text.widthOf(indicator.text) / 2)
+            this.#text.draw(painter, indicator.text, left, Math.round(y - LABEL_HALF_HEIGHT))
+        }
+        const noticed = this.#noticed()
+        if(noticed){
+            const { shown, word } = noticed
+            const { x, y } = this.#screenOf(shown.position)
+            const radius = shown.unit.radius * this.#meter + 2
+            const left = Math.round(x - this.#text.widthOf(word) / 2)
+            painter.setTint(NOTICE_EDGE)
+            this.#text.draw(painter, word, left, Math.round(y - radius - 2 * LABEL_HALF_HEIGHT - 2))
+        }
+        painter.setBlend("cutout")
+    }
+
+    /** What is about to act, and the word said of it, none when nothing seen is. */
+    #noticed(): { shown: SceneUnit, word: string }|null {
+        const notice = this.scene.notice
+        const shown = notice ? this.scene.of(notice.unit) : undefined
+        if(!notice || !shown || !this.sight.seen(notice.unit)) return null
+        return { shown, word: notice.word }
+    }
+
+    /** The picture of an impact on a unit it landed on, facing the eye, at the height of its body. */
+    #drawImpact(painter: Painter, impact: PlayedImpact): void {
+        const { shown } = impact
+        const { at: landed, forward, scale, share } = impact
+        const drawing = impactDrawing(shown.animation, landed, forward, scale, shown.sprite, share)
+        const projection = this.#projection
+        // The bodies of the plan lie flat, so do the blows on them.
+        const raised = this.tactical ? 0 : impact.unit.radius * this.#meter
+        const base = this.#top + impact.at.y * this.#meter
+        drawFx(painter, shown, drawing, {
+            meter: this.#meter * projection.scaleAt(base, raised),
+            pixels: point => {
+                const [x, y] = this.#pixels(point)
+                const at = projection.toScreen(x, y, raised)
+                return [at.x, at.y]
+            },
+        })
+    }
+
+    /**
+     * Where the units that show to the players, may be aimed at and stand out of the room are pointed at: a
+     * mark on the edge of what is clear of the room, and the way it points.
+     */
+    #edgeMarks(): { unit: Unit, x: number, y: number, way: Vector2 }[] {
+        const room = this.#clear
+        if(!room) return []
+        return this.scene.living.flatMap(({ unit }) => {
+            if(!unit.targetable || !this.sight.seen(unit)) return []
+            const at = this.positionOf(unit)
+            if(this.shows(at)) return []
+            const x = Math.min(room.right - MARK_INSET, Math.max(room.left + MARK_INSET, at.x))
+            const y = Math.min(room.bottom - MARK_INSET, Math.max(room.top + MARK_INSET, at.y))
+            const way = new Vector2(at.x - x, at.y - y).normalized ?? Vector2.UP
+            return [{ unit, x, y, way }]
+        })
+    }
+
+    /** Draw an arrow of the color of its team for each mark of the edge, over a darker one. */
+    #drawEdgeMarks(painter: Painter): void {
+        painter.setBlend("alpha")
+        for(const { unit, x, y, way } of this.#edgeMarks()){
+            const arrow = (size: number): void => {
+                const side = way.right.times(size)
+                const back = way.times(-size)
+                painter.triangle(
+                    x + way.x * size, y + way.y * size,
+                    x + back.x + side.x, y + back.y + side.y,
+                    x + back.x - side.x, y + back.y - side.y,
+                )
+            }
+            painter.setTint(INK)
+            arrow(MARK_SIZE + 1.5)
+            const { r, g, b } = colorOf(unit)
+            painter.setTint(this.#faded.set(r, g, b, 1))
+            arrow(MARK_SIZE)
+        }
         painter.setBlend("cutout")
     }
 
     /**
-     * The bodies lying on the ground, under those standing: each as its picture, or as a dot of the color its
-     * visual gives where it has none.
+     * The view may be moved toward a side the arena goes on past. Past the room, a shadow lies along its
+     * edge, darker toward it, under whatever lies over the room. Past what is clear of the room, a chevron in
+     * the middle of that edge points out.
      */
-    #drawHazards(painter: Painter): void {
-        for(const shown of this.scene.living){
-            const { unit, position } = shown
-            if(!unit.zone) continue
-            const [x, y] = this.#pixels(position)
-            if(this.tactical){
-                painter.setBlend("alpha")
-                painter.setTint(TACTICAL_MARK)
-                painter.circle(x, y, Math.max(3, unit.radius * this.#meter))
-                painter.setBlend("cutout")
-                continue
-            }
-            const sprite = this.sprites.of(unit.sprite)
-            if(!sprite){
-                const [r, g, b] = unit.sprite.color
-                this.#drawShade(painter, shown, unit.hitbox)
-                painter.setBlend("alpha")
-                painter.setTint(this.#faded.set(r, g, b, 1))
-                painter.circle(x, y, 3)
-                painter.setBlend("cutout")
-                continue
-            }
-            this.#drawShade(painter, shown, unit.hitbox)
-            painter.setBlend("alpha")
-            painter.setTint(this.#coloredBy(unit.sprite, 1))
-            const scale = this.#spriteScale(1)
-            painter.push()
-            const left = Math.round(x - sprite.width * scale / 2)
-            painter.translate(left, Math.round(y + (FEET_DROP - sprite.height) * scale))
-            painter.scale(scale, scale)
-            painter.sprite(sprite, 0, 0)
-            painter.pop()
-            painter.setBlend("cutout")
-        }
-    }
-
-    #drawUnit(painter: Painter, shown: SceneUnit): void {
-        // In the tactical view the hitbox under it is all there is of a unit.
-        if(this.tactical) return
-        const { unit } = shown
-        const [cx, cy] = this.#pixels(shown.position)
-        const sprite = this.sprites.of(unit.sprite)
-        if(sprite){
-            this.#drawSprite(painter, shown, sprite)
-            return
-        }
-        painter.setTint(INK)
-        this.#text.draw(painter, unit.name.slice(0, 1), Math.round(cx) - 1, Math.round(cy) - 4)
-    }
-
-    /** A unit as its sprite, drawn over its hitbox the way its look says, mirrored where it faces left, fading as it blinks. */
-    #drawSprite(painter: Painter, shown: SceneUnit, sprite: Sprite): void {
-        const { unit } = shown
-        const look = this.sprites.look(unit.sprite)
+    #drawScrollEdges(painter: Painter): void {
+        const room = this.#room
+        const clear = this.#clear
+        if(!room || !clear) return
         painter.setBlend("alpha")
-        const mode = modeOf(look, unit.hitbox)
-        const metrics = hitboxMetrics(unit.hitbox, { position: shown.position.plus(shown.offset), direction: shown.direction })
-        if(this.#isLit(unit)){
-            painter.setColorMode("mask")
-            painter.setTint(this.#faded.set(1, 1, 1, shown.opacity))
-            for(const [dx, dy] of AROUND){
-                painter.push()
-                painter.translate(dx, dy)
-                drawSprite(painter, sprite, mode, look, metrics, this.#view())
-                painter.pop()
+        const arena = this.#outline()
+        const past = (rect: WorldRect) => ({
+            left: arena.left < rect.left, top: arena.top < rect.top,
+            right: arena.right > rect.right, bottom: arena.bottom > rect.bottom,
+        })
+        // SHADOWS //
+        const shaded = past(room)
+        const { left, top, right, bottom } = room
+        for(const { shown, way } of [
+            { shown: shaded.left, way: Vector2.LEFT },
+            { shown: shaded.right, way: Vector2.RIGHT },
+            { shown: shaded.top, way: Vector2.UP },
+            { shown: shaded.bottom, way: Vector2.DOWN },
+        ]){
+            if(!shown) continue
+            for(let band = 0; band < SHADOW_BANDS; band++){
+                const { r, g, b, a } = SCROLL_SHADOW
+                painter.setTint(this.#faded.set(r, g, b, a * (1 - band / SHADOW_BANDS)))
+                const near = band * SHADOW_BAND
+                if(way.x !== 0){
+                    const from = way.x < 0 ? left + near : right - near - SHADOW_BAND
+                    painter.rect(from, top, SHADOW_BAND, bottom - top)
+                } else {
+                    const from = way.y < 0 ? top + near : bottom - near - SHADOW_BAND
+                    painter.rect(left, from, right - left, SHADOW_BAND)
+                }
             }
-            painter.setColorMode("modulate")
         }
-        painter.setTint(this.#coloredBy(unit.sprite, shown.opacity))
-        drawSprite(painter, sprite, mode, look, metrics, this.#view())
-        if(shown.flash > 0){
-            painter.setColorMode("mask")
-            painter.setTint(this.#faded.set(1, 1, 1, FLASH_ALPHA * shown.flash * shown.opacity))
-            drawSprite(painter, sprite, mode, look, metrics, this.#view())
-            painter.setColorMode("modulate")
+        // CHEVRONS //
+        const pointed = past(clear)
+        const across = (clear.left + clear.right) / 2
+        const down = (clear.top + clear.bottom) / 2
+        for(const { shown, way, x, y } of [
+            { shown: pointed.left, way: Vector2.LEFT, x: clear.left, y: down },
+            { shown: pointed.right, way: Vector2.RIGHT, x: clear.right, y: down },
+            { shown: pointed.top, way: Vector2.UP, x: across, y: clear.top },
+            { shown: pointed.bottom, way: Vector2.DOWN, x: across, y: clear.bottom },
+        ]){
+            if(!shown) continue
+            const cx = x - way.x * CHEVRON_INSET
+            const cy = y - way.y * CHEVRON_INSET
+            const side = way.right.times(CHEVRON_SIZE)
+            const half = way.times(CHEVRON_SIZE / 2)
+            const points = [
+                { x: cx - half.x + side.x, y: cy - half.y + side.y },
+                { x: cx + half.x, y: cy + half.y },
+                { x: cx - half.x - side.x, y: cy - half.y - side.y },
+            ]
+            painter.setTint(INK)
+            painter.multiLine(points, CHEVRON_THICKNESS + 2)
+            painter.setTint(CHEVRON)
+            painter.multiLine(points, CHEVRON_THICKNESS)
         }
         painter.setBlend("cutout")
+    }
+
+    /**
+     * The shape of a plain arena, its box, kept by size so its grid is bent once; none for a box no shape
+     * holds.
+     */
+    #boxOf(width: number, height: number): ArenaShape|null {
+        const key = `${width}×${height}`
+        let box = this.#boxes.get(key)
+        if(box === undefined){
+            const corners = [
+                new Vector2(0, 0), new Vector2(width, 0), new Vector2(width, height), new Vector2(0, height),
+            ]
+            try {
+                box = new ArenaShape({ points: corners.map(at => ({ at })) })
+            } catch{
+                box = null
+            }
+            this.#boxes.set(key, box)
+        }
+        return box
     }
 
     /** Is a unit planned, acting or hovered: lit, its hitbox and its sprite outlined? */
@@ -498,148 +685,19 @@ export class BoardView {
         return unit === this.chosen || unit === this.acting || unit === this.highlighted
     }
 
-    /** Where the arena lies on the screen, for the pictures to be drawn in it. */
+    /** Where the arena lies on the plane of the ground, for the pictures to be drawn on it. */
     #view(): SpriteView {
         return { meter: this.#meter, pixels: point => this.#pixels(point) }
     }
 
-    /** The corners of the outline of a body, in virtual pixels of the arena. */
-    #cornersOf(shown: SceneUnit, hitbox: Hitbox = shown.unit.hitbox): { x: number, y: number }[] {
-        return hitbox.outline(shown).map(point => {
-            const [x, y] = this.#pixels(point)
-            return { x, y }
-        })
+    /** Where a point of the arena shows, in pixels of the world. */
+    #screenOf(point: Vector2): Point {
+        const [x, y] = this.#pixels(point)
+        return this.#projection.toScreen(x, y)
     }
 
-    /** How large a sprite is drawn for a body of a size: it follows the body as the arena shows it. */
-    #spriteScale(size: number): number {
-        return size * this.#meter / SPRITE_METER
-    }
-
-    /** The tint to draw the picture of a visual with: its coloration multiplies it here, none leaves it as it is. */
-    #coloredBy(visual: Visual|null, opacity: number): Color {
-        const [r, g, b] = visual?.coloration ?? [1, 1, 1]
-        return this.#faded.set(r, g, b, opacity)
-    }
-
-    /** Light up what is about to act: a ring around its unit, and its word over it. */
-    #drawNotice(painter: Painter): void {
-        const notice = this.scene.notice
-        const shown = notice ? this.scene.of(notice.unit) : undefined
-        if(!notice || !shown) return
-        const [cx, cy] = this.#pixels(shown.position)
-        const radius = shown.unit.radius * this.#meter + 2
-        const edge = Array.from({ length: HITBOX_SIDES }, (_, side) => {
-            const angle = side / HITBOX_SIDES * 2 * Math.PI
-            return { x: cx + Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius }
-        })
-        painter.setTint(NOTICED)
-        painter.multiLine(edge, 1, true)
-        const left = Math.round(cx - this.#text.widthOf(notice.word) / 2)
-        this.#text.draw(painter, notice.word, left, Math.round(cy - radius - 2 * LABEL_HALF_HEIGHT - 2))
-    }
-
-    /** Draw an indicator in its color, its opacity scaled by how much of it is left. */
-    #drawIndicator(painter: Painter, indicator: Indicator, opacity: number): void {
-        const { r, g, b, a } = indicator.color
-        painter.setTint(this.#faded.set(r, g, b, a * opacity))
-        switch(indicator.kind){
-            case "polygon":
-                this.#fillPolygon(painter, indicator.points)
-                break
-            case "arrow":
-                const points = indicator.points.map(point => this.#pixels(point))
-                drawArrow(painter, points, indicator.width * this.#meter)
-                break
-            case "label": {
-                const [x, y] = this.#pixels(indicator.at)
-                const left = Math.round(x - this.#text.widthOf(indicator.text) / 2)
-                this.#text.draw(painter, indicator.text, left, Math.round(y - LABEL_HALF_HEIGHT))
-                break
-            }
-            default:
-                break
-        }
-    }
-
-    /** A blow: its area, filled and fading out as it goes, where no picture of it is played. */
-    #drawStrike(painter: Painter, strike: PlayedStrike): void {
-        const { shown } = strike
-        const drawings = shown.kind === "sprite"
-            ? strikeDrawings(shown.animation, strike.placement, shown.sprite, strike.share, strike.seed)
-            : null
-        if(shown.kind === "sprite" && drawings){
-            for(const drawing of drawings) this.#drawFx(painter, shown, drawing)
-            return
-        }
-        painter.setTint(this.#faded.set(1, 1, 1, STRIKE_ALPHA * (1 - strike.share)))
-        this.#fillPolygon(painter, strike.area)
-    }
-
-    /** The picture of an impact on a unit it landed on. */
-    #drawImpact(painter: Painter, impact: PlayedImpact): void {
-        const { shown } = impact
-        const drawing = impactDrawing(shown.animation, impact.at, impact.forward, impact.scale, shown.sprite, impact.share)
-        this.#drawFx(painter, shown, drawing)
-    }
-
-    /**
-     * One drawing of a blow: the frame of its picture, held by its pixel, turned and stretched to its size. A
-     * coloration gives the picture its hue: its light and saturation stay, so what is white stays white.
-     */
-    #drawFx(painter: Painter, shown: SpriteFx, drawing: FxDrawing): void {
-        const { sprite, animation, coloration } = shown
-        const frame = frameSprite(sprite, animation.frames, drawing.frame)
-        const [lengthPixels, widthPixels] = [animation.length ?? frame.width, animation.width ?? frame.height]
-        const [anchorX, anchorY] = anchorOf(animation, frame)
-        const [x, y] = this.#pixels(new Vector2(drawing.x, drawing.y))
-        painter.push()
-        painter.setBlend(animation.blend)
-        const [r, g, b] = coloration ?? [1, 1, 1]
-        painter.setTint(this.#faded.set(r, g, b, drawing.alpha))
-        if(coloration) painter.setColorMode("hue")
-        painter.translate(x, y)
-        painter.rotate(drawing.angle)
-        painter.scale(drawing.length * this.#meter / lengthPixels, drawing.width * this.#meter / widthPixels)
-        painter.sprite(frame, -anchorX, -anchorY)
-        painter.pop()
-    }
-
-    /** Fill a polygon of the arena its first point sees whole, as a fan of triangles from that point. */
-    #fillPolygon(painter: Painter, points: readonly Vector2[]): void {
-        const pixels = points.map(point => this.#pixels(point))
-        const [first] = pixels
-        if(!first) return
-        for(let i = 1; i + 1 < pixels.length; i++){
-            const [bx, by] = pixels[i]
-            const [cx, cy] = pixels[i + 1]
-            painter.triangle(first[0], first[1], bx, by, cx, cy)
-        }
-    }
-
-    /** A point of the arena, in pixels of the world. */
+    /** A point of the arena on the plane of the ground, in pixels of the world. */
     #pixels(point: Vector2): [number, number] {
         return [this.#left + point.x * this.#meter, this.#top + point.y * this.#meter]
     }
-}
-
-/** Draw a line through points, a head at the last one pointing the way of the last stretch. */
-function drawArrow(painter: Painter, points: readonly [number, number][], width: number): void {
-    if(points.length < 2) return
-    const thickness = Math.max(1, width)
-    const [tx, ty] = points[points.length - 1]
-    const [px, py] = points[points.length - 2]
-    const length = Math.hypot(tx - px, ty - py)
-    if(length === 0) return
-    const ux = (tx - px) / length
-    const uy = (ty - py) / length
-    // The head never longer than the last stretch, so a short move still points the right way.
-    const head = Math.min(length, Math.max(ARROW_HEAD, thickness * 3))
-    const backX = tx - ux * head
-    const backY = ty - uy * head
-    // The line stops at the back of the head, so it does not poke through the tip.
-    const line = [...points.slice(0, -1), [backX, backY] as const].map(([x, y]) => ({ x, y }))
-    painter.multiLine(line, thickness)
-    const half = head * 0.6
-    painter.triangle(tx, ty, backX - uy * half, backY + ux * half, backX + uy * half, backY - ux * half)
 }

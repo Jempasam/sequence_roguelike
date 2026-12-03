@@ -87,6 +87,153 @@ describe("SoundPlayer, delay", () => {
     })
 })
 
+describe("SoundPlayer, loop", () => {
+    test("a sound looped → played looping, until its voice is stopped", async() => {
+        const { player, audio } = playerOf()
+        const voice = player.loop("effects", "mecard/sounds/pop.wav")
+        await settle()
+        expect(audio.played).toHaveLength(1)
+        expect(audio.played[0].loop).toBe(true)
+        expect(audio.played[0].stopped).toBe(false)
+        voice.stop()
+        expect(audio.played[0].stopped).toBe(true)
+    })
+
+    test("a voice stopped twice → the speakers are told once", async() => {
+        const { player, audio } = playerOf()
+        const voice = player.loop("effects", "mecard/sounds/pop.wav")
+        await settle()
+        voice.stop()
+        voice.stop()
+        expect(audio.played).toHaveLength(1)
+        expect(audio.played[0].stopped).toBe(true)
+    })
+
+    test("a voice stopped before its sound is loaded → never heard", async() => {
+        const { player, audio } = playerOf()
+        const voice = player.loop("effects", "mecard/sounds/pop.wav")
+        voice.stop()
+        await settle()
+        expect(audio.played).toEqual([])
+    })
+
+    test("a voice stopped while it waits → never heard, and nothing waits for it", async() => {
+        const { player, audio, timer } = timedPlayerOf()
+        const voice = player.loop("effects", "mecard/sounds/pop.wav", { delay: 2000 })
+        voice.stop()
+        timer.advance(5000)
+        await settle()
+        expect(audio.played).toEqual([])
+        expect(timer.pending).toBe(0)
+    })
+
+    test("the player disposed → what loops is stopped", async() => {
+        const { player, audio } = playerOf()
+        player.loop("effects", "mecard/sounds/pop.wav")
+        player.loop("effects", "mecard/sounds/top.wav")
+        await settle()
+        player.dispose()
+        expect(audio.played.map(played => played.stopped)).toEqual([true, true])
+    })
+
+    test("a loop asked of a player disposed → never heard", async() => {
+        const { player, audio } = playerOf()
+        player.dispose()
+        player.loop("effects", "mecard/sounds/pop.wav")
+        await settle()
+        expect(audio.played).toEqual([])
+    })
+
+    test("a sound played once → it does not loop", async() => {
+        const { player, audio } = playerOf()
+        player.play("effects", "mecard/sounds/pop.wav")
+        await settle()
+        expect(audio.played[0].loop).toBe(false)
+    })
+})
+
+describe("SoundPlayer, suspended loops", () => {
+    test("loops suspended → their voices stopped, a sound played once left alone", async() => {
+        const { player, audio } = playerOf()
+        player.loop("effects", "mecard/sounds/pop.wav")
+        player.play("effects", "mecard/sounds/top.wav")
+        await settle()
+        player.suspendLoops()
+        expect(audio.played.map(played => played.stopped)).toEqual([true, false])
+    })
+
+    test("loops resumed → played looping again", async() => {
+        const { player, audio } = playerOf()
+        player.loop("effects", "mecard/sounds/pop.wav")
+        await settle()
+        player.suspendLoops()
+        player.resumeLoops()
+        expect(audio.played.map(played => [played.id, played.loop, played.stopped]))
+            .toEqual([[1, true, true], [1, true, false]])
+    })
+
+    test("suspended twice then resumed twice → a single new voice", async() => {
+        const { player, audio } = playerOf()
+        player.loop("effects", "mecard/sounds/pop.wav")
+        await settle()
+        player.suspendLoops()
+        player.suspendLoops()
+        player.resumeLoops()
+        player.resumeLoops()
+        expect(audio.played).toHaveLength(2)
+    })
+
+    test("a voice stopped while suspended → never comes back", async() => {
+        const { player, audio } = playerOf()
+        const voice = player.loop("effects", "mecard/sounds/pop.wav")
+        await settle()
+        player.suspendLoops()
+        voice.stop()
+        player.resumeLoops()
+        expect(audio.played).toHaveLength(1)
+    })
+
+    test("a loop asked while suspended → heard once resumed", async() => {
+        const { player, audio } = playerOf()
+        player.suspendLoops()
+        player.loop("effects", "mecard/sounds/pop.wav")
+        await settle()
+        expect(audio.played).toEqual([])
+        player.resumeLoops()
+        expect(audio.played).toHaveLength(1)
+    })
+
+    test("a loop whose delay ends while suspended → heard once resumed", async() => {
+        const { player, audio, timer } = timedPlayerOf()
+        player.loop("effects", "mecard/sounds/pop.wav", { delay: 2000 })
+        player.suspendLoops()
+        timer.advance(2000)
+        await settle()
+        expect(audio.played).toEqual([])
+        player.resumeLoops()
+        expect(audio.played).toHaveLength(1)
+    })
+
+    test("suspended and resumed before its sound is loaded → a single voice", async() => {
+        const { player, audio } = playerOf()
+        player.loop("effects", "mecard/sounds/pop.wav")
+        player.suspendLoops()
+        player.resumeLoops()
+        await settle()
+        expect(audio.played).toHaveLength(1)
+    })
+
+    test("the player disposed while suspended → nothing comes back", async() => {
+        const { player, audio } = playerOf()
+        player.loop("effects", "mecard/sounds/pop.wav")
+        await settle()
+        player.suspendLoops()
+        player.dispose()
+        player.resumeLoops()
+        expect(audio.played).toHaveLength(1)
+    })
+})
+
 describe("SoundPlayer, volume", () => {
     test("a sound played → master, channel and its own volume multiplied", async() => {
         const { player, audio, settings } = playerOf()
@@ -94,7 +241,7 @@ describe("SoundPlayer, volume", () => {
         settings.setVolume("effects", 0.5)
         player.play("effects", "mecard/sounds/pop.wav", { volume: 2 })
         await settle()
-        expect(audio.played).toEqual([{ id: 1, volume: 0.5, stages: [] }])
+        expect(audio.played).toEqual([{ id: 1, volume: 0.5, stages: [], loop: false, stopped: false }])
     })
 
     test("a channel nobody set → as loud as the master", async() => {

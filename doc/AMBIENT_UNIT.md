@@ -3,7 +3,7 @@
 # Description
 Une ambiance d'unité est un effet purement visuel qui joue sur ou autour des personnages affichés, sur la carte comme en combat : une buée, de la neige sur une tête, un oiseau qui s'y pose, deux voisins qui causent. Elle ne touche jamais la simulation et ne tire que dans le hasard de l'affichage.
 
-Elle lit les unités que l'écran dit montrer (`context.units()`) : leurs pieds, le haut de leur image, la direction regardée et les cœurs affichés. Elle les relit à chaque image, ce qui suffit à les suivre et à savoir si elles bougent ; un défilement de la carte ou un redimensionnement compte comme un mouvement.
+Elle lit les unités que l'écran dit montrer (`context.units()`) : leurs pieds, le haut de leur image, la direction regardée et les cœurs affichés. Elle les relit à chaque image, ce qui suffit à les suivre et à savoir si elles bougent. Les positions sont lues depuis le [point de repère](AMBIENT.md#point-de-repère) de l'espace : un défilement de la carte ou un déplacement de la vue en combat n'est pas un mouvement.
 
 Chaque effet est la configuration d'une brique, qui rend une [scène](AMBIENT_SCENE.md) : on l'assemble avec `sceneEffect`, dans la [catégorie](AMBIENT.md#catégories-et-rythmes) `unit`.
 

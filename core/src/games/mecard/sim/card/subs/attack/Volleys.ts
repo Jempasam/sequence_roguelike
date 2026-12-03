@@ -57,7 +57,7 @@ export const MACHINE_GUN = new ActionCard("Mitraillette", [
     DamageType.PHYSICAL, "). Si le tir touche, ", TURN.as("se tourne"), " d'un huitième de tour et tire de nouveau, ", BURST,
     " tirs au plus.",
 ], Rarity.EPIC, {
-    use: function (ctx){
+    use: function(ctx){
         const { battle, unit } = ctx
         for(let count = 0; count < BURST && unit.alive; count++){
             const hit = fireShot(battle, unit, BULLET_LOOK)
@@ -81,7 +81,7 @@ export const CHARGED_SHOT = new ActionCard("Tir chargé", [
     "Tire comme Tir (", SHOT_RANGE, "×", PORTEE, " ", DISTANCE, ", ", SHOT_DAMAGE, "+", PRECISION, " ",
     DamageType.PHYSICAL, ") une fois, plus une par ", CHARGE_EVERY, " actions jouées avant elle ce ", BATTLE_ROUND, ".",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const times = charge(unit)
         for(let count = 0; count < times && unit.alive; count++){
             fireShot(battle, unit, ARROW_LOOK)

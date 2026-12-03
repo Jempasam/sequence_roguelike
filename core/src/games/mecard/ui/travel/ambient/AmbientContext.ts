@@ -66,6 +66,12 @@ export interface AmbientContext {
 
     // SPACE //
 
+    /**
+     * The point of the interface the space is anchored to, which moves with its view. The effects read every
+     * position from it and what they draw follows it: in the space they are given, it is at (0, 0).
+     */
+    origin(): Point
+
     /** The units of the space. */
     units(): readonly AmbientUnit[]
 
@@ -83,8 +89,8 @@ export interface AmbientContext {
         readonly visited: boolean
     }[]
 
-    /** The size of the interface. */
-    size(): { readonly width: number, readonly height: number }
+    /** The whole interface, whose corner is not at (0, 0) once seen from the origin. */
+    bounds(): Area
 
     /** The part of the interface the map is shown in: the whole interface when it is not placed. */
     area(): Area

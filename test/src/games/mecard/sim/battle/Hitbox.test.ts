@@ -109,7 +109,7 @@ describe("A wall of the scenery", () => {
         // The wall is 0.4 thick: its face is at y = 3.2, and the walker stops a radius below.
         expect(gone.to.y).toBeGreaterThanOrEqual(3.2 + UNIT_RADIUS - 1e-9)
         expect(gone.to.y).toBeLessThan(3.2 + UNIT_RADIUS + 0.06)
-        expect(gone.struck).toBeNull()
+        expect(gone.struck).toEqual([])
     })
 
     test("a walker past the end of the wall → goes by", () => {

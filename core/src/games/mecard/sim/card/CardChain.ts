@@ -228,6 +228,14 @@ export class CardChain {
         return actions
     }
 
+    /** Has it an action left to give? Reads up to the first one only. It touches nothing. */
+    public hasActionLeft(): boolean {
+        for(let first = this.cursor; first < this.cards.length; first++){
+            if(this.cards[first].output === ACTION && this.get(first)) return true
+        }
+        return false
+    }
+
     /**
      * Build the preparations of the row and rewrite it, the cursor left where it is, in rounds, each in two
      * phases. The prepfull preparations go first, from left to right: one sees the cards on its right as they

@@ -3,21 +3,23 @@ import { BERSERKER, GOBLIN, ICE_MAGE, KAMIKAZE_ROBOT, MEGALASER, STONE_GOLEM } f
 import { CONVEYOR, EXPLOSIVE_BARREL, HOLE, PATROL_ROBOT, ROCK_BLOCK } from "../../catalog/hazards"
 import { AGGRESSION, BATTLE, BOSS, ELITE } from "../../fight/fights"
 import { ARTIFICER_KIT, GEOMANCER_KIT } from "../../catalog/kits"
+import { CART_HALL, CROSS_GALLERY, DEEP_GALLERY, MINE_NOOK, STEPPED_PIT } from "../../catalog/arenas"
 import { designed, designedKits, lay, put } from "./designed"
 
 /** The fights of the mine: robots and stone, a megalaser at the end. */
 export const MINE_FIGHTS = [
     designedKits({
         category: AGGRESSION, layers: [4, 9], name: "Prospecteurs jaloux",
-        hazards: [lay(ROCK_BLOCK, 2, 3), lay(ROCK_BLOCK, 4, 3)],
+        arenas: [CROSS_GALLERY, STEPPED_PIT],
+        hazards: [lay(ROCK_BLOCK, 2, 3)],
         description: "Un artificier et un géomancien défendent leur filon.",
         kits: [ARTIFICER_KIT, GEOMANCER_KIT],
     }),
     designed({
         category: BATTLE, layers: [0, 4], name: "Robots de chantier",
+        arenas: [MINE_NOOK],
         hazards: [
             lay(PATROL_ROBOT, 0, 2, Vector2.DOWN),
-            lay(ROCK_BLOCK, 4, 3),
         ],
         description: "Des robots kamikazes qui foncent, un gobelin pour les lancer.",
         populate: stage => {
@@ -29,9 +31,8 @@ export const MINE_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [0, 5], name: "Mineurs en colère",
+        arenas: [MINE_NOOK],
         hazards: [
-            lay(ROCK_BLOCK, 1, 3),
-            lay(ROCK_BLOCK, 5, 3),
             lay(HOLE, 3, 4),
         ],
         description: "Un berserker et un gobelin, un mage de glace qui reste en retrait.",
@@ -43,7 +44,21 @@ export const MINE_FIGHTS = [
         },
     }),
     designed({
+        category: BATTLE, layers: [2, 8], name: "La galerie profonde",
+        arenas: [DEEP_GALLERY],
+        hazards: [lay(ROCK_BLOCK, 3, 2), lay(EXPLOSIVE_BARREL, 1, 4)],
+        description: "Au bout d'un long boyau, des robots kamikazes gardent une salle de la mine.",
+        populate: stage => {
+            put(stage, KAMIKAZE_ROBOT, 2, 1)
+            put(stage, KAMIKAZE_ROBOT, 4, 1)
+            put(stage, GOBLIN, 1, 0)
+            put(stage, ICE_MAGE, 5, 0)
+            if(stage.level >= 2) put(stage, BERSERKER, 3, 1)
+        },
+    }),
+    designed({
         category: BATTLE, layers: [3, 7], name: "Éboulement",
+        arenas: [CROSS_GALLERY],
         hazards: [
             lay(ROCK_BLOCK, 1, 3),
             lay(ROCK_BLOCK, 2.5, 4),
@@ -61,9 +76,9 @@ export const MINE_FIGHTS = [
     }),
     designed({
         category: BATTLE, layers: [6, 9], name: "Convoi de minerai",
+        arenas: [CART_HALL],
         hazards: [
             lay(CONVEYOR, 0.5, 4, Vector2.RIGHT),
-            lay(ROCK_BLOCK, 6, 2),
         ],
         description: "Un convoi de robots escortés par des berserkers, un mage de glace en queue.",
         populate: stage => {
@@ -76,6 +91,7 @@ export const MINE_FIGHTS = [
     }),
     designed({
         category: ELITE, layers: [4, 9], name: "Les deux golems",
+        arenas: [STEPPED_PIT, DEEP_GALLERY],
         hazards: [
             lay(ROCK_BLOCK, 1, 3),
             lay(ROCK_BLOCK, 5, 3),
@@ -93,6 +109,7 @@ export const MINE_FIGHTS = [
     }),
     designed({
         category: ELITE, layers: [4, 9], name: "Charge explosive",
+        arenas: [STEPPED_PIT, DEEP_GALLERY],
         hazards: [
             lay(EXPLOSIVE_BARREL, 2, 3),
             lay(EXPLOSIVE_BARREL, 4, 3),
@@ -107,9 +124,8 @@ export const MINE_FIGHTS = [
     }),
     designed({
         category: BOSS, layers: [11, 11], name: "Le megalaser et ses gardes",
+        arenas: [STEPPED_PIT],
         hazards: [
-            lay(ROCK_BLOCK, 1, 3),
-            lay(ROCK_BLOCK, 5, 3),
             lay(EXPLOSIVE_BARREL, 3, 3),
             lay(HOLE, 3, 4),
         ],

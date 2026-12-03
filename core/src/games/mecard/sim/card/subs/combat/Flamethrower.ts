@@ -63,7 +63,7 @@ export class FlamethrowerCard extends ActionCard {
             return Areas.line(from, from.plus(pose.direction.times(range * share)), width)
         }
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 sweep(battle, FLAME_TIME, share => [Previews.polygon(flames(unit, unit, share), ELEMENTAL_COLOR)])
                 const area = flames(unit, unit)
                 for(const target of battle.strike(unit, area, amount, DamageType.ELEMENTAL, () => 1, SHOCKWAVE_LOOK)){

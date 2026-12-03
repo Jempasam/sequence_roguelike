@@ -18,7 +18,7 @@ const NOTHING = "rien à répéter"
 /** A long narrow cone: the closest unit in it plays again the last cards it played, right after what it has ready. */
 function stuttering(range: number, cosHalf: number): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const target = closestInCone(battle, unit, unit, range, cosHalf)
             if(!target) battle.events.push({ type: "skipped", unit, reason: NOBODY })
             hold(battle, SHORT_TIME, aimedCone(unit, unit, range, cosHalf, target, NOBODY))

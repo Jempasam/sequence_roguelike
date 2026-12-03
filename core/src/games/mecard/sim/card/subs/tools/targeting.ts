@@ -42,7 +42,7 @@ export function onFirstAhead(
     length: number, width: number, effect: (battle: Battle, unit: Unit, target: Unit) => void, what: string,
 ): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const area = ahead(unit, unit, length, width)
             const target = nearest(battle.fetch(area, unit), unit.position)
             if(target) effect(battle, unit, target)
@@ -59,7 +59,7 @@ export function onFirstAhead(
 /** An action that does something to its own unit: its preview says what with a word over it. */
 export function onSelf(effect: (battle: Battle, unit: Unit) => void, what: string): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             effect(battle, unit)
             hold(battle, SHORT_TIME, [Previews.label(unit.position, what, NOTE_COLOR)])
         },
@@ -81,7 +81,7 @@ export function onCircle(
         })
     }
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             for(const other of chosen(battle, unit, unit)) effect(battle, unit, other)
             hold(battle, SHORT_TIME, [Previews.polygon(unit.around(radius), RANGE_COLOR)])
         },

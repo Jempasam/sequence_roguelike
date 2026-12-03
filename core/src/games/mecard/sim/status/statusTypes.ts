@@ -16,6 +16,10 @@ import { BUBBLE, GIANT, SOAPY } from "./subs/BubbleStatuses"
 import { ELEMENT_COATING } from "./subs/ElementCoating"
 import { POTION_COATING } from "./subs/PotionCoating"
 import { CONFUSED } from "./subs/Confusion"
+import { CRACKED } from "./subs/Crack"
+import { DRESSED } from "./subs/Dressing"
+import { HEAVY } from "./subs/Heaviness"
+import { IRON_SHIELDED } from "./subs/IronShield"
 import { DEMONIC } from "./subs/DemonEnergy"
 import { COUNTER, DISARM, DODGE, SLIDING_PARRY, WOODEN_SHIELD } from "./subs/Dodge"
 import { ELECTROCUTED } from "./subs/Electrocuted"
@@ -23,6 +27,7 @@ import { EXPLOSIVE } from "./subs/Explosive"
 import { FLEETING } from "./subs/Fleeting"
 import { FRENZIED } from "./subs/Frenzy"
 import { HEALING } from "./subs/Healing"
+import { HIDDEN_STATUS } from "./subs/Hidden"
 import { LUCIDITY } from "./subs/Lucidity"
 import { MOMENTUM } from "./subs/Momentum"
 import { OVERHEATED } from "./subs/Overheat"
@@ -50,10 +55,10 @@ import { BLEEDING, FRAGILE, MARKED, SOUL_LINKED, SOUL_SHIELDED } from "./subs/Wo
  */
 export const STATUS_TYPES: readonly StatusType[] = [
     BLOODLUST, CONCENTRATED, COUNTER, DEMONIC, DISARM, DODGE, FURIOUS, SLIDING_PARRY, WOODEN_SHIELD, HEALING, SOUL_SHIELDED,
-    SWALLOWED, SWIFT, VIGOROUS, OVERHEATED, LUCIDITY, MOMENTUM, RESURRECTED, BUBBLE, SOAPY, GIANT,
-    CHESS_PIECE, PAWN_PIECE, ROOK_PIECE, KNIGHT_PIECE, BISHOP_PIECE, QUEEN_PIECE,
+    SWALLOWED, SWIFT, VIGOROUS, OVERHEATED, LUCIDITY, MOMENTUM, RESURRECTED, BUBBLE, SOAPY, GIANT, DRESSED, HEAVY, IRON_SHIELDED,
+    HIDDEN_STATUS, CHESS_PIECE, PAWN_PIECE, ROOK_PIECE, KNIGHT_PIECE, BISHOP_PIECE, QUEEN_PIECE,
     ENRAGED, EXPLOSIVE, FLEETING, FRENZIED, POSSESSED, SOUL_LINKED,
-    BLEEDING, BURN, CONFUSED, ELECTROCUTED, FRAGILE, MARKED, POISONED, ROOTED, SLOWED, STINKING, STUNNED,
+    BLEEDING, BURN, CONFUSED, CRACKED, ELECTROCUTED, FRAGILE, MARKED, POISONED, ROOTED, SLOWED, STINKING, STUNNED,
     VULNERABLE, WEAKENED,
     MINE_HAZARD, BEAR_TRAP_HAZARD,
 ]

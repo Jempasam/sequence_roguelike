@@ -1,4 +1,4 @@
-import { controller, keyboard } from "@kmamal/sdl"
+import { controller, keyboard, mouse } from "@kmamal/sdl"
 import type { Sdl } from "@kmamal/sdl"
 import { GAMEPAD_BUTTONS } from "@game/core"
 import type { GamepadAxis, GamepadButton, GamepadState, InputPort, RawInputEvent } from "@game/core"
@@ -58,7 +58,7 @@ export class SdlInput implements InputPort {
             if(code) this.#events.push({ type: "key-up", code })
         })
         window.on("textInput", event => this.#events.push({ type: "text", text: event.text }))
-        window.on("mouseMove", event => this.#events.push({ type: "pointer-move", ...this.#pixelsOf(event) }))
+        window.on("mouseMove", event => this.#mouseMoved(event))
         // SDL numbers the mouse buttons from 1, in the order of the web otherwise.
         window.on("mouseButtonDown", event => {
             this.#events.push({ type: "pointer-down", button: event.button - 1, ...this.#pixelsOf(event) })
@@ -71,7 +71,11 @@ export class SdlInput implements InputPort {
             const sign = event.flipped ? -1 : 1
             this.#events.push({ type: "wheel", dx: event.dx * sign, dy: -event.dy * sign })
         })
-        window.on("blur", () => this.#events.push({ type: "focus-lost" }))
+        window.on("blur", () => {
+            // The lock does not outlive the focus: the cursor is given back, as the web does.
+            this.setPointerLock(false)
+            this.#events.push({ type: "focus-lost" })
+        })
         for(const device of controller.devices) this.#open(device)
         controller.on("deviceAdd", event => this.#open(event.device))
         // SDL closes the instance of a removed device by itself.
@@ -97,6 +101,23 @@ export class SdlInput implements InputPort {
         return this.#gamepads
     }
 
+    public get pointerLocked(): boolean { return this.#locked }
+
+    /**
+     * Lock the pointer by hand, as SDL through this binding has no relative mouse mode: the cursor is hidden,
+     * and each move is measured from the center of the window, to which the cursor is then brought back.
+     */
+    public setPointerLock(locked: boolean): void {
+        if(locked === this.#locked) return
+        this.#locked = locked
+        if(locked){
+            mouse.hideCursor()
+            this.#recenter()
+        } else {
+            mouse.showCursor()
+        }
+    }
+
     public keyLabel(code: string): string|null {
         const scancode = this.#scancodes.get(code)
         if(scancode === undefined) return null
@@ -120,6 +141,29 @@ export class SdlInput implements InputPort {
 
     /** The state of each controller, by identifier, reused from frame to frame. */
     readonly #states = new Map<number, MutableGamepadState>()
+
+    /** Is the pointer locked by hand? */
+    #locked = false
+
+    #mouseMoved(event: { readonly x: number, readonly y: number }): void {
+        if(!this.#locked){
+            this.#events.push({ type: "pointer-move", ...this.#pixelsOf(event) })
+            return
+        }
+        const scale = this.#window.pixelWidth / this.#window.width
+        const dx = (event.x - Math.floor(this.#window.width / 2)) * scale
+        const dy = (event.y - Math.floor(this.#window.height / 2)) * scale
+        // The move brought back to the center arrives as a move of nothing: it is not brought back again.
+        if(dx === 0 && dy === 0) return
+        this.#events.push({ type: "pointer-delta", dx, dy })
+        this.#recenter()
+    }
+
+    /** Bring the cursor to the center of the window. */
+    #recenter(): void {
+        const window = this.#window
+        mouse.setPosition(window.x + Math.floor(window.width / 2), window.y + Math.floor(window.height / 2))
+    }
 
     #pixelsOf(event: { readonly x: number, readonly y: number }): { x: number, y: number } {
         const scale = this.#window.pixelWidth / this.#window.width

@@ -1,0 +1,54 @@
+{
+ "overall": {
+  "mean": 0.000125,
+  "margin": 0.00710758728909271
+ },
+ "adopted": false,
+ "monsters": {
+  "mean": -0.004,
+  "margin": 0.008316038172765414
+ },
+ "duel": {
+  "mean": 0,
+  "margin": 0.014934384347398987
+ },
+ "teamMonsters": {
+  "mean": 0.006,
+  "margin": 0.01568343305760818
+ },
+ "teamDuel": {
+  "mean": 0.007,
+  "margin": 0.018906030773263874
+ },
+ "random": {
+  "mean": -0.0016,
+  "margin": 0.005213805468025748
+ },
+ "defaults": {
+  "overall": {
+   "mean": 0.054375,
+   "margin": 0.01832953086351841
+  },
+  "adopted": true,
+  "monsters": {
+   "mean": 0.005,
+   "margin": 0.021746118128384263
+  },
+  "duel": {
+   "mean": 0.104,
+   "margin": 0.040719707132406274
+  },
+  "teamMonsters": {
+   "mean": 0.054,
+   "margin": 0.032286819805195044
+  },
+  "teamDuel": {
+   "mean": 0.054,
+   "margin": 0.03578905350453914
+  },
+  "random": {
+   "mean": 0.027466666666666667,
+   "margin": 0.013830226400463053
+  }
+ }
+}

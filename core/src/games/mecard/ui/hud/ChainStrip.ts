@@ -10,6 +10,11 @@ import type { ChainView } from "../../sim/card/CardChain"
 
 import { CardView } from "./CardView"
 import type { CardPlace } from "./CardView"
+import { TinyCard } from "./TinyCard"
+import type { UnitSprites } from "../look/UnitSprites"
+
+/** Where the cards of a strip are shown: whole in a place of theirs, or tiny, which takes their pictures. */
+export type StripPlace = CardPlace|{ readonly tiny: UnitSprites }
 
 /** The space under the cards, in virtual pixels, where the links between them are drawn. */
 export const LINK_ROOM = 6
@@ -148,12 +153,13 @@ export class ChainStrip extends Stack {
         roots: readonly StripCard[],
 
         /** Where its cards are shown, which sets their size. */
-        public readonly cardPlace: CardPlace,
+        public readonly cardPlace: StripPlace,
 
         host: ChainStripHost,
     ){
         super()
-        const row = new Box("row", { gap: cardPlace === "mini" ? 1 : 2, align: "start" })
+        const small = typeof cardPlace !== "string" || cardPlace === "mini"
+        const row = new Box("row", { gap: small ? 1 : 2, align: "start" })
         // Set first: the cards are added to it while the roots are laid out.
         this.#row = row
         const links: Link[] = []
@@ -161,13 +167,15 @@ export class ChainStrip extends Stack {
             if(index > 0) row.add(new Label(theme, ">"), { align: "center" })
             const add = (strip: StripCard): Component => {
                 const hover = (over: boolean) => host.hoverRoot(index, over, strip.card ?? undefined)
-                const card = new CardView(theme, strip.card, cardPlace)
+                const card = typeof cardPlace === "string"
+                    ? new CardView(theme, strip.card, cardPlace)
+                    : new TinyCard(theme, strip.card, cardPlace.tiny)
                 card.dimmed = !strip.active
                 card.edge = strip.edge
                 if(strip.edge && !this.#lit) this.#lit = card
                 card.borrowed = strip.borrowed
                 card.cross = strip.crossed ? host.cross ?? null : null
-                card.deck = strip.card ? host.deckOf(strip.card) : null
+                if(card instanceof CardView) card.deck = strip.card ? host.deckOf(strip.card) : null
                 card.onPick = () => host.pick(strip)
                 card.onHover = hover
                 row.add(card)
@@ -178,6 +186,7 @@ export class ChainStrip extends Stack {
             }
             add(root)
         })
+        this.#linkRoom = typeof cardPlace === "string" || links.length > 0 ? LINK_ROOM : 0
         this.add(new Links(theme, row, links), { x: "stretch", y: "stretch" })
         this.add(row, { x: "start", y: "start" })
     }
@@ -189,14 +198,19 @@ export class ChainStrip extends Stack {
 
     protected override computeHint(maxWidth: number): SizeHint {
         const hint = this.#row.measure(maxWidth)
+        const room = this.#linkRoom
         return {
-            minWidth: hint.minWidth, minHeight: hint.minHeight + LINK_ROOM,
-            preferredWidth: hint.preferredWidth, preferredHeight: hint.preferredHeight + LINK_ROOM,
+            minWidth: hint.minWidth, minHeight: hint.minHeight + room,
+            preferredWidth: hint.preferredWidth, preferredHeight: hint.preferredHeight + room,
         }
     }
 
 
     readonly #row: Box
+
+    /** The room kept under the cards for the links: tiny cards keep none for links they do not have. */
+    readonly #linkRoom: number
+
     #lit: Component|null = null
 }
 

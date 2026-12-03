@@ -78,6 +78,9 @@ export interface HazardSpec {
      * plays a step; what happens to whoever comes in is a status.
      */
     readonly cards?: readonly Card[]
+
+    /** Is it hidden from the other teams for as long as it lies there? No by default. */
+    readonly concealed?: boolean
 }
 
 /**
@@ -89,7 +92,7 @@ export interface HazardSpec {
 export function placeHazard(battle: Battle, owner: Unit, spec: HazardSpec): Unit|null {
     const body = battle.place(owner, {
         sprite: spec.sprite, name: spec.name, at: spec.at, hearts: spec.hearts, tangible: false,
-        zone: spec.zone, cards: spec.cards,
+        zone: spec.zone, cards: spec.cards, concealed: spec.concealed,
     })
     if(body && spec.status) battle.applyStatus(body, spec.status.type, spec.status.level)
     return body

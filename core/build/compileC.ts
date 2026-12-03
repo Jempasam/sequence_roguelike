@@ -1,5 +1,8 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve, sep } from "node:path"
+import { fileURLToPath } from "node:url"
+import { threadId } from "node:worker_threads"
 import { commands, Exit, type Tree } from "@yowasp/clang"
 
 import { signaturesOf, type WasmSignatures } from "./wasmSignatures.ts"
@@ -33,6 +36,21 @@ const SKIPPED_FOLDERS = ["node_modules", "dist"]
 /** The largest module Chrome compiles synchronously on the main thread, in bytes. */
 const MAX_SYNC_COMPILE = 8 * 1024 * 1024
 
+const REPOSITORY = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..")
+
+/** Where what a compilation gave is kept. */
+const CACHE = join(REPOSITORY, "node_modules", ".cache", "c-wasm")
+
+/** What tells the compiler apart from another version of it. */
+const COMPILER = join(REPOSITORY, "node_modules", "@yowasp", "clang", "package.json")
+
+/** A compilation as it is kept, its bytes in base64. */
+interface KeptC {
+    readonly wasm: string
+    readonly dependencies: readonly string[]
+    readonly warnings: string
+}
+
 /** A C file compiled to WebAssembly. */
 export interface CompiledC {
     readonly wasm: Uint8Array
@@ -52,10 +70,35 @@ export interface CompiledC {
  * virtual filesystem holding the `.c` and `.h` files of the package of the C file: an `#include "..."`
  * reaches any of them by its relative path.
  *
+ * A compilation takes some seconds, so what it gave is kept in {@link CACHE} and given again as long as the
+ * file, the sources it may read, the flags and the compiler are the same.
+ *
  * @param file - The absolute path of the C file.
  * @throws {@link Error} when clang fails, with its messages, or when the module imports something.
  */
 export async function compileC(file: string): Promise<CompiledC> {
+    const key = createHash("sha1")
+        .update(JSON.stringify([file, FLAGS, readFileSync(COMPILER, "utf-8"), sourcesDigest(file)]))
+        .digest("hex")
+    const kept = join(CACHE, `${key}.json`)
+    if(existsSync(kept)){
+        const { wasm, dependencies, warnings } = JSON.parse(readFileSync(kept, "utf-8")) as KeptC
+        const bytes = new Uint8Array(Buffer.from(wasm, "base64"))
+        return { wasm: bytes, signatures: signaturesOf(bytes), dependencies, warnings }
+    }
+    const compiled = await runClang(file)
+    const { wasm, dependencies, warnings } = compiled
+    const written: KeptC = { wasm: Buffer.from(wasm).toString("base64"), dependencies, warnings }
+    mkdirSync(CACHE, { recursive: true })
+    // WRITTEN ASIDE THEN MOVED IN PLACE, SO NOBODY READS HALF A FILE //
+    const aside = `${kept}.${process.pid}.${threadId}`
+    writeFileSync(aside, JSON.stringify(written))
+    renameSync(aside, kept)
+    return compiled
+}
+
+/** Compile a C file, as {@link compileC} says, whatever was kept. */
+async function runClang(file: string): Promise<CompiledC> {
     const root = packageOf(file)
     const source = `${MOUNT}/${relative(root, file).split(sep).join("/")}`
     let stderr = ""
@@ -91,6 +134,23 @@ export async function compileC(file: string): Promise<CompiledC> {
         dependencies: dependenciesOf(decoder.decode(outputOf(output, "out.d")), root),
         warnings: onDisk(stderr, root),
     }
+}
+
+/**
+ * A digest of every source a C file may read, its own package's: it changes with any of them, a header as
+ * well, for whoever keeps what a compilation gave.
+ */
+export function sourcesDigest(file: string): string {
+    const digest = createHash("sha1")
+    const add = (tree: Tree): void => {
+        for(const [name, entry] of Object.entries(tree)){
+            digest.update(name)
+            if(entry instanceof Uint8Array) digest.update(entry)
+            else if(typeof entry === "object") add(entry)
+        }
+    }
+    add(sourcesUnder(packageOf(file)))
+    return digest.digest("hex")
 }
 
 /** The compiler and its sysroot, about 100 MB, loaded by the first compilation only. */

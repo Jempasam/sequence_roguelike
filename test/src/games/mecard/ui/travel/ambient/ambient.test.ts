@@ -11,12 +11,13 @@ import { UPGRADE_FLOOR } from "@game/core-src/games/mecard/sim/floor/subs/Upgrad
 import { Ambient } from "@game/core/mecard/ambient-system"
 import { AmbientOverlay } from "@game/core/mecard/ambient-overlay"
 import { roundedScale, scaledContext } from "@game/core/mecard/ambient-scale"
-import { densityAt, MAX_DENSITY } from "@game/core/mecard/ambient-spot"
+import { densityAt, MAX_DENSITY, topEdge } from "@game/core/mecard/ambient-spot"
+import type { Painter } from "@game/core-src/engine/gpu/Painter"
 import { isIndoors } from "@game/core/mecard/ambient-themes"
 import { TravelAmbientContext } from "@game/core/mecard/travel-ambient-context"
 import type { Travel } from "@game/core-src/games/mecard/sim/travel/Travel"
 import {
-    contextOf, effectOf, fightAt, playOut, startedAnimation,
+    contextOf, effectOf, fightAt, playOut, SPRITE, startedAnimation,
 } from "../../../../../fixtures/ambientFixtures"
 import type { Context } from "../../../../../fixtures/ambientFixtures"
 
@@ -261,6 +262,48 @@ describe("the opening of a space", () => {
     })
 })
 
+describe("the origin of a space", () => {
+
+    test("an origin away from the corner → the places and the interface are read from it", () => {
+        const view = scaledContext(contextOf([fightAt(40, 80)], { origin: () => ({ x: 30, y: 20 }) }))
+        expect(view.origin()).toEqual({ x: 0, y: 0 })
+        expect(view.places()[0].position).toEqual({ x: 10, y: 60 })
+        expect(view.bounds()).toEqual({ x: -30, y: -20, width: 320, height: 240 })
+    })
+
+    test("the view moves → what is alive is drawn moved as much", () => {
+        const origin = { x: 0, y: 0 }
+        const { ambient } = ambientOver({ origin: () => ({ ...origin }) })
+        ambient.update(0.05)
+        const moves: number[][] = []
+        const offsets = (): number[] => {
+            moves.length = 0
+            const painter = {
+                push(){}, pop(){}, scale(){},
+                translate: (x: number, y: number) => moves.push([x, y]),
+                setBlend(){}, draw(){}, gpu: { white: SPRITE },
+            }
+            ambient.draw(painter as unknown as Painter)
+            return moves[0]
+        }
+        expect(offsets()).toEqual([0, 0])
+        origin.x = 25
+        origin.y = -10
+        expect(offsets()).toEqual([25, -10])
+    })
+
+    test("the view moved → what falls from the top is born along the top of the interface", () => {
+        const context = scaledContext(contextOf([], { origin: () => ({ x: 100, y: 50 }) }))
+        const open = topEdge().open(context)!
+        for(let n = 0; n < 50; n++){
+            const { x, y } = open()
+            expect(y).toBe(-54)
+            expect(x).toBeGreaterThanOrEqual(-120)
+            expect(x).toBeLessThanOrEqual(240)
+        }
+    })
+})
+
 describe("the theme of a space", () => {
 
     test("closed edges → no trip by an edge, the trips between places still play", () => {
@@ -304,9 +347,16 @@ describe("the scale of a space", () => {
 
     test("twice as large → the effects see a space half as large", () => {
         const view = scaledContext(contextOf([fightAt(40, 80)], { scale: 2 }))
-        expect(view.size()).toEqual({ width: 160, height: 120 })
+        expect(view.bounds()).toEqual({ x: 0, y: 0, width: 160, height: 120 })
         expect(view.places()[0].position).toEqual({ x: 20, y: 40 })
         expect(view.area()).toEqual({ x: 5, y: 10, width: 150, height: 100 })
+    })
+
+    test("a scale between two half steps → positions follow it exactly, sizes are told rounded", () => {
+        const view = scaledContext(contextOf([fightAt(55, 110)], { scale: 1.1 }))
+        expect(view.scale).toBe(1)
+        expect(view.places()[0].position.x).toBeCloseTo(50)
+        expect(view.places()[0].position.y).toBeCloseTo(100)
     })
 
     test("seen from far → more things born, up to a limit; seen close → much fewer", () => {

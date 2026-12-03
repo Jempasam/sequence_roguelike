@@ -19,6 +19,7 @@ import { STUNNED } from "../../../status/subs/Stunned"
 import { DamageType } from "../../../battle/DamageType"
 import * as Areas from "../../../battle/area/Areas"
 import * as Previews from "../../../battle/preview/Previews"
+import { HIDDEN } from "../../../battle/mecanic/visibility/keyword"
 
 /** How far ahead the bombs of the catalog land, in meters, before the reach of the unit. */
 const BOMB_THROW = 2
@@ -60,7 +61,7 @@ export class BombCard extends ActionCard {
             return pose.position.plus(pose.direction.times(throwLength * unit.stats.throwRange.value))
         }
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const from = unit.position
                 const point = landing(unit, unit)
                 if(!battle.arena.inside(point)) return
@@ -96,7 +97,7 @@ export const MINE = new BombCard("Mine", [
 ], Rarity.RARE, MINE_THROW, BLAST_RADIUS, placeMine)
 
 export const BEAR_TRAP = new BombCard("Piège à ours", [
-    "Pose un piège à ours à ", MINE_THROW, "×", PORTEE, " ", DISTANCE, " devant, pour ", counted(BEAR_TRAP_ROUNDS, "round"),
-    ". Au premier contact : ", BEAR_TRAP_DAMAGE, " ", DamageType.PHYSICAL, " et l'", UNIT,
+    "Pose un piège à ours ", HIDDEN, " à ", MINE_THROW, "×", PORTEE, " ", DISTANCE, " devant, pour ",
+    counted(BEAR_TRAP_ROUNDS, "round"), ". Au premier contact : ", BEAR_TRAP_DAMAGE, " ", DamageType.PHYSICAL, " et l'", UNIT,
     " gagne ", STUNNED, " ", 1, ".",
 ], Rarity.RARE, MINE_THROW, BEAR_TRAP_RADIUS, placeBearTrap)

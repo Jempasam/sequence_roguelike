@@ -1,0 +1,295 @@
+== recherche, tranche 1, 21:50
+génération 1 : 160 combats par candidat, moyenne 0.490, meilleur 0.551, population 0.487, 0 abandon(s), 95 s
+génération 2 : 162 combats par candidat, moyenne 0.504, meilleur 0.529, population 0.457, 0 abandon(s), 46 s
+génération 3 : 164 combats par candidat, moyenne 0.446, meilleur 0.549, population 0.469, 0 abandon(s), 36 s
+génération 4 : 166 combats par candidat, moyenne 0.448, meilleur 0.519, population 0.450, 0 abandon(s), 32 s
+génération 5 : 166 combats par candidat, moyenne 0.446, meilleur 0.555, population 0.496, 0 abandon(s), 37 s
+génération 6 : 168 combats par candidat, moyenne 0.496, meilleur 0.569, population 0.514, 0 abandon(s), 77 s
+génération 7 : 170 combats par candidat, moyenne 0.511, meilleur 0.558, population 0.508, 0 abandon(s), 66 s
+génération 8 : 172 combats par candidat, moyenne 0.473, meilleur 0.512, population 0.448, 0 abandon(s), 69 s
+génération 9 : 174 combats par candidat, moyenne 0.511, meilleur 0.574, population 0.499, 0 abandon(s), 55 s
+génération 10 : 176 combats par candidat, moyenne 0.506, meilleur 0.572, population 0.519, 0 abandon(s), 46 s
+génération 11 : 176 combats par candidat, moyenne 0.507, meilleur 0.548, population 0.490, 0 abandon(s), 68 s
+génération 12 : 178 combats par candidat, moyenne 0.589, meilleur 0.619, population 0.541, 0 abandon(s), 51 s
+génération 13 : 180 combats par candidat, moyenne 0.439, meilleur 0.568, population 0.466, 0 abandon(s), 42 s
+génération 14 : 182 combats par candidat, moyenne 0.526, meilleur 0.533, population 0.494, 0 abandon(s), 33 s
+génération 15 : 182 combats par candidat, moyenne 0.461, meilleur 0.558, population 0.495, 0 abandon(s), 34 s
+génération 16 : 184 combats par candidat, moyenne 0.482, meilleur 0.595, population 0.523, 0 abandon(s), 35 s
+génération 17 : 184 combats par candidat, moyenne 0.588, meilleur 0.588, population 0.532, 0 abandon(s), 34 s
+génération 18 : 186 combats par candidat, moyenne 0.488, meilleur 0.547, population 0.492, 0 abandon(s), 34 s
+génération 19 : 186 combats par candidat, moyenne 0.528, meilleur 0.600, population 0.556, 0 abandon(s), 33 s
+génération 20 : 188 combats par candidat, moyenne 0.580, meilleur 0.586, population 0.539, 0 abandon(s), 34 s
+génération 21 : 188 combats par candidat, moyenne 0.513, meilleur 0.513, population 0.474, 0 abandon(s), 34 s
+génération 22 : 190 combats par candidat, moyenne 0.507, meilleur 0.564, population 0.501, 0 abandon(s), 36 s
+génération 23 : 190 combats par candidat, moyenne 0.431, meilleur 0.550, population 0.484, 0 abandon(s), 34 s
+génération 24 : 192 combats par candidat, moyenne 0.453, meilleur 0.555, population 0.491, 0 abandon(s), 36 s
+génération 25 : 192 combats par candidat, moyenne 0.478, meilleur 0.544, population 0.489, 0 abandon(s), 35 s
+génération 26 : 194 combats par candidat, moyenne 0.487, meilleur 0.557, population 0.515, 0 abandon(s), 39 s
+génération 27 : 194 combats par candidat, moyenne 0.540, meilleur 0.576, population 0.536, 0 abandon(s), 33 s
+génération 28 : 196 combats par candidat, moyenne 0.518, meilleur 0.559, population 0.507, 0 abandon(s), 41 s
+génération 29 : 196 combats par candidat, moyenne 0.507, meilleur 0.543, population 0.509, 0 abandon(s), 35 s
+génération 30 : 198 combats par candidat, moyenne 0.461, meilleur 0.517, population 0.475, 0 abandon(s), 34 s
+génération 31 : 198 combats par candidat, moyenne 0.526, meilleur 0.558, population 0.518, 0 abandon(s), 41 s
+génération 32 : 200 combats par candidat, moyenne 0.447, meilleur 0.501, population 0.451, 0 abandon(s), 45 s
+génération 33 : 202 combats par candidat, moyenne 0.496, meilleur 0.542, population 0.507, 0 abandon(s), 39 s
+génération 34 : 202 combats par candidat, moyenne 0.521, meilleur 0.545, population 0.514, 0 abandon(s), 35 s
+génération 35 : 204 combats par candidat, moyenne 0.457, meilleur 0.490, population 0.454, 0 abandon(s), 40 s
+génération 36 : 204 combats par candidat, moyenne 0.447, meilleur 0.517, population 0.466, 0 abandon(s), 37 s
+génération 37 : 206 combats par candidat, moyenne 0.501, meilleur 0.554, population 0.499, 0 abandon(s), 35 s
+génération 38 : 206 combats par candidat, moyenne 0.501, meilleur 0.543, population 0.490, 0 abandon(s), 33 s
+génération 39 : 208 combats par candidat, moyenne 0.525, meilleur 0.541, population 0.489, 0 abandon(s), 36 s
+génération 40 : 210 combats par candidat, moyenne 0.544, meilleur 0.592, population 0.537, 0 abandon(s), 33 s
+génération 41 : 210 combats par candidat, moyenne 0.506, meilleur 0.522, population 0.484, 0 abandon(s), 34 s
+génération 42 : 212 combats par candidat, moyenne 0.512, meilleur 0.535, population 0.487, 0 abandon(s), 34 s
+génération 43 : 212 combats par candidat, moyenne 0.503, meilleur 0.541, population 0.499, 0 abandon(s), 35 s
+43 générations, 29.8 min de recherche
+poids : départ -> moyenne
+  endFacing : 0.41 -> 0.50
+  move : 0.66 -> 0.39
+  roughCardSpent : -0.51 -> -1.75
+  cardSpent : -0.18 -> -0.13
+  usableUsed : 0.22 -> 0.30
+  incomingDamage : -1.38 -> -1.28
+  endDistance : -0.03 -> 0.08
+  status : 0.24 -> 0.21
+  wastedBlow : -0.92 -> -0.83
+  earlyDamage : 0.57 -> 0.70
+  allyStatus : -0.08 -> -0.03
+  summon : 1.49 -> 3.92
+  heal : 0.68 -> 0.81
+  reachClosed : 0.94 -> 1.38
+  foeStatus : 0.34 -> 0.21
+  roughUsableUsed : -0.01 -> -0.05
+  shield : 1.92 -> 1.26
+  reachOpened : -1.67 -> -0.69
+  foeKill : 2.05 -> 2.07
+  summonPlaced : 0.43 -> -0.11
+== recherche, tranche 2, 22:20
+génération 44 : 214 combats par candidat, moyenne 0.518, meilleur 0.532, population 0.498, 0 abandon(s), 93 s
+génération 45 : 216 combats par candidat, moyenne 0.496, meilleur 0.547, population 0.516, 0 abandon(s), 44 s
+génération 46 : 218 combats par candidat, moyenne 0.520, meilleur 0.557, population 0.524, 0 abandon(s), 36 s
+génération 47 : 218 combats par candidat, moyenne 0.505, meilleur 0.520, population 0.481, 0 abandon(s), 36 s
+génération 48 : 220 combats par candidat, moyenne 0.421, meilleur 0.511, population 0.452, 0 abandon(s), 40 s
+génération 49 : 220 combats par candidat, moyenne 0.483, meilleur 0.545, population 0.481, 0 abandon(s), 32 s
+génération 50 : 222 combats par candidat, moyenne 0.503, meilleur 0.539, population 0.508, 0 abandon(s), 36 s
+génération 51 : 222 combats par candidat, moyenne 0.508, meilleur 0.574, population 0.513, 0 abandon(s), 34 s
+génération 52 : 224 combats par candidat, moyenne 0.475, meilleur 0.495, population 0.462, 0 abandon(s), 34 s
+génération 53 : 224 combats par candidat, moyenne 0.455, meilleur 0.534, population 0.478, 0 abandon(s), 39 s
+génération 54 : 226 combats par candidat, moyenne 0.475, meilleur 0.504, population 0.457, 0 abandon(s), 34 s
+génération 55 : 226 combats par candidat, moyenne 0.506, meilleur 0.532, population 0.510, 0 abandon(s), 35 s
+génération 56 : 228 combats par candidat, moyenne 0.523, meilleur 0.577, population 0.518, 0 abandon(s), 35 s
+génération 57 : 228 combats par candidat, moyenne 0.498, meilleur 0.545, population 0.508, 0 abandon(s), 35 s
+génération 58 : 230 combats par candidat, moyenne 0.432, meilleur 0.480, population 0.449, 0 abandon(s), 37 s
+génération 59 : 230 combats par candidat, moyenne 0.440, meilleur 0.530, population 0.474, 0 abandon(s), 34 s
+génération 60 : 232 combats par candidat, moyenne 0.483, meilleur 0.496, population 0.473, 0 abandon(s), 34 s
+génération 61 : 232 combats par candidat, moyenne 0.470, meilleur 0.507, population 0.474, 0 abandon(s), 36 s
+génération 62 : 234 combats par candidat, moyenne 0.480, meilleur 0.528, population 0.493, 0 abandon(s), 34 s
+génération 63 : 234 combats par candidat, moyenne 0.463, meilleur 0.506, population 0.464, 0 abandon(s), 39 s
+génération 64 : 236 combats par candidat, moyenne 0.478, meilleur 0.532, population 0.489, 0 abandon(s), 38 s
+génération 65 : 238 combats par candidat, moyenne 0.521, meilleur 0.559, population 0.513, 0 abandon(s), 38 s
+génération 66 : 238 combats par candidat, moyenne 0.565, meilleur 0.614, population 0.559, 0 abandon(s), 40 s
+génération 67 : 240 combats par candidat, moyenne 0.520, meilleur 0.538, population 0.501, 0 abandon(s), 39 s
+génération 68 : 240 combats par candidat, moyenne 0.479, meilleur 0.496, population 0.461, 0 abandon(s), 39 s
+génération 69 : 242 combats par candidat, moyenne 0.484, meilleur 0.536, population 0.507, 0 abandon(s), 35 s
+génération 70 : 242 combats par candidat, moyenne 0.522, meilleur 0.579, population 0.536, 0 abandon(s), 35 s
+génération 71 : 244 combats par candidat, moyenne 0.489, meilleur 0.548, population 0.504, 0 abandon(s), 34 s
+génération 72 : 244 combats par candidat, moyenne 0.491, meilleur 0.514, population 0.475, 0 abandon(s), 32 s
+génération 73 : 246 combats par candidat, moyenne 0.500, meilleur 0.558, population 0.514, 0 abandon(s), 36 s
+génération 74 : 246 combats par candidat, moyenne 0.468, meilleur 0.514, population 0.474, 0 abandon(s), 36 s
+génération 75 : 248 combats par candidat, moyenne 0.472, meilleur 0.502, population 0.472, 0 abandon(s), 35 s
+génération 76 : 250 combats par candidat, moyenne 0.494, meilleur 0.546, population 0.508, 0 abandon(s), 35 s
+génération 77 : 250 combats par candidat, moyenne 0.512, meilleur 0.552, population 0.514, 0 abandon(s), 34 s
+génération 78 : 252 combats par candidat, moyenne 0.543, meilleur 0.560, population 0.527, 0 abandon(s), 34 s
+génération 79 : 252 combats par candidat, moyenne 0.520, meilleur 0.560, population 0.521, 0 abandon(s), 35 s
+génération 80 : 254 combats par candidat, moyenne 0.539, meilleur 0.569, population 0.522, 0 abandon(s), 35 s
+génération 81 : 254 combats par candidat, moyenne 0.565, meilleur 0.580, population 0.550, 0 abandon(s), 34 s
+génération 82 : 256 combats par candidat, moyenne 0.495, meilleur 0.530, population 0.495, 0 abandon(s), 35 s
+génération 83 : 256 combats par candidat, moyenne 0.532, meilleur 0.539, population 0.510, 0 abandon(s), 38 s
+génération 84 : 258 combats par candidat, moyenne 0.559, meilleur 0.590, population 0.552, 0 abandon(s), 35 s
+génération 85 : 258 combats par candidat, moyenne 0.498, meilleur 0.557, population 0.534, 0 abandon(s), 36 s
+génération 86 : 260 combats par candidat, moyenne 0.536, meilleur 0.566, population 0.534, 0 abandon(s), 38 s
+génération 87 : 260 combats par candidat, moyenne 0.458, meilleur 0.470, population 0.444, 0 abandon(s), 36 s
+génération 88 : 262 combats par candidat, moyenne 0.514, meilleur 0.571, population 0.523, 0 abandon(s), 37 s
+génération 89 : 262 combats par candidat, moyenne 0.518, meilleur 0.588, population 0.519, 0 abandon(s), 36 s
+génération 90 : 264 combats par candidat, moyenne 0.537, meilleur 0.565, population 0.512, 0 abandon(s), 37 s
+génération 91 : 264 combats par candidat, moyenne 0.579, meilleur 0.579, population 0.552, 0 abandon(s), 35 s
+91 générations, 59.6 min de recherche
+poids : départ -> moyenne
+  endFacing : 0.41 -> 0.52
+  move : 0.66 -> 0.18
+  roughCardSpent : -0.51 -> -1.98
+  cardSpent : -0.18 -> -0.24
+  usableUsed : 0.22 -> 0.25
+  incomingDamage : -1.38 -> -1.34
+  endDistance : -0.03 -> 0.06
+  status : 0.24 -> 0.39
+  wastedBlow : -0.92 -> -0.66
+  earlyDamage : 0.57 -> 0.84
+  allyStatus : -0.08 -> 0.08
+  summon : 1.49 -> 2.93
+  heal : 0.68 -> 0.98
+  reachClosed : 0.94 -> 1.00
+  foeStatus : 0.34 -> 0.14
+  roughUsableUsed : -0.01 -> 0.02
+  shield : 1.92 -> 1.11
+  reachOpened : -1.67 -> -0.88
+  foeKill : 2.05 -> 1.82
+  summonPlaced : 0.43 -> -0.07
+== recherche, tranche 3, 22:50
+génération 92 : 266 combats par candidat, moyenne 0.506, meilleur 0.562, population 0.503, 0 abandon(s), 104 s
+génération 93 : 268 combats par candidat, moyenne 0.560, meilleur 0.564, population 0.528, 0 abandon(s), 55 s
+génération 94 : 270 combats par candidat, moyenne 0.490, meilleur 0.507, population 0.486, 0 abandon(s), 52 s
+génération 95 : 272 combats par candidat, moyenne 0.529, meilleur 0.536, population 0.513, 0 abandon(s), 50 s
+génération 96 : 274 combats par candidat, moyenne 0.517, meilleur 0.570, population 0.536, 0 abandon(s), 51 s
+génération 97 : 276 combats par candidat, moyenne 0.533, meilleur 0.567, population 0.522, 0 abandon(s), 45 s
+génération 98 : 276 combats par candidat, moyenne 0.478, meilleur 0.526, population 0.478, 0 abandon(s), 44 s
+génération 99 : 278 combats par candidat, moyenne 0.561, meilleur 0.561, population 0.514, 0 abandon(s), 46 s
+génération 100 : 280 combats par candidat, moyenne 0.511, meilleur 0.535, population 0.495, 0 abandon(s), 47 s
+génération 101 : 280 combats par candidat, moyenne 0.485, meilleur 0.539, population 0.498, 0 abandon(s), 45 s
+génération 102 : 282 combats par candidat, moyenne 0.467, meilleur 0.511, population 0.467, 0 abandon(s), 46 s
+génération 103 : 284 combats par candidat, moyenne 0.564, meilleur 0.569, population 0.538, 0 abandon(s), 47 s
+génération 104 : 284 combats par candidat, moyenne 0.540, meilleur 0.578, population 0.537, 0 abandon(s), 51 s
+génération 105 : 286 combats par candidat, moyenne 0.512, meilleur 0.568, population 0.533, 0 abandon(s), 46 s
+génération 106 : 288 combats par candidat, moyenne 0.492, meilleur 0.537, population 0.507, 0 abandon(s), 48 s
+génération 107 : 288 combats par candidat, moyenne 0.477, meilleur 0.512, population 0.471, 0 abandon(s), 47 s
+génération 108 : 290 combats par candidat, moyenne 0.487, meilleur 0.516, population 0.486, 0 abandon(s), 47 s
+génération 109 : 292 combats par candidat, moyenne 0.501, meilleur 0.551, population 0.513, 0 abandon(s), 46 s
+génération 110 : 294 combats par candidat, moyenne 0.475, meilleur 0.534, population 0.493, 0 abandon(s), 35 s
+génération 111 : 294 combats par candidat, moyenne 0.549, meilleur 0.560, population 0.531, 0 abandon(s), 35 s
+génération 112 : 296 combats par candidat, moyenne 0.558, meilleur 0.571, population 0.530, 0 abandon(s), 37 s
+génération 113 : 296 combats par candidat, moyenne 0.501, meilleur 0.561, population 0.531, 0 abandon(s), 35 s
+génération 114 : 298 combats par candidat, moyenne 0.538, meilleur 0.546, population 0.519, 0 abandon(s), 36 s
+génération 115 : 298 combats par candidat, moyenne 0.496, meilleur 0.563, population 0.505, 0 abandon(s), 35 s
+génération 116 : 300 combats par candidat, moyenne 0.542, meilleur 0.542, population 0.505, 0 abandon(s), 36 s
+génération 117 : 300 combats par candidat, moyenne 0.508, meilleur 0.523, population 0.490, 0 abandon(s), 37 s
+génération 118 : 302 combats par candidat, moyenne 0.525, meilleur 0.557, population 0.518, 0 abandon(s), 38 s
+génération 119 : 302 combats par candidat, moyenne 0.521, meilleur 0.578, population 0.508, 0 abandon(s), 37 s
+génération 120 : 304 combats par candidat, moyenne 0.449, meilleur 0.496, population 0.455, 0 abandon(s), 36 s
+génération 121 : 304 combats par candidat, moyenne 0.528, meilleur 0.554, population 0.505, 0 abandon(s), 36 s
+génération 122 : 306 combats par candidat, moyenne 0.529, meilleur 0.590, population 0.537, 0 abandon(s), 36 s
+génération 123 : 306 combats par candidat, moyenne 0.520, meilleur 0.551, population 0.510, 0 abandon(s), 36 s
+génération 124 : 308 combats par candidat, moyenne 0.509, meilleur 0.531, population 0.504, 0 abandon(s), 36 s
+génération 125 : 310 combats par candidat, moyenne 0.559, meilleur 0.559, population 0.505, 0 abandon(s), 36 s
+génération 126 : 310 combats par candidat, moyenne 0.569, meilleur 0.592, population 0.558, 0 abandon(s), 38 s
+génération 127 : 312 combats par candidat, moyenne 0.495, meilleur 0.560, population 0.511, 0 abandon(s), 37 s
+génération 128 : 312 combats par candidat, moyenne 0.497, meilleur 0.513, population 0.477, 0 abandon(s), 37 s
+génération 129 : 314 combats par candidat, moyenne 0.541, meilleur 0.541, population 0.501, 0 abandon(s), 37 s
+génération 130 : 314 combats par candidat, moyenne 0.537, meilleur 0.562, population 0.514, 0 abandon(s), 38 s
+génération 131 : 316 combats par candidat, moyenne 0.492, meilleur 0.513, population 0.491, 0 abandon(s), 36 s
+génération 132 : 316 combats par candidat, moyenne 0.474, meilleur 0.537, population 0.489, 0 abandon(s), 37 s
+génération 133 : 318 combats par candidat, moyenne 0.491, meilleur 0.513, population 0.489, 0 abandon(s), 39 s
+133 générations, 89.5 min de recherche
+poids : départ -> moyenne
+  endFacing : 0.41 -> 0.47
+  move : 0.66 -> 0.21
+  roughCardSpent : -0.51 -> -1.92
+  cardSpent : -0.18 -> -0.18
+  usableUsed : 0.22 -> 0.12
+  incomingDamage : -1.38 -> -1.29
+  endDistance : -0.03 -> 0.01
+  status : 0.24 -> 0.62
+  wastedBlow : -0.92 -> -0.58
+  earlyDamage : 0.57 -> 0.67
+  allyStatus : -0.08 -> 0.07
+  summon : 1.49 -> 2.29
+  heal : 0.68 -> 0.90
+  reachClosed : 0.94 -> 1.16
+  foeStatus : 0.34 -> 0.12
+  roughUsableUsed : -0.01 -> 0.03
+  shield : 1.92 -> 1.08
+  reachOpened : -1.67 -> -0.81
+  foeKill : 2.05 -> 1.96
+  summonPlaced : 0.43 -> -0.04
+== recherche, tranche 4, 23:20
+génération 134 : 320 combats par candidat, moyenne 0.533, meilleur 0.542, population 0.511, 0 abandon(s), 85 s
+génération 135 : 322 combats par candidat, moyenne 0.502, meilleur 0.547, population 0.502, 0 abandon(s), 40 s
+génération 136 : 322 combats par candidat, moyenne 0.524, meilleur 0.552, population 0.520, 0 abandon(s), 35 s
+génération 137 : 324 combats par candidat, moyenne 0.517, meilleur 0.553, population 0.520, 0 abandon(s), 37 s
+génération 138 : 324 combats par candidat, moyenne 0.536, meilleur 0.578, population 0.537, 0 abandon(s), 37 s
+génération 139 : 326 combats par candidat, moyenne 0.474, meilleur 0.526, population 0.482, 0 abandon(s), 34 s
+génération 140 : 328 combats par candidat, moyenne 0.540, meilleur 0.568, population 0.522, 0 abandon(s), 33 s
+génération 141 : 328 combats par candidat, moyenne 0.518, meilleur 0.555, population 0.516, 0 abandon(s), 33 s
+génération 142 : 330 combats par candidat, moyenne 0.513, meilleur 0.579, population 0.525, 0 abandon(s), 32 s
+génération 143 : 330 combats par candidat, moyenne 0.484, meilleur 0.515, population 0.482, 0 abandon(s), 32 s
+génération 144 : 330 combats par candidat, moyenne 0.496, meilleur 0.520, population 0.490, 0 abandon(s), 32 s
+génération 145 : 332 combats par candidat, moyenne 0.543, meilleur 0.569, population 0.530, 0 abandon(s), 33 s
+génération 146 : 332 combats par candidat, moyenne 0.481, meilleur 0.531, population 0.486, 0 abandon(s), 35 s
+génération 147 : 334 combats par candidat, moyenne 0.528, meilleur 0.549, population 0.517, 0 abandon(s), 33 s
+génération 148 : 334 combats par candidat, moyenne 0.548, meilleur 0.583, population 0.558, 0 abandon(s), 33 s
+génération 149 : 336 combats par candidat, moyenne 0.474, meilleur 0.523, population 0.486, 0 abandon(s), 34 s
+génération 150 : 336 combats par candidat, moyenne 0.510, meilleur 0.544, population 0.496, 0 abandon(s), 33 s
+génération 151 : 338 combats par candidat, moyenne 0.484, meilleur 0.513, population 0.486, 0 abandon(s), 34 s
+génération 152 : 338 combats par candidat, moyenne 0.480, meilleur 0.534, population 0.493, 0 abandon(s), 35 s
+génération 153 : 340 combats par candidat, moyenne 0.504, meilleur 0.537, population 0.512, 0 abandon(s), 34 s
+génération 154 : 340 combats par candidat, moyenne 0.561, meilleur 0.586, population 0.543, 0 abandon(s), 33 s
+génération 155 : 342 combats par candidat, moyenne 0.525, meilleur 0.552, population 0.523, 0 abandon(s), 34 s
+génération 156 : 342 combats par candidat, moyenne 0.570, meilleur 0.578, population 0.542, 0 abandon(s), 33 s
+génération 157 : 344 combats par candidat, moyenne 0.499, meilleur 0.525, population 0.498, 0 abandon(s), 34 s
+génération 158 : 344 combats par candidat, moyenne 0.540, meilleur 0.542, population 0.506, 0 abandon(s), 34 s
+génération 159 : 346 combats par candidat, moyenne 0.519, meilleur 0.530, population 0.496, 0 abandon(s), 34 s
+génération 160 : 346 combats par candidat, moyenne 0.482, meilleur 0.537, population 0.487, 0 abandon(s), 35 s
+génération 161 : 348 combats par candidat, moyenne 0.555, meilleur 0.555, population 0.536, 0 abandon(s), 33 s
+génération 162 : 348 combats par candidat, moyenne 0.508, meilleur 0.536, population 0.504, 0 abandon(s), 32 s
+génération 163 : 350 combats par candidat, moyenne 0.501, meilleur 0.548, population 0.515, 0 abandon(s), 35 s
+génération 164 : 350 combats par candidat, moyenne 0.482, meilleur 0.528, population 0.495, 0 abandon(s), 34 s
+génération 165 : 352 combats par candidat, moyenne 0.531, meilleur 0.531, population 0.505, 0 abandon(s), 33 s
+génération 166 : 352 combats par candidat, moyenne 0.560, meilleur 0.585, population 0.550, 0 abandon(s), 37 s
+génération 167 : 354 combats par candidat, moyenne 0.488, meilleur 0.517, population 0.500, 0 abandon(s), 37 s
+génération 168 : 356 combats par candidat, moyenne 0.507, meilleur 0.541, population 0.516, 0 abandon(s), 35 s
+génération 169 : 356 combats par candidat, moyenne 0.501, meilleur 0.553, population 0.511, 0 abandon(s), 41 s
+== reprise, tranche 1, 23:57
+génération 170 : 358 combats par candidat, moyenne 0.497, meilleur 0.528, population 0.496, 0 abandon(s), 122 s
+génération 171 : 360 combats par candidat, moyenne 0.468, meilleur 0.522, population 0.478, 0 abandon(s), 70 s
+génération 172 : 362 combats par candidat, moyenne 0.519, meilleur 0.546, population 0.516, 0 abandon(s), 83 s
+génération 173 : 366 combats par candidat, moyenne 0.508, meilleur 0.549, population 0.501, 0 abandon(s), 82 s
+génération 174 : 368 combats par candidat, moyenne 0.534, meilleur 0.578, population 0.543, 0 abandon(s), 85 s
+génération 175 : 370 combats par candidat, moyenne 0.463, meilleur 0.505, population 0.477, 0 abandon(s), 75 s
+génération 176 : 372 combats par candidat, moyenne 0.498, meilleur 0.547, population 0.507, 0 abandon(s), 89 s
+génération 177 : 376 combats par candidat, moyenne 0.501, meilleur 0.541, population 0.504, 0 abandon(s), 74 s
+génération 178 : 378 combats par candidat, moyenne 0.467, meilleur 0.493, population 0.469, 0 abandon(s), 77 s
+génération 179 : 380 combats par candidat, moyenne 0.545, meilleur 0.572, population 0.531, 0 abandon(s), 85 s
+génération 180 : 382 combats par candidat, moyenne 0.504, meilleur 0.542, population 0.500, 0 abandon(s), 105 s
+génération 181 : 386 combats par candidat, moyenne 0.511, meilleur 0.546, population 0.517, 0 abandon(s), 93 s
+génération 182 : 388 combats par candidat, moyenne 0.498, meilleur 0.537, population 0.502, 0 abandon(s), 96 s
+génération 183 : 390 combats par candidat, moyenne 0.526, meilleur 0.526, population 0.498, 0 abandon(s), 78 s
+génération 184 : 394 combats par candidat, moyenne 0.518, meilleur 0.560, population 0.527, 0 abandon(s), 82 s
+génération 185 : 396 combats par candidat, moyenne 0.520, meilleur 0.565, population 0.516, 0 abandon(s), 80 s
+génération 186 : 398 combats par candidat, moyenne 0.507, meilleur 0.533, population 0.497, 0 abandon(s), 82 s
+génération 187 : 400 combats par candidat, moyenne 0.455, meilleur 0.491, population 0.467, 0 abandon(s), 88 s
+génération 188 : 404 combats par candidat, moyenne 0.528, meilleur 0.548, population 0.526, 0 abandon(s), 81 s
+génération 189 : 406 combats par candidat, moyenne 0.564, meilleur 0.564, population 0.530, 0 abandon(s), 79 s
+génération 190 : 408 combats par candidat, moyenne 0.511, meilleur 0.571, population 0.522, 0 abandon(s), 79 s
+190 générations, 140.7 min de recherche
+poids : départ -> moyenne
+  endFacing : 0.41 -> 0.51
+  move : 0.66 -> 0.13
+  roughCardSpent : -0.51 -> -1.86
+  cardSpent : -0.18 -> -0.26
+  usableUsed : 0.22 -> 0.05
+  incomingDamage : -1.38 -> -1.18
+  endDistance : -0.03 -> -0.01
+  status : 0.24 -> 0.49
+  wastedBlow : -0.92 -> -0.36
+  earlyDamage : 0.57 -> 0.96
+  allyStatus : -0.08 -> 0.07
+  summon : 1.49 -> 2.58
+  heal : 0.68 -> 1.04
+  reachClosed : 0.94 -> 1.04
+  foeStatus : 0.34 -> 0.05
+  roughUsableUsed : -0.01 -> -0.02
+  shield : 1.92 -> 1.15
+  reachOpened : -1.67 -> -0.73
+  foeKill : 2.05 -> 1.96
+  summonPlaced : 0.43 -> -0.19
+== reprise, tranche 2, 00:26
+génération 191 : 410 combats par candidat, moyenne 0.489, meilleur 0.535, population 0.489, 0 abandon(s), 147 s
+génération 192 : 414 combats par candidat, moyenne 0.505, meilleur 0.552, population 0.510, 0 abandon(s), 94 s
+génération 193 : 418 combats par candidat, moyenne 0.502, meilleur 0.555, population 0.503, 0 abandon(s), 76 s
+génération 194 : 420 combats par candidat, moyenne 0.498, meilleur 0.561, population 0.512, 0 abandon(s), 67 s
+génération 195 : 422 combats par candidat, moyenne 0.524, meilleur 0.533, population 0.508, 0 abandon(s), 64 s
+génération 196 : 424 combats par candidat, moyenne 0.478, meilleur 0.539, population 0.488, 0 abandon(s), 83 s
+génération 197 : 426 combats par candidat, moyenne 0.506, meilleur 0.549, population 0.518, 0 abandon(s), 82 s
+génération 198 : 428 combats par candidat, moyenne 0.526, meilleur 0.563, population 0.528, 0 abandon(s), 87 s
+génération 199 : 430 combats par candidat, moyenne 0.538, meilleur 0.548, population 0.516, 0 abandon(s), 83 s
+génération 200 : 434 combats par candidat, moyenne 0.509, meilleur 0.536, population 0.508, 0 abandon(s), 84 s
+génération 201 : 436 combats par candidat, moyenne 0.534, meilleur 0.561, population 0.519, 0 abandon(s), 83 s

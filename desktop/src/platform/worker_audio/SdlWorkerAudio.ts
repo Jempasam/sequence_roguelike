@@ -1,5 +1,5 @@
 import { Worker } from "node:worker_threads"
-import type { AudioPort, AudioStage, BiquadKind, PlayOptions, Sound } from "@game/core"
+import type { AudioPort, AudioStage, BiquadKind, PlayOptions, Sound, Voice } from "@game/core"
 
 import { BIQUAD_KINDS } from "./protocol"
 import type { StageCall, StageMethod, Wire, WorkerReplies, WorkerRequests, WorkerStart } from "./protocol"
@@ -52,6 +52,7 @@ export class SdlWorkerAudio implements AudioPort {
     readonly #worker: Worker
     readonly #pending = new Map<number, Pending>()
     #next = 0
+    #nextVoice = 0
     #alive = true
 
 
@@ -80,11 +81,20 @@ export class SdlWorkerAudio implements AudioPort {
         })
     }
 
-    public play(sound: Sound, { volume, stages }: PlayOptions): void {
+    public play(sound: Sound, { volume, stages, loop = false }: PlayOptions): Voice {
         if(!(sound instanceof WorkerSound)) throw new Error("This sound was not decoded by the desktop audio.")
-        if(!this.#alive) return
+        if(!this.#alive) return { stop: () => {} }
         const calls = stages.map(stage => this.#stage(stage).call)
-        this.#send("play", { sound: sound.id, volume, stages: calls })
+        const voice = this.#nextVoice++
+        this.#send("play", { voice, sound: sound.id, volume, stages: calls, loop })
+        let stopped = !loop
+        return {
+            stop: () => {
+                if(stopped || !this.#alive) return
+                stopped = true
+                this.#send("stop", { voice })
+            },
+        }
     }
 
     public biquad(kind: BiquadKind, frequency: number, quality: number, gain: number): AudioStage {

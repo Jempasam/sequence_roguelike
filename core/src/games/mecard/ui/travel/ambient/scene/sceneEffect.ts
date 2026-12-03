@@ -1,6 +1,8 @@
 import type { FloorType } from "../../../../sim/floor/Floor"
 import { AmbientEffect } from "../AmbientEffect"
 import type { AmbientCategory } from "../AmbientEffect"
+import { matchesTags } from "../tags"
+import type { FloorTag } from "../tags"
 import type { Scene } from "./Scene"
 
 /**
@@ -23,6 +25,12 @@ export interface SceneSpec {
     /** The floors it plays on, any by default. */
     readonly floors?: readonly FloorType[]
 
+    /** The words of a floor, one of which it needs: any floor by default. */
+    readonly needs?: readonly FloorTag[]
+
+    /** The words of a floor it cannot stand: none by default. */
+    readonly without?: readonly FloorTag[]
+
     /** Does it need the open air: weather, a sky? */
     readonly outdoors?: boolean
 
@@ -40,6 +48,7 @@ export function sceneEffect(spec: SceneSpec): AmbientEffect {
         stackable: false,
         isPlayable: context => {
             if(floors && !floors.includes(context.floor())) return false
+            if(!matchesTags(context.floor(), spec.needs, spec.without)) return false
             if(spec.outdoors && !context.outdoors()) return false
             return scene.playable(context)
         },

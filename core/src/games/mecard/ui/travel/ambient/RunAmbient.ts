@@ -1,4 +1,5 @@
 import type { Random } from "../../../../../engine/particles"
+import { signal } from "../../../../../lifetime"
 import type { AmbientContext } from "./AmbientContext"
 import type { AmbientEffect } from "./AmbientEffect"
 import type { AmbientOutcome, AmbientPool } from "./AmbientPool"
@@ -19,7 +20,18 @@ export class RunAmbient {
 
         /** What starts when a space opens, nothing by default. */
         public readonly opening: Opening|null = null,
-    ){}
+    ){
+        for(const pool of pools){
+            pool.started.add(effect => this.started.notify(effect))
+            pool.ended.add(effect => this.ended.notify(effect))
+        }
+    }
+
+    /** An effect starts in one of the pools. */
+    public readonly started = signal<AmbientEffect>()
+
+    /** An effect ends in one of the pools, over or stopped. */
+    public readonly ended = signal<AmbientEffect>()
 
     /** How many animations are playing, in all the pools. */
     public get playing(): number {

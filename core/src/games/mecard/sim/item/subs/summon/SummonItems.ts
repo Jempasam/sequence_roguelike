@@ -87,7 +87,7 @@ export class Leash extends AbstractItem {
         onSummon(ctx, body => {
             Walk.move(battle, body, body.direction, LEASH_STEP, true)
             let nearest: Unit|null = null
-            for(const other of battle.touchables){
+            for(const other of battle.seenBy(body.team, battle.touchables)){
                 if(other === body || other === unit) continue
                 if(!nearest || other.position.distance(body.position) < nearest.position.distance(body.position)) nearest = other
             }

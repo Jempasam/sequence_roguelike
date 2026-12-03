@@ -3,12 +3,14 @@ import { Vector2 } from "../../sim/base/Vector2"
 import type { Area } from "../../sim/battle/Area"
 import type { Battle } from "../../sim/battle/Battle"
 import type { Indicator } from "../../sim/battle/preview/Preview"
+import type { SightView } from "../../sim/battle/sight/SightView"
 import type { Unit } from "../../sim/battle/Unit"
 import type { Card } from "../../sim/card/Card"
 import { Heart } from "../../sim/heart/Heart"
 import type { Process } from "../../sim/process/Process"
 import type { Tether } from "../../sim/battle/signals"
 import type { StatusType } from "../../sim/status/Status"
+import type { PhaseStep } from "../hud/PhaseStrip"
 import type { FxResolved } from "../look/FxSprites"
 import type { StrikePlacement } from "../look/placeStrike"
 
@@ -132,6 +134,9 @@ export interface SceneUnit {
 
     /** How much of it is lit white, from 0 to 1: it flashes when hit. */
     flash: number
+
+    /** Is it hidden from the other teams, as the replay has it. */
+    concealed: boolean
 }
 
 /** A blow being played over the arena: how it is shown, where it lies, and how far it went. */
@@ -149,6 +154,9 @@ export interface PlayedStrike {
 
 /** The mark of a blow on a unit it landed on, being played. */
 export interface PlayedImpact {
+    /** The unit it landed on. */
+    readonly unit: Unit
+
     /** Where the unit stands. */
     readonly at: Vector2
 
@@ -181,6 +189,9 @@ export interface NoticeWord {
 export class BattleScene {
 
 
+    /** The step of the round the screen shows, none before the first and once the battle is over. */
+    public step: PhaseStep|null = null
+
     /** What is drawn over the arena now, the oldest first. */
     public indicators: readonly Indicator[] = []
 
@@ -198,6 +209,12 @@ export class BattleScene {
 
     /** The unit playing its step, none between two. */
     public actor: Unit|null = null
+
+    /** What the sight read of the battle at the instant shown, none for a scene taken from no battle. */
+    public sight: SightView|null = null
+
+    /** The unit whose glide is being shown, none outside one. */
+    public gliding: Unit|null = null
 
     /** What is being looked at before it acts, none when nothing is. */
     public notice: NoticeWord|null = null
@@ -280,6 +297,7 @@ export class BattleScene {
         const kept = new BattleScene()
         for(const unit of battle.units) kept.add(unit)
         kept.#order = [...battle.initiative]
+        kept.sight = battle.sightView()
         const actor = battle.executing ? battle.actor : null
         return () => this.#take(kept, actor)
     }
@@ -300,6 +318,8 @@ export class BattleScene {
         this.flight = null
         this.drawer = null
         this.actor = actor
+        this.sight = kept.sight
+        this.gliding = null
         this.version++
     }
 
@@ -313,6 +333,7 @@ export class BattleScene {
             chain: { cards: [...unit.chain.cards], cursor: unit.chain.cursor, borrowed: [...unit.chain.borrowed] },
             hand: [...unit.hand], decks: decksOf(unit), cursor: unit.decks.cursor,
             alive: unit.alive, opacity: 1, offset: Vector2.ZERO, flash: 0,
+            concealed: unit.concealed,
         }
         this.#units.set(unit, shown)
         this.version++

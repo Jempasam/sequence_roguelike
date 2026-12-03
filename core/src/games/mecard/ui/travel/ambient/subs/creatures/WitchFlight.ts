@@ -7,7 +7,6 @@ import { castShadow } from "../../scene/castShadow"
 import type { Scene } from "../../scene/Scene"
 import { sceneEffect } from "../../scene/sceneEffect"
 import { wayAcross } from "../../scene/Way"
-import { WITCH_FLOORS } from "../../themes"
 
 /** The picture of the witch on her broom. */
 const WITCH = visual("ambient/witch")
@@ -32,10 +31,10 @@ const SCENE: Scene = {
         const sprite = context.sprite(WITCH)
         if(!sprite) return null
         const { alpha, additive, random } = context
-        const { width, height } = context.size()
-        const way = wayAcross(random, 0, width)
+        const { x: left, y: top, width, height } = context.bounds()
+        const way = wayAcross(random, left, width)
         const length = width + SIZE * 2
-        const y = height * (0.15 + random() * 0.2)
+        const y = top + height * (0.15 + random() * 0.2)
         const sparks = new Rate()
         const witch: Follower = {
             system: alpha, sprite, size: SIZE, mirrored: way.reversed, duration: length / SPEED,
@@ -58,6 +57,6 @@ const SCENE: Scene = {
 
 /** A witch weaves by on her broom, her shadow far below. */
 export const WITCH_FLIGHT = sceneEffect({
-    id: "witch-flight", category: "surprise", floors: WITCH_FLOORS, outdoors: true, weight: 1, spacing: 40,
+    id: "witch-flight", category: "surprise", needs: ["MAGIC", "WATER"], without: ["HOSTILE"], outdoors: true, weight: 1, spacing: 40,
     scene: SCENE,
 })

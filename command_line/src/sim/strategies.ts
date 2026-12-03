@@ -9,12 +9,17 @@ import {
 import { AHEAD_CHAINS, LookaheadAi } from "@game/core-src/games/mecard/sim/ai/LookaheadAi"
 import { RandomAi } from "@game/core-src/games/mecard/sim/ai/RandomAi"
 import { ShuffleAi } from "@game/core-src/games/mecard/sim/ai/ShuffleAi"
+import { FunnelAi } from "@game/core-src/games/mecard/sim/ai/subs/funnel/FunnelAi"
+import { FUNNEL_PRESETS } from "@game/core-src/games/mecard/sim/ai/subs/funnel/FunnelParameters"
+import type { FunnelName } from "@game/core-src/games/mecard/sim/ai/subs/funnel/FunnelParameters"
 import type { DepthAi } from "@game/core-src/games/mecard/sim/ai/catalog"
 import type { Variant } from "@game/core-src/games/mecard/sim/ai/LookaheadAi"
 import type { UnitController } from "@game/core-src/games/mecard/sim/ai/UnitController"
 import type { Rng } from "@game/core-src/games/mecard/sim/base/Rng"
 
+import { cortexMaker } from "./cortex"
 import { UsageError } from "./errors"
+import { funnelParameters } from "./funnelSettings"
 
 /** How a unit plays its rounds: the AI that decides its chain from what the unit may know. */
 export interface Strategy {
@@ -45,8 +50,14 @@ export interface StrategyKind {
     readonly name: string
     readonly description: string
 
-    /** Make it, from what follows its name after a colon, if anything. */
-    create(argument: number|null, usables: boolean): Strategy
+    /** Does it take settings between parentheses, as the `funnel` AIs do? */
+    readonly settable?: boolean
+
+    /**
+     * Make it, from what follows its name after a colon, if anything, and what is written between its
+     * parentheses, if {@link settable}.
+     */
+    create(argument: number|null, usables: boolean, settings?: string|null): Strategy
 }
 
 /** The deck AI: the hand read from left to right, as the monsters do. */
@@ -100,6 +111,52 @@ function depthKind(name: keyof typeof DEPTH_AIS): StrategyKind {
             }
         },
     }
+}
+
+/** What each `funnel` AI does, told in words. */
+const FUNNEL_TEXTS: Readonly<Record<FunnelName, string>> = {
+    funnel: "regarde toutes les chaînes, les trie par heuristiques puis sur un combat imaginé, et joue les meilleures sur une copie du combat (réglable : funnel(nom:valeur;…))",
+    funnel_heuristic: "funnel très léger qui choisit par ses seules heuristiques (nbChainIsValid:100, nbChainCanBeGood:50, nbChainSeemsGood:1)",
+    funnel_simple: "funnel le plus léger, positions de départ, aux poids réglés par « tune » (nbChainIsValid:30, nbChainCanBeGood:10, nbChainSeemsGood:1)",
+    funnel_no_future: "funnel qui ne joue que le round en cours (nbChainIsGood:1)",
+    funnel_small: "funnel resserré (nbChainIsValid:10000, nbChainCanBeGood:100, nbChainSeemsGood:20)",
+    funnel_tiny: "funnel très resserré (nbChainIsValid:5000, nbChainCanBeGood:50, nbChainSeemsGood:10, nbChainIsGood:3)",
+    funnel_random: "funnel qui tire au sort ses chaînes au-delà de 5000 (nbChainIsValid:5000)",
+    funnel_ultra_random: "funnel qui tire au sort ses chaînes au-delà de 1000 (nbChainIsValid:1000)",
+    funnel_low_sim: "funnel qui joue 20 chaînes sur une copie du combat (nbChainSeemsGood:20)",
+    funnel_ultra_low_sim: "funnel qui joue 10 chaînes sur une copie du combat (nbChainSeemsGood:10)",
+    funnel_brute: "funnel sans aucune limite : tout est joué sur une copie du combat, très lent, pour juger les heuristiques",
+}
+
+/** A `funnel` AI, its preset changed by the settings written with its name. */
+function funnelKind(name: FunnelName): StrategyKind {
+    return {
+        name,
+        description: FUNNEL_TEXTS[name],
+        settable: true,
+        create: (_, usables, settings) => {
+            const parameters = funnelParameters(settings ?? "", FUNNEL_PRESETS[name], "--ai")
+            const base = settings ? `${name}(${settings})` : name
+            return {
+                name: usables ? base : `${base}-usables`, usables, deck: false, choosesUsables: usables,
+                ai: rng => new FunnelAi(rng, usables, parameters),
+            }
+        },
+    }
+}
+
+/** The `cortex` AI, a network scoring the chains, set up by the settings written with its name. */
+const CORTEX: StrategyKind = {
+    name: "cortex",
+    description: "un réseau de neurones note les chaînes, les meilleures sont jouées sur une copie du combat (cortex(weights:fichier;finalists:5;candidates:1500;rows:600;explored:0;record:fichier)) ; sans weights, le réseau n'est pas entraîné",
+    settable: true,
+    create: (_, usables, settings) => {
+        const base = settings ? `cortex(${settings})` : "cortex"
+        return {
+            name: usables ? base : `${base}-usables`, usables, deck: false, choosesUsables: usables,
+            ai: cortexMaker(settings ?? "", usables, "--ai"),
+        }
+    },
 }
 
 /** The alias of the latest `smartN`, the default AI: it is set to the last version at each new one. */
@@ -207,6 +264,8 @@ export const STRATEGIES: readonly StrategyKind[] = [
         description: `alias du dernier smartN, ${LATEST} aujourd'hui (smart:K pour K)`,
         create: (argument, usables) => STRATEGIES.find(kind => kind.name === LATEST)!.create(argument, usables),
     },
+    ...(Object.keys(FUNNEL_PRESETS) as FunnelName[]).map(funnelKind),
+    CORTEX,
 ]
 
 /** The AIs that take a number of chains to try. */
@@ -216,24 +275,29 @@ const COUNTED = new Set([
 ])
 
 /**
- * Read an AI: `deck`, `random`, `smart1`, `smart2`, `smart3`, `smart4`, `smart` (the latest `smartN`), or `smartN:K`, followed by `-usables` to leave the
- * usables unused.
+ * Read an AI: `deck`, `random`, `smart1`, `smart2`, `smart3`, `smart4`, `smart` (the latest `smartN`), or
+ * `smartN:K`, or `funnel`, `funnel(nom:valeur;…)`, followed by `-usables` to leave the usables unused.
  *
  * @param option - How an error names where the text came from.
  * @throws {@link UsageError} On an AI that does not exist or an argument that is no number from 2.
  */
 export function parseStrategy(text: string, option: string): Strategy {
-    const match = /^([a-z][a-z\d_]*)(?::(\d+))?(-usables)?$/.exec(text.trim())
+    const match = /^([a-z][a-z\d_]*)(?:\(([^()]*)\))?(?::(\d+))?(-usables)?$/.exec(text.trim())
     const kind = match ? STRATEGIES.find(candidate => candidate.name === match[1]) : undefined
     if(!match || !kind){
         const listed = STRATEGIES.map(each => `${each.name} (${each.description})`).join(" ; ")
         throw new UsageError(`${option} : IA invalide « ${text} ». IA disponibles : ${listed}. Suffixe -usables pour ne pas les utiliser.`)
     }
-    if(match[2] !== undefined && !COUNTED.has(kind.name)){
+    const [, , settings, argument, unused] = match
+    if(settings !== undefined && !kind.settable){
+        throw new UsageError(`${option} : « ${kind.name} » ne prend pas de réglages entre parenthèses (seules les IA funnel et cortex en prennent).`)
+    }
+    if(argument !== undefined && !COUNTED.has(kind.name)){
         throw new UsageError(`${option} : « ${kind.name} » ne prend pas d'argument (seuls ${[...COUNTED].map(each => `${each}:K`).join(", ")} en prennent un).`)
     }
-    if(match[2] !== undefined && Number(match[2]) < 2){
-        throw new UsageError(`${option} : ${kind.name}:${match[2]} : au moins 2 chaînes à essayer.`)
+    if(argument !== undefined && Number(argument) < 2){
+        throw new UsageError(`${option} : ${kind.name}:${argument} : au moins 2 chaînes à essayer.`)
     }
-    return kind.create(match[2] === undefined ? null : Number(match[2]), match[3] === undefined)
+    const count = argument === undefined ? null : Number(argument)
+    return kind.create(count, unused === undefined, settings ?? null)
 }

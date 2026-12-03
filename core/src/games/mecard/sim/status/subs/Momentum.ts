@@ -22,7 +22,7 @@ const TURN_COS = Math.cos(10 * Math.PI / 180)
 export const MOMENTUM = new StatusType("élan", statusVisual("momentum", 1, 0.7, 0.3), "positive", level => new Momentum(level), {
     description: [
         "Chaque déplacement va plus loin pour chaque ", BATTLE_ROUND, " restant (", STATUS_LEVEL, "). À partir de ", MOMENTUM_RAM_LEVEL,
-        " ", BATTLE_ROUND.as("rounds"), ", un déplacement arrêté par une unité lui inflige autant de dégâts, et l'élan est perdu. ",
+        " ", BATTLE_ROUND.as("rounds"), ", un déplacement arrêté inflige autant de dégâts à chaque unité percutée, et l'élan est perdu. ",
         TURN.as("Tourner"), " de plus de 10° le fait perdre.",
     ],
 })
@@ -41,7 +41,7 @@ export class Momentum extends ScalingStatus {
         return [
             battle.observers.of(BUMPED).add(({ unit: bumper, struck }) => {
                 if(bumper !== unit || this.level < MOMENTUM_RAM_LEVEL) return
-                struck.hearts.damage(this.level, DamageType.PHYSICAL, unit)
+                for(const each of struck) each.hearts.damage(this.level, DamageType.PHYSICAL, unit)
                 battle.removeStatus(unit, MOMENTUM)
             }),
             battle.observers.of(TURNED).add(({ unit: mover, from, to }) => {

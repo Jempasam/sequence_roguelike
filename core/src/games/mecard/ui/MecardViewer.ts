@@ -82,7 +82,7 @@ export class MecardViewer {
             ready: () => this.#guest?.ready(),
             report: text => this.#warn(text),
         })
-        this.#view = viewRun(this.run, this.#screen, sounds, forwarded)
+        this.#view = viewRun(this.run, this.#screen, sounds, forwarded, this.#ambient)
         this.#screen.visible = false
         // Laid after the screens, so what goes wrong is told over them.
         this.#waiting = new Label(theme, WAITING, { color: DIM_TEXT })

@@ -37,10 +37,10 @@ const SCENE: Scene = {
         const { unit } = pick(random, allies.length > 0 ? allies : members)
         const sprite = context.sprite(unit.sprite)
         if(!sprite) return null
-        const { width, height } = context.size()
+        const { x, y, width, height } = context.bounds()
         const ratio = sprite.height / sprite.width
         const size = Math.min(SIZE, width * WIDTH_SHARE, height * HEIGHT_SHARE / ratio)
-        const middle = { x: width * (0.2 + random() * 0.6), y: height * 0.28 }
+        const middle = { x: x + width * (0.2 + random() * 0.6), y: y + height * 0.28 }
         const picture = follow({
             system: additive, sprite, size, color: 0x6a9aff, opacity: 0.25, duration: DURATION,
             path: (_progress, age) => ({ x: middle.x, y: middle.y + Math.sin(age) * 2 }),
@@ -65,5 +65,5 @@ const SCENE: Scene = {
 
 /** The stars draw one of the party in the sky. */
 export const CONSTELLATION = sceneEffect({
-    id: "constellation", category: "surprise", outdoors: true, weight: 1, spacing: 40, scene: SCENE,
+    id: "constellation", category: "surprise", without: ["FIRE"], outdoors: true, weight: 1, spacing: 40, scene: SCENE,
 })

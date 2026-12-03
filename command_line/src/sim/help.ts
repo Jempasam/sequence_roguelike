@@ -1,3 +1,6 @@
+import { SIGNALS } from "@game/core-src/games/mecard/sim/ai/subs/funnel/FunnelParameters"
+import { TURN_VARIANT_NAMES } from "@game/core-src/games/mecard/sim/ai/subs/funnel/turnVariants"
+
 import { STRATEGIES } from "./strategies"
 
 const SUMMARY = `sim : combats aléatoires en masse, un winrate par combat décrit (ligne) et par statistique (colonne).
@@ -19,6 +22,8 @@ Usage : npm run cli -- sim --match "<alliés>/<adversaires>" [options]
   --stall N           N rounds de suite sans que personne ne gagne ni ne perde de vie : blocage, compté
                       comme un timeout (défaut 10 ; 0 pour ne jamais couper)
   --soft-win          un combat en timeout va au camp qui a le plus abîmé l'autre (voir SIM.md)
+  --random-sight      chaîne et main montrées ou cachées au hasard pour chaque unité sans IA deck ;
+                      celles qui montrent leur chaîne la posent avant que les autres décident
   --jobs N|auto      threads qui jouent les combats (défaut auto : tous les cœurs au-delà de 100 combats)
   --sort <colonne>    tri décroissant des lignes (une colonne de --out, ou name) ; défaut la 1re colonne
   --top K             garde les K premières lignes (K négatif : les K dernières)
@@ -108,8 +113,19 @@ Défaut, comme dans le jeu : kit=smart (le dernier smartN), monster=deck, pet=de
 IA
 ${STRATEGIES.map(each => `  ${each.name.padEnd(10)} ${each.description}`).join("\n")}
 
-Toute IA utilise les usables à chaque round (smart3 et suivants seulement quand ils servent) ; le suffixe -usables les laisse de côté (deck-usables).
-Exemples : --ai deck,smart3   --ai Mage=smart3,foes=random   --ai monster=smart8`
+Toute IA utilise les usables à chaque round (smart3, les suivants et funnel seulement quand ils servent) ; le suffixe -usables les laisse de côté (deck-usables).
+
+Réglages des IA funnel, entre parenthèses, séparés par « ; » (à mettre entre guillemets dans le shell) :
+  nbCardCanBeGood, nbChainIsValid, nbChainCanBeGood, nbChainSeemsGood, nbChainIsGood
+                       candidats qui sortent de chaque étape (entier ou inf) ; une étape sans surplus est sautée
+  nbChainCanBeGoodPerCardSet, nbChainSeemsGoodPerSequence   variété : candidats gardés par famille (inf)
+  turnVariants         rotations jointes par + : ${TURN_VARIANT_NAMES.join(", ")}
+  positions            start ou simulated
+  guessDepth           profondeur de prédiction des autres
+  weights.<signal>     poids d'un signal : ${SIGNALS.join(", ")}
+
+Exemples : --ai deck,smart3   --ai Mage=smart3,foes=random   --ai monster=smart8
+           --ai "smart8,funnel,funnel(nbChainSeemsGood:20;turnVariants:enemy+back;weights.foeDamage:2)"`
 }
 
 /** The help of `sim`, or of one syntax of it. */

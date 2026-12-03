@@ -49,23 +49,24 @@ function anywhere(dimensions: Spot["dimensions"], point: (context: AmbientContex
 /** Above the screen, all along its width. */
 export function topEdge(): Spot {
     return anywhere(1, context => {
-        const { width } = context.size()
-        return { x: context.random() * (width + OVERHANG * 2) - OVERHANG, y: -TOP }
+        const { x, y, width } = context.bounds()
+        return { x: x + context.random() * (width + OVERHANG * 2) - OVERHANG, y: y - TOP }
     })
 }
 
 /** Past the left side of the screen, between two shares of its height. */
 export function sideEdge(low = 0, high = 1): Spot {
     return anywhere(1, context => {
-        return { x: -SIDE, y: context.size().height * between(context.random, [low, high]) }
+        const { x, y, height } = context.bounds()
+        return { x: x - SIDE, y: y + height * between(context.random, [low, high]) }
     })
 }
 
 /** Anywhere on the screen. */
 export function screen(): Spot {
     return anywhere(2, context => {
-        const { width, height } = context.size()
-        return { x: context.random() * width, y: context.random() * height }
+        const { x, y, width, height } = context.bounds()
+        return { x: x + context.random() * width, y: y + context.random() * height }
     })
 }
 
@@ -102,8 +103,12 @@ export function curtains(count: number, width: number): Spot {
         playable: () => true,
         open(context){
             const { random } = context
-            const middles = Array.from({ length: count }, () => random() * context.size().width)
-            return () => ({ x: pick(random, middles) + (random() - 0.5) * width, y: -TOP })
+            const shares = Array.from({ length: count }, () => random())
+            return () => {
+                const bounds = context.bounds()
+                const middle = bounds.x + pick(random, shares) * bounds.width
+                return { x: middle + (random() - 0.5) * width, y: bounds.y - TOP }
+            }
         },
     }
 }

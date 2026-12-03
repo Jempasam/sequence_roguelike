@@ -15,7 +15,7 @@ const CLONE_HEARTS = 2
 export const CLONE = new ActionCard(
     "Clone", [INVOCATION.as("Invoque"), " un clone, qui joue le reste de ta chaîne, puis disparaît."], Rarity.EPIC,
     {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             battle.cloneUnit(unit, Heart.many(RED_HEART, CLONE_HEARTS))
             hold(battle, SHORT_TIME, [Previews.label(unit.position, "clone", NOTE_COLOR)])
         },

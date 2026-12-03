@@ -31,7 +31,7 @@ const SPEAR_COLOR = rgba(0.85, 0.85, 0.95, 0.9)
 function throwing(range: number, amount: number): Action {
     const reach = (unit: Unit): number => range * unit.stats.meleeRange.value
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const { start, end, unit: target } = battle.ray(unit, reach(unit))
             fly(battle, start, end, SPEAR_COLOR)
             if(!target) return

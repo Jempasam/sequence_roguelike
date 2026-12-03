@@ -1,0 +1,10 @@
+20 dernières moyennes contre Hérisson
+monstres, contre la référence (11000 combats) : vraies victoires 19.0 % -> 19.3 %, écart +0.30 ±0.67 points ; winrate 20.7 % -> 22.6 %
+duel contre le funnel aux défauts, contre la référence (11000 combats) : vraies victoires 47.1 % -> 52.6 %, écart +5.44 ±1.18 points ; winrate 51.9 % -> 57.2 %
+contrôle, duel contre random, contre la référence (6500 combats) : vraies victoires 58.3 % -> 60.8 %, écart +2.43 ±1.42 points ; winrate 66.8 % -> 71.8 %
+global contre la référence : +2.87 ±0.68 points -> ADOPTÉ
+monstres, contre les défauts (11000 combats) : vraies victoires 17.5 % -> 19.3 %, écart +1.79 ±0.65 points ; winrate 19.3 % -> 22.6 %
+duel contre le funnel aux défauts, contre les défauts (11000 combats) : vraies victoires 43.7 % -> 52.6 %, écart +8.87 ±1.20 points ; winrate 47.9 % -> 57.2 %
+contrôle, duel contre random, contre les défauts (6500 combats) : vraies victoires 56.8 % -> 60.8 %, écart +3.95 ±1.47 points ; winrate 64.7 % -> 71.8 %
+global contre les défauts : +5.33 ±0.68 points -> ADOPTÉ
+--ai "funnel(nbChainIsValid:30;nbChainCanBeGood:10;nbChainSeemsGood:1;nbChainIsGood:1;positions:start;weights.heal:1.017;weights.shield:1.123;weights.summon:2.596;weights.status:0.522;weights.move:0.095;weights.reachClosed:1.062;weights.reachOpened:-0.775;weights.allyDamage:-1.048;weights.allyHeal:1.048;weights.allyShield:1.789;weights.allyStatus:0.109;weights.foeStatus:0.044;weights.endDistance:0.025;weights.cardSpent:-0.237;weights.usableUsed:0.077;weights.foeKill:1.938;weights.allyKill:-3.144;weights.wastedBlow:-0.336;weights.earlyDamage:0.952;weights.minionDamage:0.314;weights.endFacing:0.500;weights.summonPlaced:-0.185;weights.incomingDamage:-1.190;weights.guardedDamage:0.063;weights.retaliationDamage:1.048;weights.retaliationStatus:0.105;weights.silencedDamage:-0.079;weights.tickDamage:0.619;weights.wallSlam:1.048;weights.roughCardSpent:-1.858;weights.roughUsableUsed:0.004)"

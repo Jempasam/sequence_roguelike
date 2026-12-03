@@ -15,11 +15,11 @@ import * as Swap from "../../../battle/mecanic/swap"
 /** How long a swap takes to fade out and back in, in seconds. */
 const SWAP_TIME = 0.15
 
-/** The closest other unit from a point, ally or enemy, none for none. */
+/** The closest other unit its team sees from a point, ally or enemy, none for none. */
 function closest(battle: Battle, unit: Unit, from: Vector2): Unit|null {
     let found: Unit|null = null
     let best = Infinity
-    for(const other of battle.living){
+    for(const other of battle.seenBy(unit.team, battle.living)){
         const distance = other.position.distance(from)
         if(other !== unit && distance <= best){
             found = other
@@ -31,7 +31,7 @@ function closest(battle: Battle, unit: Unit, from: Vector2): Unit|null {
 
 function swapping(): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const other = closest(battle, unit, unit.position)
             if(!other){
                 battle.events.push({ type: "skipped", unit, reason: "personne en vue" })

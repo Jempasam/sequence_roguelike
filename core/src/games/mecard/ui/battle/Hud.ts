@@ -1,7 +1,8 @@
 import { Color } from "../../../../engine/math"
-import { Box, Button, Label, OverflowContainer, NineSlice, Panel, Paragraph, Rect, Scroll } from "../../../../engine/ui"
-import type { Component, Image, Layer, LinkListener, Theme } from "../../../../engine/ui"
-import { concat, joinText } from "../../../../semantic"
+import { Box, Button, Label, OverflowContainer, NineSlice, Panel, Paragraph, Rect, Simplifiable } from "../../../../engine/ui"
+import { Scroll, Tabs } from "../../../../engine/ui"
+import type { Component, Image, Layer, LinkListener, SimplifiableOptions, Theme } from "../../../../engine/ui"
+import { concat } from "../../../../semantic"
 import type { Text } from "../../../../semantic"
 import { CARTE } from "../../sim/base/keywords"
 import { deckName } from "../../sim/run/deckName"
@@ -13,16 +14,19 @@ import type { Card } from "../../sim/card/Card"
 import { statLines } from "../describe"
 import { unlimitedShown } from "./Draft"
 import type { Draft } from "./Draft"
-import { battleGrid, GAP, sideWidth } from "../hud/BattleGrid"
+import { actionsRoom, battleGrid, chainWidth, GAP, ROUND_TOP, sideWidth } from "../hud/BattleGrid"
+import { CONTROLS_FRAME } from "../hud/PlayControlView"
 import type { BattleGrid, UiRect } from "../hud/BattleGrid"
 import { CardFlight, flightSize } from "../hud/CardFlight"
 import { CARD_LOOKS, CardView } from "../hud/CardView"
-import type { CardPlace } from "../hud/CardView"
 import { ChainStrip, FlatStrip, LINK_ROOM, stripOfView } from "../hud/ChainStrip"
-import type { StripCard } from "../hud/ChainStrip"
+import type { StripCard, StripPlace } from "../hud/ChainStrip"
+import { TinyCard } from "../hud/TinyCard"
+import { UnitFigure } from "../hud/UnitFigure"
+import { onlySolid } from "../hud/ArenaHearts"
 import { CardChain } from "../../sim/card/CardChain"
 
-import { DeckPile, PILE_HEIGHT } from "../hud/DeckPile"
+import { DeckPile } from "../hud/DeckPile"
 import { Detail } from "../hud/Detail"
 import { viewDetails } from "../hud/viewDetails"
 import { SlotView } from "../hud/SlotView"
@@ -34,13 +38,16 @@ import type { Heart } from "../../sim/heart/Heart"
 import { HoverPanel } from "../hud/HoverPanel"
 import { TurnArrow } from "../hud/TurnArrow"
 import { colorOf } from "../look/colors"
-import { CHOSEN_TEXT, DIM_INK_TEXT, DIM_TEXT, INK_TEXT, STAT_DOWN, STAT_UP, WARNING_TEXT } from "../look/theme"
-import { PAPER_MARGIN, paperFrame } from "../look/paper"
+import {
+    CHOSEN_TEXT, DIM_INK_TEXT, DIM_TEXT, INK_TEXT, STAT_DOWN, STAT_UP, STAT_UP_INK, WARNING_INK_TEXT,
+    WARNING_TEXT,
+} from "../look/theme"
+import { PAPER_MARGIN, PAPER_TINT, paperFrame } from "../look/paper"
 import { FRAME_THICKNESS } from "../look/wood"
 import type { Wood } from "../look/wood"
 import { decksOf } from "./BattleScene"
 import type { BattleScene, Flight, SceneDeck } from "./BattleScene"
-import { BagView, SLOT_SIZE } from "../hud/BagView"
+import { BagView } from "../hud/BagView"
 import { countText, countTold, stacked, stackUsesText } from "../hud/stacks"
 import { AbsItemIcon, THING_ICON_SIZE } from "../hud/AbsItemIcon"
 import type { Carried, Usable } from "../../sim/usable/Usable"
@@ -86,6 +93,9 @@ const HIGHLIGHT = new Color(0.75, 0.4, 0.2, 0.55)
 
 /** The outline of the sprite of the unit selected or highlighted. */
 const PICTURE_EDGE = new Color(1, 1, 1)
+
+/** What the picture of a unit the players do not see is multiplied by. */
+const UNSEEN_TINT = new Color(0.4, 0.4, 0.45, 0.7)
 
 /** How fast the list of the units goes to the unit followed, in virtual pixels per second. */
 const FOLLOW_SPEED = 240
@@ -151,6 +161,9 @@ export interface HudHost {
     /** May the players not plan a unit? */
     isLocked(unit: Unit): boolean
 
+    /** Does a unit show on the arena? One the players do not see is listed all the same, told apart. */
+    isSeen(unit: Unit): boolean
+
     /** Hear that the pointer came over what stands for a unit in the panels, or left it. */
     hoverUnit(unit: Unit, over: boolean): void
 
@@ -158,8 +171,14 @@ export interface HudHost {
     hoverThing(unit: Unit, thing: Partial<Previewable>, over: boolean): void
 }
 
+/** The panels a click on their button simplifies. */
+type Simplified = "info"|"units"
+
 /** What the players do on the panels. */
 export interface HudActions {
+    /** Build the panels again: one was simplified or brought back, or another of its pages is shown. */
+    rebuild(): void
+
     /** Select a unit: a unit of the players to put its chain together, any other to look at its chain. */
     choose(unit: Unit): void
 
@@ -185,14 +204,22 @@ export interface HudActions {
 /** What the panels do before a screen tied them. */
 const NO_ACTIONS: HudActions = {
     choose: () => {}, pick: () => {}, remove: () => {}, variant: () => {}, variantTo: () => {}, toggleUsable: () => {},
-    launch: () => {}, skip: () => {},
+    launch: () => {}, skip: () => {}, rebuild: () => {},
 }
 
+/** How wide the count of the hand and the decks may be together, in virtual pixels. */
+const DECKS_ROOM = 110
+
+/** The pages of the panel of the unit selected, by their place among its tabs. */
+const INFO_PAGES = ["Stats", "Journal"] as const
+
 /**
- * The interface around the arena, in the zones of a {@link battleGrid}, each with its place at every phase:
- * the stats of the unit selected and the journal on the left, its chain, its hand and what is hovered under
- * the arena, the units on the right, its decks under them. Everything is done by clicking cards: no button
- * but the one of the round.
+ * The panels over the arena, laid out by a {@link battleGrid}, each with its place at every phase: the unit
+ * selected, drawn as on the arena, at the top left, its stats and the journal under it, what the players act
+ * with, its usables, its hand and its decks, at the bottom left, the units at the top right and the chain of
+ * the unit selected under them. The button of the round lies at the top middle, under its steps. A small
+ * button simplifies the stats, which it folds away, and the units, whose cards it makes tiny.
+ * Everything is done by clicking cards: no button but the one of the round, those two and the tabs.
  *
  * @remarks
  * It is built again whole each time the game changes: a few dozen widgets, and only when the player acts
@@ -220,7 +247,8 @@ export class Hud {
         this.#units = new Scroll(theme, { width: SCROLL_SIZE, height: SCROLL_SIZE })
         this.#details = new Scroll(theme, { width: SCROLL_SIZE, height: SCROLL_SIZE })
         this.#journal = new Scroll(theme, { width: SCROLL_SIZE, height: SCROLL_SIZE })
-        this.#chainScroll = new Scroll(theme, { axis: "horizontal", width: SCROLL_SIZE, height: SCROLL_SIZE })
+        const height = CARD_LOOKS.chain.height + LINK_ROOM + theme.scrollbar.width
+        this.#chainScroll = new Scroll(theme, { axis: "horizontal", width: SCROLL_SIZE, height })
     }
 
 
@@ -240,13 +268,43 @@ export class Hud {
         this.#piles.clear()
         this.#landing = null
         this.#litViews = []
-        const grid = this.#grid()
-        this.#place(this.#panel(this.#selectedStats()), grid.stats)
-        const belted = this.#draft()
-        if(belted && belted.unit.usables.length > 0) this.#place(this.#panel(this.#belt(belted)), grid.usables)
-        this.#place(this.#panel(this.#journalled()), grid.journal)
-        this.#place(this.#panel(this.#right()), grid.units)
-        this.#addSelected(grid)
+        this.#figure = null
+        this.#roundButton = null
+        this.#chainScroll.parent?.remove(this.#chainScroll)
+        this.#chainScroll.content = null
+        // PANELS //
+        const { active, scene } = this.host
+        const unit = scene.drawer ?? active
+        // One teller for the chain and the hand: the copies of a card share the decks they came from between them.
+        this.#teller = this.#draft()?.unit.decks.homeTeller() ?? null
+        const portrait = active ? this.#panel(this.#portrait(active)) : null
+        const info = this.#infoPanel()
+        const units = this.#unitsPanel()
+        const chain = unit ? this.#panel(this.#chainBlock(unit)) : null
+        const actions = unit ? this.#actionsBlock(unit) : null
+        // PLACES //
+        const { width, height } = this.size()
+        const side = sideWidth(width)
+        const wanted = actions ? actions.measure(Infinity).preferredWidth : side
+        const actionsWidth = Math.min(actionsRoom(width), Math.max(side, wanted))
+        const sized = (panel: Component): { width: number, height: number } => {
+            const hint = panel.measure(side)
+            return { width: hint.preferredWidth, height: hint.preferredHeight }
+        }
+        const grid = battleGrid(width, height, {
+            actions: { width: actionsWidth, height: actions?.measure(actionsWidth).preferredHeight ?? 0 },
+            chain: chain?.measure(chainWidth(width)).preferredHeight ?? 0,
+            portrait: portrait ? sized(portrait) : null,
+            info: this.#simplified.info ? sized(info) : null,
+            units: this.#simplified.units ? this.#listedHeight(units, side) : null,
+        })
+        this.#zones = grid
+        if(portrait) this.#place(portrait, grid.portrait)
+        this.#place(info, grid.info)
+        this.#place(units, grid.units)
+        if(actions) this.#place(actions, grid.actions)
+        if(chain) this.#place(chain, grid.chain)
+        content.add(this.#roundBar(), { x: "center", y: "start", offsetY: ROUND_TOP })
         this.#addFlight()
         // DETAILS //
         return Detail.all(...viewDetails(content))
@@ -262,9 +320,26 @@ export class Hud {
         return null
     }
 
-    /** The room the arena is drawn in. */
+    /** The room the arena is drawn in: the whole interface, the panels lying over it. */
     public arenaRoom(): UiRect {
-        return this.#grid().map
+        const { width, height } = this.size()
+        return { left: 0, top: 0, right: width, bottom: height }
+    }
+
+    /** Where the button of the round ends, from the top of the interface, whatever it says. */
+    public get roundBottom(): number {
+        return ROUND_TOP + this.#roundHeight()
+    }
+
+    /** The zones of the picture of the unit selected and of the panel under it, as built, empty before. */
+    public get leftZones(): { readonly picture: UiRect, readonly under: UiRect } {
+        const none = { left: 0, top: 0, right: 0, bottom: 0 }
+        return { picture: this.#zones?.portrait ?? none, under: this.#zones?.info ?? none }
+    }
+
+    /** What the panels leave of the arena between their two columns, as last built, all of it before that. */
+    public clearRoom(): UiRect {
+        return this.#zones?.clear ?? this.arenaRoom()
     }
 
     /** Light up what stands for a unit in the panels, or nothing. Lighting the lit one does nothing. */
@@ -295,6 +370,8 @@ export class Hud {
             this.#roundLock = Math.max(0, this.#roundLock - dt)
             if(this.#roundLock === 0 && this.#roundButton) this.#roundButton.enabled = true
         }
+        this.#figure?.sync()
+        for(const [scroll, height] of this.#tinyHeights) this.#fitTiny(scroll, height)
         // LIT CARD //
         if(this.#revealLit){
             const lit = this.#litViews.filter(({ unit }) => unit === this.#followed)
@@ -337,6 +414,21 @@ export class Hud {
     /** The scroll of the journal, kept the same way. */
     readonly #journal: Scroll
 
+    /** Which panels are simplified. */
+    readonly #simplified: Record<Simplified, boolean> = { info: true, units: false }
+
+    /** The picture of the unit selected, as last built, none when no unit is. */
+    #figure: UnitFigure|null = null
+
+    /** The page shown of the panel of the unit selected, by its place among them. */
+    #page = 0
+
+    /** Where the panels lie, as last built, none before that. */
+    #zones: BattleGrid|null = null
+
+    /** What tells the deck each card of the unit being planned came from, none when none is planned. */
+    #teller: ((card: Card) => number|null)|null = null
+
     /** The scroll of the chain of the unit selected, kept the same way. */
     readonly #chainScroll: Scroll
 
@@ -354,6 +446,9 @@ export class Hud {
 
     /** The mini chains of the units, each in its own scroll, kept from one build to the next. */
     readonly #miniScrolls = new Map<Unit, Scroll>()
+
+    /** How tall the tiny chain of each of these scrolls is, its bar left out. */
+    readonly #tinyHeights = new Map<Scroll, number>()
 
     /** The cards outlined as looked at in the last build, with the unit they belong to. */
     #litViews: { readonly unit: Unit, readonly view: Component }[] = []
@@ -409,24 +504,53 @@ export class Hud {
         return panel
     }
 
-    //// The zones ////
+    //// The panels ////
 
-    /** Where the zones lie: the rows under the arena are as tall as what they show. */
-    #grid(): BattleGrid {
-        const { width, height } = this.size()
-        const { font, scrollbar, textScale } = this.theme
-        const padding = this.#panelPadding()
-        // The label, the bag wrapping its slots in the width of the zone, and the padding of the panel.
-        const frame = this.host.sprites.bag?.border.left ?? 0
-        const inside = sideWidth(width) - 2 * (padding + frame)
-        const count = stacked(this.#draft()?.unit.usables ?? [], carried => carried.usable).length
-        const rows = Math.ceil(count / Math.max(1, Math.floor(inside / SLOT_SIZE)))
-        const beltHeight = font.lineHeight * textScale + 1 + rows * SLOT_SIZE + 2 * frame + 2 * padding + 2
-        return battleGrid(width, height, {
-            chain: CARD_LOOKS.chain.height + LINK_ROOM + scrollbar.width,
-            hand: PILE_HEIGHT,
-            usables: this.#draft()?.unit.usables.length ? beltHeight : 0,
-        })
+    /** The picture of the unit selected: its hearts, itself as on the arena, its statuses and processes. */
+    #portrait(unit: Unit): Component {
+        const column = new Box("column", { gap: 1, align: "center" })
+        if(!onlySolid(unit)) column.add(this.#hearts(unit))
+        const { sprites, scene } = this.host
+        this.#figure = new UnitFigure(this.theme, sprites, scene, unit, this.host.isSeen(unit))
+        column.add(this.#figure)
+        const marks = this.#marks(unit, "row", 1)
+        if(marks.count > 0) column.add(marks)
+        return column
+    }
+
+    /** The stats and the journal under the picture, on no frame: simplified, their button alone is left. */
+    #infoPanel(): Panel {
+        const panel = new Panel(this.theme, { background: null, padding: 0 })
+        panel.content = this.#simplifiable("info", () => this.#info())
+        return panel
+    }
+
+    /** The units, listed whole or with their cards tiny. */
+    #unitsPanel(): Panel {
+        const list = (): Component => this.#right()
+        return this.#panel(this.#simplifiable("units", list, { title: "Unités", reduced: list }))
+    }
+
+    /** How tall the panel of the units is to show its whole list, in virtual pixels, for a width. */
+    #listedHeight(panel: Panel, width: number): number {
+        const inner = width - 2 * panel.padding
+        const list = this.#units.content?.measure(inner).preferredHeight ?? 0
+        return panel.measure(width).preferredHeight - this.#units.measure(inner).preferredHeight + list
+    }
+
+    /** A content under the small button which simplifies it. */
+    #simplifiable(which: Simplified, build: () => Component, options: SimplifiableOptions = {}): Simplifiable {
+        const widget = new Simplifiable(this.theme, build, { ...options, simplified: this.#simplified[which] })
+        widget.onToggle = simplified => {
+            this.#simplified[which] = simplified
+            // The scrolls of the mini chains are as tall as their cards: they are made again.
+            if(which === "units"){
+                this.#miniScrolls.clear()
+                this.#tinyHeights.clear()
+            }
+            this.actions.rebuild()
+        }
+        return widget
     }
 
     /** Lay a component over a zone. */
@@ -435,17 +559,13 @@ export class Hud {
         this.layer.content.add(component, { x: "start", y: "start", offsetX: zone.left, offsetY: zone.top })
     }
 
-    /** A panel around what a zone shows. */
+    /** A panel around what a zone shows, in a frame of wood which lets the arena show through. */
     #panel(content: Component): Panel {
         const wood = this.host.wood
-        const panel = new Panel(this.theme, wood ? { background: wood.frame, padding: FRAME_THICKNESS + 1 } : {})
+        const framed = wood ? { background: wood.frameTransparent, padding: FRAME_THICKNESS + 1 } : {}
+        const panel = new Panel(this.theme, framed)
         panel.content = content
         return panel
-    }
-
-    /** The space between the edge of a panel and what it holds: the wood of its frame, once loaded. */
-    #panelPadding(): number {
-        return this.host.wood ? FRAME_THICKNESS + 1 : this.theme.panel.padding
     }
 
     /** The card being drawn, over everything, from the pile built with the hand to its place in it. */
@@ -471,43 +591,69 @@ export class Hud {
         return active && mode !== "playing" ? drafts.get(active) : undefined
     }
 
-    /**
-     * The title of the chain of the unit selected, always in sight, then its stats, scrolling in the room
-     * left.
-     */
-    #selectedStats(): Component {
-        const column = new Box("column", { gap: 3 })
-        const { active, warning, mode } = this.host
-        const draft = this.#draft()
-        if(draft){
-            const title = `Chaîne de ${draft.unit.name} : ${draft.chain.size}/${draft.unit.stats.chainSize.value}`
-            column.add(this.#label(title, colorOf(draft.unit)))
+    /** The pages of the unit selected, on paper: its stats, and the journal. */
+    #info(): Component {
+        const { active } = this.host
+        const builds = [
+            () => this.#sheet(this.#scroll(this.#details, active ? this.#stats(active) : null)),
+            () => this.#journalled(),
+        ]
+        const pages = INFO_PAGES.map((title, index) => ({ title, build: builds[index] }))
+        const tabs = new Tabs(this.theme, pages, { selected: this.#page })
+        tabs.onSelect = index => {
+            this.#page = index
+            this.actions.rebuild()
         }
-        if(warning && mode !== "playing") column.add(this.#paragraph(warning, WARNING_TEXT))
-        this.#details.parent?.remove(this.#details)
-        this.#details.content = active ? this.#stats(active) : null
-        column.add(this.#details, { grow: 1 })
-        return column
+        return tabs
+    }
+
+    /** A content on a sheet of paper, on a plain panel while the paper is not loaded. */
+    #sheet(content: Component): Panel {
+        const paper = this.host.sprites.paper
+        const look = paper ? { background: paperFrame(paper, 1), padding: PAPER_MARGIN / 2 + 3 } : {}
+        const sheet = new Panel(this.theme, look)
+        sheet.content = content
+        return sheet
+    }
+
+    /** The icons of the statuses and processes of a unit, each telling when the pointer comes over it. */
+    #marks(unit: Unit, direction: "row"|"column", scale: number): StatusProcessList {
+        const align = direction === "row" ? "center" : "start"
+        const marks = new StatusProcessList(this.theme, this.host.sprites, this.host.scene, {
+            onStatusHover: (_unit, status, over) => {
+                this.host.hoverUnit(unit, over)
+                this.host.hoverThing(unit, unit.statusOf(status.type) ?? NO_PREVIEW, over)
+            },
+            onProcessHover: (_unit, process, over) => {
+                this.host.hoverUnit(unit, over)
+                this.host.hoverThing(unit, process, over)
+            },
+        }, { direction, align, scale })
+        marks.unit = unit
+        return marks
+    }
+
+    /** A content in a scroll kept from one build to the next. */
+    #scroll(scroll: Scroll, content: Component|null): Scroll {
+        scroll.parent?.remove(scroll)
+        scroll.content = content
+        return scroll
     }
 
     /** The log, scrolled to its last line each time it grows. */
     #journalled(): Component {
         const lines = new Box("column", { gap: 3 })
         const { log } = this.host
-        // Written on paper, once it is loaded: in ink.
+        // Written on paper, once it is loaded: in ink, told apart from the color of the paper.
         const paper = this.host.sprites.paper
-        for(const line of log.slice(-LOG_LINES)) lines.add(this.#paragraph(line, paper ? DIM_INK_TEXT : DIM_TEXT))
+        for(const line of log.slice(-LOG_LINES)){
+            lines.add(this.#paragraph(line, paper ? DIM_INK_TEXT : DIM_TEXT, paper ? PAPER_TINT : undefined))
+        }
         this.#journal.parent?.remove(this.#journal)
         this.#journal.content = lines
         if(log.length !== this.#logRead) this.#journal.scrollToEnd()
         this.#logRead = log.length
-        const column = new Box("column", { gap: 3 })
-        column.add(this.#label("Journal", paper ? INK_TEXT : CHOSEN_TEXT))
-        column.add(this.#journal, { grow: 1 })
-        if(!paper) return column
-        const sheet = new Panel(this.theme, { background: paperFrame(paper, 1), padding: PAPER_MARGIN / 2 + 3 })
-        sheet.content = column
-        return sheet
+        return this.#sheet(this.#journal)
     }
 
     /**
@@ -515,8 +661,6 @@ export class Hud {
      * start of the execution. The hover of one says what it does.
      */
     #belt(draft: Draft): Component {
-        const column = new Box("column", { gap: 1 })
-        column.add(this.#label("Utilisables (au début de l'exécution) :", DIM_TEXT))
         const entries = draft.unit.usables.map((carried, index) => ({ carried, index }))
         const views = stacked(entries, entry => entry.carried.usable).map(({ first, members }) => {
             const { usable } = first.carried
@@ -534,8 +678,7 @@ export class Hud {
             }
             return view
         })
-        column.add(this.#bag(views), { align: "start" })
-        return column
+        return this.#bag(views)
     }
 
     /** The usables of a belt as pictures, the same ones in one, their charges added. */
@@ -566,34 +709,34 @@ export class Hud {
 
     /**
      * The stats of the unit selected, read from its attributes: a stat a modifier changed shows in green
-     * above its base, in red below, its base after it. Then its items and its statuses.
+     * above its base, in red below, its base after it. Its items come before, what it carries to use after.
      */
     #stats(unit: Unit): Component {
         const column = new Box("column", { gap: 1 })
-        column.add(this.#label(`Stats de ${unit.name}`, colorOf(unit)))
-        for(const stat of statLines(unit)){
-            const row = new Box("row", { gap: 2 })
-            row.add(this.#label(stat.name, DIM_TEXT), { grow: 1 })
-            const color = stat.change === "up" ? STAT_UP : stat.change === "down" ? STAT_DOWN : undefined
-            row.add(this.#label(stat.value, color))
-            if(stat.base) row.add(this.#label(`(${stat.base})`, DIM_TEXT))
-            column.add(row)
-        }
+        const inked = this.host.sprites.paper !== null
+        const dim = inked ? DIM_INK_TEXT : DIM_TEXT
+        const plain = inked ? INK_TEXT : undefined
+        const up = inked ? STAT_UP_INK : STAT_UP
+        const down = inked ? WARNING_INK_TEXT : STAT_DOWN
         if(unit.items.length > 0){
-            column.add(this.#label("Objets", DIM_TEXT))
+            column.add(this.#label("Objets", dim))
             const items = stacked(unit.items, item => item).map(({ first, members }) => {
                 return this.#thing(unit, first, countText(members.length), countTold(described(first, first), members.length))
             })
             column.add(this.#bag(items), { align: "start" })
         }
-        // The usables of the unit being planned lie in their own zone, to use.
+        for(const stat of statLines(unit)){
+            const row = new Box("row", { gap: 2 })
+            row.add(this.#label(stat.name, dim), { grow: 1 })
+            const color = stat.change === "up" ? up : stat.change === "down" ? down : plain
+            row.add(this.#label(stat.value, color))
+            if(stat.base) row.add(this.#label(`(${stat.base})`, dim))
+            column.add(row)
+        }
+        // The usables of the unit being planned lie with the actions, to use.
         if(unit.usables.length > 0 && !this.#draft()){
-            column.add(this.#label("Utilisables", DIM_TEXT))
             column.add(this.#bag(this.#usableViews(unit, unit.usables)), { align: "start" })
         }
-        const shown = this.host.scene.of(unit)?.statuses ?? []
-        const statuses = [...unit.statuses.values()].filter(status => shown.some(each => each.type === status.type))
-        if(statuses.length > 0) column.add(this.#paragraph(["Statuts : ", ...joinText(statuses, ", ")], DIM_TEXT))
         return column
     }
 
@@ -603,7 +746,7 @@ export class Hud {
 
     /**
      * The units in the order they play, from top to bottom, an arrow between two, each with its hearts and
-     * its chain, in a scroll: the round and its phase above, the button below.
+     * its chain, in a scroll: the round and its phase above.
      */
     #right(): Component {
         const { battle, scene, mode, depth } = this.host
@@ -618,37 +761,48 @@ export class Hud {
             const head = new Box("row", { gap: 2, align: "center" })
             const steps = mode === "playing" ? ` [${shown?.steps ?? 0}]` : ""
             head.add(this.#label(`${unit.name}${steps}`, colorOf(unit)))
+            const seen = this.host.isSeen(unit)
+            if(!seen) head.add(this.#label("hors de vue", DIM_TEXT))
             const hearts = this.#hearts(unit)
             const crowded = unit.hearts.maxHearts > HEARTS_BESIDE_NAME
             if(!crowded) head.add(hearts)
-            const marks = new StatusProcessList(this.theme, this.host.sprites, scene, {
-                onStatusHover: (_unit, status, over) => {
-                    this.host.hoverUnit(unit, over)
-                    this.host.hoverThing(unit, unit.statusOf(status.type) ?? NO_PREVIEW, over)
-                },
-                onProcessHover: (_unit, process, over) => {
-                    this.host.hoverUnit(unit, over)
-                    this.host.hoverThing(unit, process, over)
-                },
-            }, { direction: "row", align: "center" })
-            marks.unit = unit
+            const marks = this.#marks(unit, "row", 1)
             if(marks.count > 0) head.add(marks)
             const block = new Box("column", { gap: 1 })
             block.add(head)
             if(crowded) block.add(hearts)
             const showing = this.#shown(unit)
-            if(showing === "hand") block.add(this.#openHand(unit, "mini"))
-            else if(showing === "chain" || showing === "plan") block.add(this.#scrolled(unit, this.#looked(unit, roots, "mini")))
+            const place: StripPlace = this.#simplified.units ? { tiny: this.host.sprites } : "mini"
+            if(showing === "hand") block.add(this.#openHand(unit, place))
+            else if(showing === "chain" || showing === "plan") block.add(this.#scrolled(unit, this.#looked(unit, roots, place)))
             column.add(this.#standingFor(unit, withPicture(this.host.sprites, unit.sprite, block, 2, 1, image => {
                 if(unit === this.host.active) image.edge = PICTURE_EDGE
+                if(!seen) image.tint = UNSEEN_TINT
                 this.#pictures.set(unit, [...this.#pictures.get(unit) ?? [], image])
             })))
         })
         this.#units.parent?.remove(this.#units)
         this.#units.content = column
         panel.add(this.#units, { grow: 1 })
-        panel.add(this.#roundControl())
         return panel
+    }
+
+    /** What the round is at, framed as the playing controls are, as tall whatever it says. */
+    #roundBar(): Component {
+        const control = new Box("row", { padding: 0, align: "center" })
+        control.add(this.#roundControl(), { align: "stretch" })
+        const background = NineSlice.flat(this.theme.white, CONTROLS_FRAME)
+        const frame = new Panel(this.theme, { background, padding: 1 })
+        frame.content = control
+        const width = frame.measure(Infinity).preferredWidth
+        frame.fixedSize = { width, height: this.#roundHeight() }
+        return frame
+    }
+
+    /** How tall the button of the round and its frame are, in virtual pixels. */
+    #roundHeight(): number {
+        const { font, textScale, button } = this.theme
+        return font.lineHeight * textScale + 2 * button.padding + 2
     }
 
     /** What the round is at: the button of the players, or that it is another's to start. */
@@ -662,7 +816,9 @@ export class Hud {
             return this.#roundButtonOf(SKIP_TEXT[skipTarget], () => this.actions.skip())
         }
         this.#roundKey = WAITING
-        return this.#label(WAITING, DIM_TEXT)
+        const waiting = new Box("row", { padding: this.theme.button.padding })
+        waiting.add(this.#label(WAITING))
+        return waiting
     }
 
     /** The button of the round, disabled for a while when its text is not the one it had at the last build. */
@@ -697,7 +853,10 @@ export class Hud {
      * scrolls by its bar, and the wheel stays with the list of the units.
      */
     #scrolled(unit: Unit, chain: Component): Component {
-        const height = CARD_LOOKS.mini.height + LINK_ROOM + this.theme.scrollbar.width
+        const tiny = this.#simplified.units
+        const height = tiny
+            ? chain.measure(Infinity).preferredHeight
+            : CARD_LOOKS.mini.height + LINK_ROOM + this.theme.scrollbar.width
         // Kept from one build to the next, so a card brought into view stays in it.
         let scroll = this.#miniScrolls.get(unit)
         if(!scroll){
@@ -706,14 +865,23 @@ export class Hud {
         }
         scroll.parent?.remove(scroll)
         scroll.content = chain
+        if(tiny){
+            this.#tinyHeights.set(scroll, height)
+            this.#fitTiny(scroll, height)
+        }
         return scroll
+    }
+
+    /** Make room for the bar of a tiny chain only while it overflows, as told by its last layout. */
+    #fitTiny(scroll: Scroll, height: number): void {
+        scroll.resize(SCROLL_SIZE, height + (scroll.overflows ? this.theme.scrollbar.width : 0))
     }
 
     /**
      * The chain of a unit to look at, not to change: a click on a card selects the unit, and the hover of a
      * root shows its preview and highlights the unit, since its cards take the hover from what stands for it.
      */
-    #looked(unit: Unit, roots: readonly StripCard[], place: CardPlace): Component {
+    #looked(unit: Unit, roots: readonly StripCard[], place: StripPlace): Component {
         if(roots.length === 0) return this.#label("(rien)", DIM_TEXT)
         const strip = new ChainStrip(this.theme, roots, place, {
             pick: () => this.actions.choose(unit),
@@ -731,45 +899,79 @@ export class Hud {
 
     //// The hand and after ////
 
-    /**
-     * Lay out the zones of the unit selected: its chain, its hand and its decks. Its chain can be changed
-     * only while it is planned. Its hand shows while it is planned, drawing, or playing for the team of the
-     * screen, and to a player who plays it as an enemy.
-     */
-    #addSelected(grid: BattleGrid): void {
-        const { active, mode, viewpoint, scene } = this.host
-        const unit = scene.drawer ?? active
-        this.#chainScroll.parent?.remove(this.#chainScroll)
-        this.#chainScroll.content = null
-        if(!unit) return
-        this.#place(this.#heldDecks(unit, grid.decks), grid.decks)
+    /** The title of the chain of a unit, with how full it is while it is planned. */
+    #chainTitle(unit: Unit): string {
         const draft = this.#draft()
-        if(scene.drawer){
-            this.#place(this.#drawing(scene.drawer, scene.flight), grid.hand)
-        } else if(draft){
-            // One teller for both: the copies of a card share the decks they came from between them.
-            const deckOf = draft.unit.decks.homeTeller()
-            if(draft.chain.size > this.#chainRead) this.#chainScroll.scrollToEnd()
-            this.#chainRead = draft.chain.size
-            this.#chainScroll.content = this.#chain(draft, deckOf)
-            this.#place(this.#hand(draft, deckOf), grid.hand)
-        } else if(this.#shown(unit) === "hand"){
-            this.#place(this.#openHand(unit, "hand"), grid.hand)
-        } else if(this.#shown(unit) === "chain" || this.#shown(unit) === "plan"){
-            this.#chainScroll.content = this.#looked(unit, this.#shownRoots(unit), "chain")
-            if(mode === "playing" && unit.team === viewpoint) this.#place(this.#drawing(unit, null), grid.hand)
-        }
-        this.#place(this.#chainScroll, grid.chain)
+        if(!draft || draft.unit !== unit) return `Chaîne de ${unit.name}`
+        return `Chaîne de ${unit.name} : ${draft.chain.size}/${unit.stats.chainSize.value}`
+    }
+
+    /** The title of the chain of the unit selected, in its color, over its content. */
+    #chainBlock(unit: Unit): Component {
+        const block = new Box("column", { gap: 2, align: "stretch" })
+        block.add(this.#label(this.#chainTitle(unit), colorOf(unit)))
+        block.add(this.#chainContent(unit), { grow: 1 })
+        return block
     }
 
     /**
-     * How many cards a unit holds, out of how many, for a hand that is shown, then its decks, in the room of
-     * the zone the count leaves.
+     * Why the round cannot start, if it cannot, then the chain of the unit selected. It can be changed only
+     * while it is planned. Nothing of it shows while a unit draws, nor for a unit that shows its hand.
      */
-    #heldDecks(unit: Unit, zone: UiRect): Component {
+    #chainContent(unit: Unit): Component {
+        const column = new Box("column", { gap: 3 })
+        const { warning, mode, scene } = this.host
+        if(warning && mode !== "playing") column.add(this.#paragraph(warning, WARNING_TEXT))
+        const draft = this.#draft()
+        let chain: Component|null = null
+        if(!scene.drawer && draft){
+            if(draft.chain.size > this.#chainRead) this.#chainScroll.scrollToEnd()
+            this.#chainRead = draft.chain.size
+            chain = this.#chain(draft, this.#teller!)
+        } else if(!scene.drawer && (this.#shown(unit) === "chain" || this.#shown(unit) === "plan")){
+            chain = this.#looked(unit, this.#shownRoots(unit), "chain")
+        }
+        column.add(this.#scroll(this.#chainScroll, chain))
+        return column
+    }
+
+    /**
+     * What the players act with: the bag of what the unit planned carries to use, over the frame of its hand
+     * and its decks.
+     */
+    #actionsBlock(unit: Unit): Component {
+        const column = new Box("column", { gap: GAP, align: "stretch" })
+        const belted = this.#draft()
+        if(belted && belted.unit.usables.length > 0) column.add(this.#belt(belted), { align: "start" })
+        const bottom = new Box("row", { gap: GAP, align: "end" })
+        bottom.add(this.#heldHand(unit) ?? new Box("row"), { grow: 1 })
+        bottom.add(this.#heldDecks(unit, DECKS_ROOM))
+        column.add(this.#panel(bottom))
+        return column
+    }
+
+    /**
+     * The hand of the unit selected, none when it is not shown: it shows while it is planned, drawing, or
+     * playing for the team of the screen, and to a player who plays it as an enemy.
+     */
+    #heldHand(unit: Unit): Component|null {
+        const { mode, viewpoint, scene } = this.host
+        if(scene.drawer) return this.#drawing(scene.drawer, scene.flight)
+        const draft = this.#draft()
+        if(draft) return this.#hand(draft, this.#teller!)
+        const shown = this.#shown(unit)
+        if(shown === "hand") return this.#openHand(unit, "hand")
+        return shown !== "none" && mode === "playing" && unit.team === viewpoint ? this.#drawing(unit, null) : null
+    }
+
+    /**
+     * How many cards a unit holds, out of how many, for a hand that is shown, then its decks, in the room
+     * the count leaves of one given, in virtual pixels.
+     */
+    #heldDecks(unit: Unit, given: number): Component {
         const row = new Box("row", { gap: GAP, align: "center" })
         const count = this.#shownHandSize(unit)
-        let room = zone.right - zone.left
+        let room = given
         // What the next draw gives, told only to the player who is planning the unit.
         const draft = this.#draft()
         const preview = draft && draft.unit === unit && !this.host.scene.drawer
@@ -896,13 +1098,15 @@ export class Hud {
     }
 
     /** The hand of a unit, face up: a click on a card selects the unit, and its hover highlights it. */
-    #openHand(unit: Unit, place: CardPlace): Component {
+    #openHand(unit: Unit, place: StripPlace): Component {
         if(unit.hand.length === 0) return this.#label("(main vide)", DIM_TEXT)
-        const row = new OverflowContainer({ gap: place === "mini" ? 1 : HAND_GAP })
+        const row = new OverflowContainer({ gap: place === "hand" ? HAND_GAP : 1 })
         const deckOf = unit.decks.homeTeller()
         for(const card of unit.hand){
-            const view = new CardView(this.theme, card, place)
-            view.deck = deckOf(card)
+            const view = typeof place === "string"
+                ? new CardView(this.theme, card, place)
+                : new TinyCard(this.theme, card, place.tiny)
+            if(view instanceof CardView) view.deck = deckOf(card)
             view.dimmed = this.host.isLocked(unit)
             view.onPick = () => this.actions.choose(unit)
             view.onHover = over => this.host.hoverUnit(unit, over)
@@ -966,8 +1170,8 @@ export class Hud {
         return hand
     }
 
-    #paragraph(text: Text, color: Color): Paragraph {
-        return new Paragraph(this.theme, text, { color, onLink: this.hearLink })
+    #paragraph(text: Text, color: Color, backdrop?: Color): Paragraph {
+        return new Paragraph(this.theme, text, { color, onLink: this.hearLink, ...backdrop ? { backdrop } : {} })
     }
 
     #label(text: string, color?: Color): Label {

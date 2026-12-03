@@ -43,8 +43,17 @@ export interface FightSpec {
     /** What plays the units a battle makes by itself, a clone, a summoned body. */
     readonly defaults: { readonly allies: Strategy, readonly foes: Strategy }
 
+    /**
+     * Is it drawn, for each unit no deck AI plays, whether it shows its chain and its hand? Those showing
+     * their chain commit it first, so the others decide seeing it.
+     */
+    readonly randomSight?: boolean
+
     /** Is everything that happens written down, in {@link FightResult.log}? */
     readonly journal?: boolean
+
+    /** Told of the battle as it stands before each of its rounds. */
+    readonly beforeRound?: (battle: Battle) => void
 }
 
 export interface FightResult {
@@ -53,6 +62,9 @@ export interface FightResult {
 
     /** Was it a timeout that the soft win gave to a side? */
     readonly soft: boolean
+
+    /** The share of their starting life the foes have left: 0 when they lost it all. */
+    readonly foesLeft: number
 
     /** The effects that failed, as the battle told them, and the error that stopped the battle if one did. */
     readonly errors: readonly string[]
@@ -123,6 +135,8 @@ export function fight(spec: FightSpec): FightResult {
     const alliesTeam = new Team("Héros")
     const foesTeam = new Team("Monstres")
     const strategies = new Map<Unit, Strategy>()
+    // Drawn apart, so a battle without it is played as before.
+    const sightRng = new Rng(spec.seed + 1)
     const starters: Starter[] = []
     // The AI of each strategy, made once per battle with its own random numbers.
     const ais = new Map<Strategy, UnitController>()
@@ -137,6 +151,9 @@ export function fight(spec: FightSpec): FightResult {
     const place = (combatant: Combatant, side: "allies"|"foes", index: number): void => {
         const atBottom = (side === "foes") === spec.mirrored
         const carries = combatant.body.usables.length > 0 && combatant.strategy.usables
+        const sight = spec.randomSight && !combatant.strategy.deck
+            ? { showChain: sightRng.next() < 0.5, showHand: sightRng.next() < 0.5 }
+            : {}
         const unit = battle.add({
             name: combatant.name,
             team: side === "allies" ? alliesTeam : foesTeam,
@@ -149,7 +166,7 @@ export function fight(spec: FightSpec): FightResult {
             unlimited: combatant.body.unlimited,
             items: combatant.body.items,
             usables: combatant.body.usables,
-            bases: combatant.body.bases,
+            bases: { ...combatant.body.bases, ...sight },
         })
         strategies.set(unit, combatant.strategy)
         if(!combatant.hostile) battle.refill(unit)
@@ -178,7 +195,9 @@ export function fight(spec: FightSpec): FightResult {
         const outcome = spec.softWin ? softOutcome(starters) : "timeout"
         const why = battle.round >= spec.maxRounds ? "limite de rounds" : "bloqué"
         const how = outcome === "timeout" ? `timeout (${why})` : `timeout (${why}) donné aux points : ${OUTCOME_TEXT[outcome]}`
-        return told({ outcome, rounds: battle.round, soft: outcome !== "timeout", errors: failures() }, how)
+        const foesLeft = leftOf(starters, false)
+        const soft = outcome !== "timeout"
+        return told({ outcome, rounds: battle.round, soft, foesLeft, errors: failures() }, how)
     }
 
     let life = lifeOf(battle)
@@ -187,11 +206,12 @@ export function fight(spec: FightSpec): FightResult {
         while(battle.phase !== "over"){
             const blocked = spec.stall > 0 && still >= spec.stall
             if(battle.round >= spec.maxRounds || blocked) return timedOut()
+            spec.beforeRound?.(battle)
             battle.startRound()
             const planners = [...battle.initiative]
-            // Every unit decides from the battle before any chain is committed: none knows what the others choose.
+            // All decide from the battle before any chain is committed, but for those that show theirs.
             const plans = new Map<Unit, BattlePlan>()
-            for(const unit of planners){
+            const decide = (unit: Unit): void => {
                 try {
                     plans.set(unit, askAi(battle, unit, battle.controllerOf(unit)))
                 }
@@ -201,7 +221,16 @@ export function fight(spec: FightSpec): FightResult {
                     plans.set(unit, { chain: new DeckAi().decide(unit).chain })
                 }
             }
-            for(const unit of planners) battle.commit(unit, plans.get(unit)!.chain)
+            const open = spec.randomSight
+                ? planners.filter(unit => !strategyOf(unit).deck && unit.stats.showChain.value)
+                : []
+            for(const unit of open){
+                decide(unit)
+                battle.commit(unit, plans.get(unit)!.chain)
+            }
+            const others = planners.filter(unit => !open.includes(unit))
+            for(const unit of others) decide(unit)
+            for(const unit of others) battle.commit(unit, plans.get(unit)!.chain)
             for(const unit of planners){
                 const chosen = plans.get(unit)!.usables
                 if(chosen) {
@@ -221,10 +250,12 @@ export function fight(spec: FightSpec): FightResult {
     }
     catch(error){
         return told({
-            outcome: "timeout", rounds: battle.round, soft: false,
+            outcome: "timeout", rounds: battle.round, soft: false, foesLeft: leftOf(starters, false),
             errors: [...failures(), `combat interrompu : ${messageOf(error)}`],
         }, "combat interrompu par une exception")
     }
     const outcome = battle.winner === alliesTeam ? "win" : battle.winner === foesTeam ? "loss" : "draw"
-    return told({ outcome, rounds: battle.round, soft: false, errors: failures() }, OUTCOME_TEXT[outcome])
+    const foesLeft = leftOf(starters, false)
+    const ended: FightResult = { outcome, rounds: battle.round, soft: false, foesLeft, errors: failures() }
+    return told(ended, OUTCOME_TEXT[outcome])
 }

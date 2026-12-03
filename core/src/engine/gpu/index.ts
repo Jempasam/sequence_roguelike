@@ -11,16 +11,20 @@
  * draws in one call, and that exceeding 65 535 vertices throws a clear error.
  */
 
+export * from "./Billboard"
 export * from "./Camera"
 export type { BlendMode, BlendState, ColorMode, DepthTest } from "./DrawKey"
 export { MAX_VERTICES, RAW_VERTEX_SIZE } from "./Geometry"
 export * from "./Gpu"
 export * from "./listIndices"
+export * from "./LitMaterial"
 export * from "./Material"
+export * from "./MeshBuilder"
 export * from "./Model"
 export * from "./ModelSurface"
 export * from "./MultiModel"
 export * from "./MultiModelSurface"
+export * from "./OrbitCamera"
 export * from "./Painter"
 export * from "./Primitive"
 export * from "./RenderTexture"

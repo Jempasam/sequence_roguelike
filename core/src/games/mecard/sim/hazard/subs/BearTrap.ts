@@ -13,6 +13,7 @@ import { HazardStatus, placeHazard } from "../Hazard"
 import { HAZARD_TEXT } from "./hazardText"
 import { visual } from "../../base/Visual"
 import { RELOCATED } from "../../battle/mecanic/relocation/signals"
+import { HIDDEN } from "../../battle/mecanic/visibility/keyword"
 
 /** How many rounds the bear traps of the catalog lie there. */
 export const BEAR_TRAP_ROUNDS = 3
@@ -27,7 +28,7 @@ export const BEAR_TRAP_DAMAGE = 2
 export const BEAR_TRAP_HAZARD = new StatusType(
     "piège à ours", statusVisual("mine", HAZARD_TEXT.r, HAZARD_TEXT.g, HAZARD_TEXT.b), "neutral",
     level => new Trapping(level),
-    { cloned: false, description: ["Le premier corps qui la touche est blessé et gagne ", STUNNED, " ", 1, "."] },
+    { cloned: false, description: [HIDDEN.as("Caché"), " : le premier corps qui la touche est blessé et gagne ", STUNNED, " ", 1, "."] },
 )
 
 /** A bear trap: the first body to touch it is wounded and stunned, and the trap is gone. */
@@ -53,5 +54,6 @@ export function placeBearTrap(battle: Battle, owner: Unit, center: Vector2): Uni
     return placeHazard(battle, owner, {
         sprite: visual("units/mine"), name: "Piège à ours", at: center, zone: Areas.circle(center, BEAR_TRAP_RADIUS),
         hearts: Heart.many(TIME_HEART, BEAR_TRAP_ROUNDS), status: { type: BEAR_TRAP_HAZARD, level: 1 },
+        concealed: true,
     })
 }

@@ -58,7 +58,7 @@ export class MegaSlashCard extends ActionCard {
             return pose.position.plus(pose.direction.times(length * unit.stats.move.value))
         }
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const to = reach(unit, unit)
                 const area = Areas.line(unit.position, to, MEGA_SLASH_WIDTH)
                 hold(battle, SLASH_TIME, [Previews.polygon(area, PHYSICAL_COLOR)])

@@ -85,7 +85,7 @@ export function duelSave(sides: readonly DuelSide[], rng: number): BattleSave {
     return {
         version: BATTLE_SAVE_VERSION,
         arena: { width: ARENA_SIZE, height: ARENA_SIZE },
-        rng, round: 0, phase: "draw", winner: null,
+        rng, round: 0, phase: "draw", winner: null, fog: true,
         teams: sides.map((_, team) => ({ name: `Camp ${team + 1}`, color: null })),
         units, initiative: [], plans: [], played: [], activated: [], owners: [],
     }

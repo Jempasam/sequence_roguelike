@@ -103,17 +103,21 @@ export class WorkerPool {
     }
 
     /**
-     * What a thread runs first when it runs from the sources: it registers `tsx`, then loads `worker.ts`. A worker does not read TypeScript
-     * by itself, and the hooks `tsx` registered in this process do not reach it, so it would not find the
-     * modules imported without their extension. `--import tsx` in its options did not give it the hooks.
+     * What a thread runs first when it runs from the sources: it registers `tsx`, then the hook importing C
+     * files, then loads `worker.ts`. A worker does not read TypeScript by itself, and the hooks `tsx`
+     * registered in this process do not reach it, so it would not find the modules imported without their
+     * extension. `--import tsx` in its options did not give it the hooks.
      */
     static #entry(): string {
         const api = import.meta.resolve("tsx/esm/api")
         const worker = new URL("./worker.ts", import.meta.url).href
         const tsconfig = fileURLToPath(new URL("../../tsconfig.json", import.meta.url))
+        const cLoader = new URL("../../../core/build/cLoader.ts", import.meta.url).href
         return `
             const { register } = await import(${JSON.stringify(api)})
             register({ tsconfig: ${JSON.stringify(tsconfig)} })
+            const hooks = await import("node:module")
+            hooks.register(${JSON.stringify(cLoader)})
             await import(${JSON.stringify(worker)})
         `
     }

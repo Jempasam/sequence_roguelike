@@ -362,12 +362,14 @@ export class RunParticleLink {
                 })
             }),
             this.#on(battle.observers.of(BUMPED), ({ struck }, context) => {
-                const at = context.unitPosition(struck)
-                if(!at) return
-                const spark = { from: 0xffffff, size: 3, life: 0.2 }
-                radial(this.additive, this.random, at, 8, spark, { speed: 90 })
-                const smoke = { from: 0xffffff, size: 4, life: 0.35 }
-                radial(this.alpha, this.random, at, 5, smoke, { speed: 40, drag: 2 })
+                for(const each of struck){
+                    const at = context.unitPosition(each)
+                    if(!at) continue
+                    const spark = { from: 0xffffff, size: 3, life: 0.2 }
+                    radial(this.additive, this.random, at, 8, spark, { speed: 90 })
+                    const smoke = { from: 0xffffff, size: 4, life: 0.35 }
+                    radial(this.alpha, this.random, at, 5, smoke, { speed: 40, drag: 2 })
+                }
             }),
             this.#on(battle.observers.of(SHOCKED), ({ struck }, context) => {
                 const at = context.unitPosition(struck)

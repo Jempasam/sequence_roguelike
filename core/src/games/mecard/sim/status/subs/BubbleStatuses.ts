@@ -61,7 +61,7 @@ export class BubbleStatus extends BaseStatus {
                 if(this.#doomed) this.#burst(unit)
             }),
             battle.observers.of(COLLIDED).add(({ unit: mover, struck }) => {
-                if(mover !== unit && struck !== unit) return
+                if(mover !== unit && !struck.includes(unit)) return
                 this.#doomed = true
                 if(!this.#playing) this.#burst(unit)
             }),

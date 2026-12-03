@@ -64,14 +64,23 @@ export interface PlayOptions {
 
     /** The stages it goes through, in this order, before the volume is applied. */
     readonly stages: readonly AudioStage[]
+
+    /** Whether the sound starts again as soon as it ends, until its voice is stopped. */
+    readonly loop?: boolean
+}
+
+/** A sound being played, which can be stopped. */
+export interface Voice {
+    /** Stop it, with a short fade out so it does not click. Stopping it twice, or once over, does nothing. */
+    stop(): void
 }
 
 /**
  * The speakers of the environment: decodes the sounds shipped with the game and plays them.
  *
  * @remarks
- * Playing starts a voice and returns: voices overlap, and none can be stopped. An environment without
- * speakers is a platform without this port.
+ * Playing starts a voice and returns it: voices overlap, and each can be stopped, which a voice made to
+ * loop needs. An environment without speakers is a platform without this port.
  */
 export interface AudioPort extends FilterContext {
     /**
@@ -81,6 +90,6 @@ export interface AudioPort extends FilterContext {
      */
     decode(bytes: Uint8Array): Promise<Sound>
 
-    /** Play a sound once, through some stages. */
-    play(sound: Sound, options: PlayOptions): void
+    /** Play a sound through some stages: once, or until the voice returned is stopped when it loops. */
+    play(sound: Sound, options: PlayOptions): Voice
 }

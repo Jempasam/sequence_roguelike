@@ -51,7 +51,7 @@ function towards(to: Vector2): (unit: Unit) => Vector2|null {
 function shouting(directionOf: (center: Vector2) => (unit: Unit) => Vector2|null): Action {
     const area = (unit: Unit, pose: Pose): Area => unit.around(SHOUT_RADIUS, pose)
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const turned = Turn.turnUnitsIn(battle, area(unit, unit), unit, directionOf(unit.position))
             hold(battle, WORD_TIME, [Previews.polygon(area(unit, unit), CONTROL_COLOR), ...turned.map(other => {
                 return Previews.arrow(
@@ -100,7 +100,7 @@ function sideTurn(battle: Battle, unit: Unit, pose: { position: Vector2, directi
 export const ORIENTATION = new ActionCard("Orientation", [
     TURN.as("Tourne"), " d'un huitième de tour du côté de l'axe où il y a le plus d'ennemis. Rien à égalité.",
 ], Rarity.RARE, {
-    use: function (ctx){
+    use: function(ctx){
         const { battle, unit } = ctx
         const way = sideTurn(battle, unit, unit)
         if(way){
@@ -153,7 +153,7 @@ function aiming(
     // A turn of more than a quarter of a turn takes the target by surprise.
     const startled = (ctx: PreviewContext, { way }: Aimed) => stuns && ctx.pose.direction.dot(way) < 0
     return {
-        use: function (ctx){
+        use: function(ctx){
             const { battle, unit } = ctx
             const found = aimed({ battle, unit, pose: unit })
             if(!found){
@@ -221,7 +221,7 @@ export const ABOUT_FACE = new ActionCard("Volte-face", [
     TURN.as("Fait demi-tour"), ". L'", UNIT, " la plus proche derrière, à ", ABOUT_FACE_LENGTH, " ", DISTANCE, ", gagne ",
     STUNNED, " ", 1, ".",
 ], Rarity.COMMON, {
-    use: function (ctx){
+    use: function(ctx){
         const { battle, unit } = ctx
         const hit = closest(battle.fetch(behind(unit, unit), unit), unit.position)
         Turn.turnToward(ctx, unit.direction.opposite)
@@ -252,7 +252,7 @@ export const ICY_GLARE = new ActionCard("Regard glaçant", [
     "Chaque ", UNIT, " qui regarde vers elle, à ", GLARE_RADIUS, " ", DISTANCE, " devant dans un quart de tour, gagne ",
     STUNNED, " ", 1, ".",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const frozen = glared(battle, unit, unit)
         for(const other of frozen) battle.applyStatus(other, STUNNED, 1)
         hold(battle, WORD_TIME, [Previews.polygon(Areas.arc(unit.muzzle(), unit.direction, GLARE_RADIUS, GLARE_COS_HALF), CONTROL_COLOR)])

@@ -23,7 +23,7 @@ export class MonsterParkHalt extends AbstractHalt {
                 hat: "huntingHat",
                 clothes: rgba(0.55, 0.75, 0.3),
                 hatColor: rgba(0.3, 0.55, 0.2),
-                item: "whip"
+                item: "whip",
             },
         )
         this.#monsters = trainerMonsters(run.rng)

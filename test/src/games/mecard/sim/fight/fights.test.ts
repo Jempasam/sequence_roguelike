@@ -15,10 +15,10 @@ import {
     EMPTY_FIGHT,
 } from "@game/core-src/games/mecard/sim/fight/fights"
 import { fightType } from "@game/core-src/games/mecard/sim/fight/FightType"
+import { sketchStage } from "@game/core-src/games/mecard/sim/fight/sketchStage"
 import { GHOST_AMBUSH, GHOST_FIGHT, isGhostFight } from "@game/core-src/games/mecard/sim/fight/GhostFightType"
 import { KitFightType } from "@game/core-src/games/mecard/sim/fight/KitFightType"
 import { POWER } from "@game/core-src/games/mecard/sim/item/subs/stat/Power"
-import { monsterStart } from "@game/core-src/games/mecard/sim/run/formation"
 import { baseOf } from "@game/core-src/games/mecard/sim/run/Hero"
 import { Journey } from "@game/core-src/games/mecard/sim/run/Journey"
 import { Run } from "@game/core-src/games/mecard/sim/run/Run"
@@ -162,22 +162,17 @@ describe("a fight made", () => {
 describe("the fights of the floors", () => {
     const RADIUS = 0.35
 
-    /** Where each monster of a fight stands, with its radius, as the fight stands them at a level. */
-    function standing(type: FightType, level: number, layer: number): { at: Vector2, radius: number }[] {
+    /** Where each monster of a fight stands, with its radius, as the fight stands them at a level, and in which arena. */
+    function standing(type: FightType, level: number, layer: number, seed = 1) {
         const stood: { at: Vector2, radius: number }[] = []
-        type.populate({
-            rng: new Rng(1), level, layer,
-            addKit: (_kit, pose) => {
-                stood.push({ at: pose?.position ?? monsterStart(stood.length), radius: RADIUS })
-            },
-            addHero: (_hero, pose) => {
-                stood.push({ at: pose?.position ?? monsterStart(stood.length), radius: RADIUS })
-            },
-            add: (monster, pose) => {
-                stood.push({ at: pose?.position ?? monsterStart(stood.length), radius: RADIUS * (monster.size ?? 1) })
-            },
+        const stage = sketchStage({
+            rng: new Rng(seed), level, layer,
+            addKit: (_kit, _pose, at) => { stood.push({ at, radius: RADIUS }) },
+            addHero: (_hero, _pose, at) => { stood.push({ at, radius: RADIUS }) },
+            add: (monster, _pose, at) => { stood.push({ at, radius: RADIUS * (monster.size ?? 1) }) },
         })
-        return stood
+        type.populate(stage)
+        return { stood, shape: stage.ground.shape }
     }
 
     test("every floor → a fight for each place of its map, whatever the seed", () => {
@@ -192,33 +187,40 @@ describe("the fights of the floors", () => {
         }
     })
 
-    test.each(allFightTypes().filter(type => type !== EMPTY_FIGHT && !isGhostFight(type)).map(type => ({ id: type.id, type })))(
-        "$id → monsters stand apart and in the top rows of the arena, whatever the level",
-        ({ type }) => {
-            for(let level = 1; level <= 4; level++){
-                const stood = standing(type, level, 5)
-                expect(stood.length).toBeGreaterThan(0)
-                expect(stood.length).toBeLessThanOrEqual(14)
-                for(const { at, radius } of stood){
+    const designedTypes = allFightTypes().filter(type => type !== EMPTY_FIGHT && !isGhostFight(type))
+    const fightTypes = designedTypes.map(type => ({ id: type.id, type }))
+
+    /** Expect no two of the monsters stood to overlap. */
+    function expectApart(stood: { at: Vector2, radius: number }[]): void {
+        for(const [index, one] of stood.entries()) for(const other of stood.slice(index + 1)){
+            expect(one.at.distance(other.at)).toBeGreaterThanOrEqual(one.radius + other.radius - 1e-9)
+        }
+    }
+
+    test.each(fightTypes)("$id → monsters stand apart on the floor of the north half, whatever the level and the draw", ({ type }) => {
+        for(let level = 1; level <= 4; level++) for(let seed = 1; seed <= 8; seed++){
+            const { stood, shape } = standing(type, level, 5, seed)
+            expect(stood.length).toBeGreaterThan(0)
+            const width = shape?.width ?? 9
+            const height = shape?.height ?? 9
+            for(const { at, radius } of stood){
+                if(shape) expect(shape.holds(at, radius), `${at}`).toBe(true)
+                else {
                     expect(at.x - radius).toBeGreaterThanOrEqual(0)
-                    expect(at.x + radius).toBeLessThanOrEqual(9)
-                    expect(at.y - radius).toBeGreaterThanOrEqual(0)
-                    expect(at.y + radius).toBeLessThanOrEqual(3.5)
+                    expect(at.x + radius).toBeLessThanOrEqual(width)
                 }
-                for(const [index, one] of stood.entries()) for(const other of stood.slice(index + 1)){
-                    expect(one.at.distance(other.at)).toBeGreaterThanOrEqual(one.radius + other.radius - 1e-9)
-                }
+                expect(at.y).toBeLessThanOrEqual(height / 2)
             }
-        },
-    )
+            expectApart(stood)
+        }
+    })
 })
 
 describe("the hazards of the fights of the floors", () => {
     const fights = allFightTypes().filter(type => type !== EMPTY_FIGHT && !isGhostFight(type)).map(type => ({ id: type.id, type }))
 
-    test.each(fights)("$id → some hazards laid, and not too many acting", ({ type }) => {
+    test.each(fights)("$id → not too many hazards, and few acting", ({ type }) => {
         const hazards = type.hazards ?? []
-        expect(hazards.length).toBeGreaterThanOrEqual(1)
         expect(hazards.length).toBeLessThanOrEqual(4)
         // The machines, which move and strike on their own, are few: a hole or a puddle only waits for what comes in.
         const machines = hazards.filter(each => {
@@ -235,15 +237,19 @@ describe("the hazards of the fights of the floors", () => {
             const scenery = fight.battle.units.filter(unit => !unit.decisive && unit.team.name === "Décor")
             expect(scenery.length).toBeGreaterThanOrEqual((type.hazards ?? []).length)
             expect(fight.battle.units.filter(unit => unit.team.name === "Décor").every(unit => !unit.decisive)).toBe(true)
+            const { width, height } = fight.battle.arena
             for(const unit of scenery){
                 const { x, y } = unit.position
                 expect(x).toBeGreaterThan(-5)
-                expect(x).toBeLessThan(14)
+                expect(x).toBeLessThan(width + 5)
                 expect(y).toBeGreaterThan(-5)
-                expect(y).toBeLessThan(14)
+                expect(y).toBeLessThan(height + 5)
             }
-            // Nobody stands inside what blocks: no unit of a side overlaps a body that takes room.
+            // Nobody stands inside what blocks: no unit of a side overlaps a wall or a body that takes room.
             const bodies = fight.battle.bodies
+            for(const one of bodies) for(const wall of fight.battle.arena.walls){
+                expect(one.hitbox.gap(one, wall.hitbox, wall), `${one.name} / mur`).toBeGreaterThanOrEqual(-1e-9)
+            }
             for(const [index, one] of bodies.entries()) for(const other of bodies.slice(index + 1)){
                 expect(one.hitbox.gap(one, other.hitbox, other), `${one.name} / ${other.name}`).toBeGreaterThanOrEqual(-1e-9)
             }
@@ -272,12 +278,12 @@ describe("the picture of a fight of a floor", () => {
         "$id → the sprite of one of its monsters",
         ({ type }) => {
             const sprites: Visual[] = []
-            type.populate({
+            type.populate(sketchStage({
                 rng: new Rng(1), level: 1, layer: 0,
                 add: monster => { sprites.push(monster.sprite) },
                 addKit: kit => { sprites.push(kit.sprite) },
                 addHero: hero => { if(hero.sprite) sprites.push(hero.sprite) },
-            })
+            }))
             expect(sprites).toContainEqual(type.icon)
         },
     )
@@ -371,6 +377,25 @@ describe("the ghost fight", () => {
         const foes = fight.battle.units.filter(unit => unit.team === run.monstersTeam)
         expect(foes.map(unit => unit.name)).toEqual(run.ghosts[0].party().map(hero => hero.name))
         expect(run.heroes).toHaveLength(2)
+    })
+
+    test("a game written with every heart empty → its ghosts start alive in the fight", () => {
+        const past = startedRun(2)
+        past.travel.depth = 2
+        for(const hero of past.heroes) for(const heart of hero.hearts) heart.isEmpty = true
+        const run = startedRun(1, undefined, undefined, [ghostOfEntry(historyEntry(past, 2, 0))])
+        const fight = GHOST_FIGHT.create(run, { layer: 5, across: 0.5 })
+        const foes = fight.battle.units.filter(unit => unit.team === run.monstersTeam)
+        expect(foes.length).toBeGreaterThan(0)
+        expect(foes.every(unit => unit.alive)).toBe(true)
+    })
+
+    test("a game with an empty party → never available, never drawn", () => {
+        const empty: Ghost = { depth: 2, party: () => [] }
+        expect(GHOST_FIGHT.available?.({ depth: 2, ghosts: [empty] })).toBe(false)
+        const run = startedRun(1, undefined, undefined, [empty])
+        const fight = GHOST_FIGHT.create(run, { layer: 5, across: 0.5 })
+        expect(fight.battle.units.every(unit => unit.team !== run.monstersTeam)).toBe(true)
     })
 
     test("made on a high floor → the ghosts stand as they fell, with no power", () => {

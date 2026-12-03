@@ -5,12 +5,12 @@
     "type": "module",
     "exports": {
         "./convert": "./src/convert.ts",
+        "./evolve": "./src/evolve/index.ts",
         "./sim": "./src/sim/index.ts"
     },
     "scripts": {
-        "build": "esbuild src/main.ts src/sim/worker.ts --bundle --alias:@game/core-src=../core/src --platform=node --format=esm --target=node20 --outdir=dist --entry-names=[name] --out-extension:.js=.mjs --log-level=warning",
+        "build": "vite build",
         "start": "npm run build --silent && node dist/main.mjs",
-        "start:tsx": "tsx src/main.ts",
         "typecheck": "tsc -p ."
     },
     "dependencies": {
@@ -18,7 +18,7 @@
     },
     "devDependencies": {
         "@types/node": "^24.19.2",
-        "esbuild": "^0.28.2",
-        "tsx": "^4.23.15"
+        "tsx": "^4.23.15",
+        "vite": "^8.3.5"
     }
 }

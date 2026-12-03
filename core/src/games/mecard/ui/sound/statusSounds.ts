@@ -14,7 +14,11 @@ import { CONCENTRATED, FURIOUS } from "../../sim/status/subs/Calm"
 import { BISHOP_PIECE, CHESS_PIECE, KNIGHT_PIECE, PAWN_PIECE, QUEEN_PIECE, ROOK_PIECE } from "../../sim/status/subs/ChessPieces"
 import { COATED } from "../../sim/status/subs/Coated"
 import { CONFUSED } from "../../sim/status/subs/Confusion"
+import { CRACKED } from "../../sim/status/subs/Crack"
 import { DEMONIC } from "../../sim/status/subs/DemonEnergy"
+import { DRESSED } from "../../sim/status/subs/Dressing"
+import { HEAVY } from "../../sim/status/subs/Heaviness"
+import { IRON_SHIELDED } from "../../sim/status/subs/IronShield"
 import { COUNTER, DISARM, DODGE, SLIDING_PARRY, WOODEN_SHIELD } from "../../sim/status/subs/Dodge"
 import { ELEMENT_COATING } from "../../sim/status/subs/ElementCoating"
 import { ENCHANTED } from "../../sim/status/subs/EnchantedBlade"
@@ -22,6 +26,7 @@ import { EXPLOSIVE } from "../../sim/status/subs/Explosive"
 import { FLEETING } from "../../sim/status/subs/Fleeting"
 import { FRENZIED } from "../../sim/status/subs/Frenzy"
 import { HEALING } from "../../sim/status/subs/Healing"
+import { HIDDEN_STATUS } from "../../sim/status/subs/Hidden"
 import { LUCIDITY } from "../../sim/status/subs/Lucidity"
 import { MOMENTUM } from "../../sim/status/subs/Momentum"
 import { OVERHEATED } from "../../sim/status/subs/Overheat"
@@ -81,6 +86,11 @@ const STATUS_SOUNDS: ReadonlyMap<StatusType, Cue> = new Map([
     [BUBBLE, statusCue("bubble")],
     [SOAPY, statusCue("soapy")],
     [GIANT, statusCue("giant")],
+    [DRESSED, statusCue("dressing")],
+    [HEAVY, statusCue("heavy")],
+    [CRACKED, statusCue("crack")],
+    [IRON_SHIELDED, statusCue("iron_shield")],
+    [HIDDEN_STATUS, statusCue("hidden")],
     [CHESS_PIECE, statusCue("chess_piece")],
     [PAWN_PIECE, statusCue("pawn")],
     [ROOK_PIECE, statusCue("rook")],

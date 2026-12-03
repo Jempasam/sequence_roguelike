@@ -107,14 +107,16 @@ export function crossing(options: CrossingOptions = {}): Itinerary {
         draw(context){
             if(!context.openEdges()) return null
             const { random } = context
-            const { width, height } = context.size()
+            const bounds = context.bounds()
             const { band } = options
             if(band){
-                const y = height * (band[0] + random() * (band[1] - band[0]))
+                const y = bounds.y + bounds.height * (band[0] + random() * (band[1] - band[0]))
                 const rightward = random() < 0.5
+                const before = bounds.x - OFFSCREEN
+                const after = bounds.x + bounds.width + OFFSCREEN
                 return {
-                    from: { position: { x: rightward ? -OFFSCREEN : width + OFFSCREEN, y }, place: null },
-                    to: { position: { x: rightward ? width + OFFSCREEN : -OFFSCREEN, y }, place: null },
+                    from: { position: { x: rightward ? before : after, y }, place: null },
+                    to: { position: { x: rightward ? after : before, y }, place: null },
                     route,
                 }
             }

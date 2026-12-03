@@ -26,7 +26,7 @@ export class HospitalHalt extends AbstractHalt {
             sceneLook(18, 41, 40, "hospital"),
             {
                 hat: "coif",
-                clothes: rgba(0.9, 0.95, 1)
+                clothes: rgba(0.9, 0.95, 1),
             },
         )
     }

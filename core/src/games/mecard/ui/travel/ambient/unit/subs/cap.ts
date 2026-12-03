@@ -1,5 +1,5 @@
 import { between, colorOf, pictureOf, systemOf } from "../../scene/Grain"
-import type { Grain } from "../../scene/Grain"
+import type { Grain, Range } from "../../scene/Grain"
 import type { Scene } from "../../scene/Scene"
 import { following } from "../following"
 import { emitPuff } from "../Puff"
@@ -26,8 +26,8 @@ export interface CapSpec {
     readonly among: Choice
     readonly grain: Grain
 
-    /** The seconds a heap takes to be full on a unit that stays still. */
-    readonly gathering: number
+    /** The seconds a heap takes to be full on a unit that stays still, drawn for each unit. */
+    readonly gathering: Range
 
     /** The seconds it stays, the melting included. */
     readonly duration: number
@@ -39,7 +39,6 @@ export interface CapSpec {
  */
 export function cap(spec: CapSpec): Scene {
     const { among, grain, gathering, duration } = spec
-    const pause = gathering / SPOTS.length
     const fall: Puff = { grain, count: [1, 1], life: 0.6, vx: [-10, 10], vy: [-8, 8], ay: [130, 130] }
     return {
         playable: context => among(context).length > 0,
@@ -47,9 +46,10 @@ export function cap(spec: CapSpec): Scene {
             const sprite = pictureOf(context, grain)
             if(sprite === undefined) return null
             const { random } = context
-            const heaps = among(context).map(each => ({
-                unit: new Tracked(each), grains: [] as Puppet[], wait: random() * pause,
-            }))
+            const heaps = among(context).map(each => {
+                const pause = between(random, gathering) / SPOTS.length
+                return { unit: new Tracked(each), grains: [] as Puppet[], pause, wait: random() * pause }
+            })
             if(heaps.length === 0) return null
             const units = heaps.map(heap => heap.unit)
             return following(context, units, duration, (dt, age) => {
@@ -70,7 +70,7 @@ export function cap(spec: CapSpec): Scene {
                     const { head } = unit.shown
                     heap.wait -= dt
                     if(heap.wait <= 0 && grains.length < SPOTS.length && age < duration - MELT){
-                        heap.wait += pause
+                        heap.wait += heap.pause
                         grains.push(new Puppet({
                             system: systemOf(context, grain), sprite, size: between(random, grain.size),
                             color: colorOf(random, grain),

@@ -21,7 +21,7 @@ export class GreatMerchantHalt extends AbstractHalt {
             sceneLook(33, 23, 20, "merchant", { coloration: [1, 0.88, 0.62] }),
             {
                 hat: GREAT_HAT,
-                hatColor: GREAT_COLOR
+                hatColor: GREAT_COLOR,
             },
         )
         this.#items = merchantItems(run.rng)

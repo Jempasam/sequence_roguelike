@@ -119,7 +119,7 @@ export class RicochetCard extends ActionCard {
             return Areas.line(line.from, line.from.plus(line.to.minus(line.from).times(share)), RICOCHET_WIDTH)
         }
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const path = lines(battle, unit, unit, bouncing(unit))
                 sweep(battle, FLIGHT_TIME, flown => {
                     // Each line flies over an equal share of the flight.

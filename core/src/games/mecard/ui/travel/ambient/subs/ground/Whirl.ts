@@ -8,9 +8,9 @@ import { AmbientEffect } from "../../AmbientEffect"
 const WHIRL_EFFECT: Effect<AmbientContext> = {
     create(context){
         const { alpha, random } = context
-        const { width, height } = context.size()
+        const { x: left, y: top, width, height } = context.bounds()
         const leftToRight = random() < 0.5
-        const y = height * (0.3 + random() * 0.5)
+        const y = top + height * (0.3 + random() * 0.5)
         const bits = Array.from({ length: 10 }, (_, index) => {
             const leaf = index % 3 === 0
             const lift = index / 10
@@ -24,7 +24,7 @@ const WHIRL_EFFECT: Effect<AmbientContext> = {
                     const radius = 4 + lift * 12
                     const around = age * turn + phase
                     return {
-                        x: -20 + (width + 40) * share + Math.cos(around) * radius,
+                        x: left - 20 + (width + 40) * share + Math.cos(around) * radius,
                         y: y + Math.sin(progress * 9) * 16 - lift * 22 + Math.sin(around) * radius * 0.35,
                     }
                 },

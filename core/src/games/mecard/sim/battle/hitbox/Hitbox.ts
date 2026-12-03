@@ -87,6 +87,6 @@ export interface Hitbox {
     /** Does it touch a zone? The shape counts whole, so a body touching the zone drawn is touched. */
     touches(at: Pose, area: Area): boolean
 
-    /** Does it cross a wall of an arena? */
-    crossesWalls(at: Pose, arena: Arena): boolean
+    /** Does it cross an edge of the box of an arena? The walls inside it are boxes, met as any other. */
+    crossesEdges(at: Pose, arena: Arena): boolean
 }

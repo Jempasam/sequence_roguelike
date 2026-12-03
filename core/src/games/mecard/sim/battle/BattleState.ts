@@ -35,7 +35,9 @@ export interface UnitState {
     readonly homes: readonly (readonly [Card, number])[]
 
     readonly statuses: readonly Status[]
-    readonly bases: Readonly<StatBases>
+
+    /** The base of each stat, one left out keeping that of a new unit. */
+    readonly bases: Readonly<Partial<StatBases>>
 }
 
 /**
@@ -55,6 +57,10 @@ export interface BattleState {
     readonly round: number
     readonly phase: "draw"|"preparation"|"over"
     readonly winner: Team|null
+
+    /** Do the opaque bodies hide what stands behind them? */
+    readonly fog: boolean
+
     readonly units: readonly UnitState[]
 
     /** The order of play of the round, as indices of units. */

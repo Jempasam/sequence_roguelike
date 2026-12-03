@@ -1,10 +1,11 @@
 import type { Battle } from "../battle/Battle"
-import type { Team } from "../battle/Team"
+import { isLost } from "../battle/sight/sight"
 import type { Unit } from "../battle/Unit"
+import { playedUnlimited } from "../card/Card"
 import type { Card } from "../card/Card"
-import type { CardChain } from "../card/CardChain"
+import { CardChain } from "../card/CardChain"
 
-import { DeckAi } from "./Bot"
+import { DeckAi, deckChain } from "./Bot"
 import { SECRET_CARD } from "../card/subs/SecretCard"
 import { loadBattle, saveBattle, savedCard } from "../save/battleSave"
 
@@ -15,6 +16,33 @@ import type { BattlePlan } from "./UnitController"
 
 /** What guesses a unit to play its hand from left to right, when its own AI cannot be asked. */
 const DECK = new DeckAi()
+
+/** What a unit plays when it only reads its hand from left to right, the secret card left out. */
+export function deckPlan(unit: Unit): BattlePlan {
+    return { chain: deckChain(unit, known(unit.hand)) }
+}
+
+/**
+ * Play the round after the one a copy just played: every unit given a plan, each deciding before any commits.
+ */
+export function playNextRound(copy: Battle, planOf: (copy: Battle, unit: Unit) => BattlePlan): void {
+    copy.startRound()
+    const units = [...copy.initiative]
+    const plans = units.map(each => planOf(copy, each))
+    units.forEach((each, at) => copy.commitPlan(each, plans[at]))
+    copy.endPreparation()
+    copy.playRound()
+}
+
+/**
+ * The cards a unit may play from its hand this round: its hand, and those of its chain not played unlimited,
+ * the secret card left out.
+ */
+export function handCards(unit: Unit, battle: Battle): Card[] {
+    const plan = battle.planOf(unit)?.cards ?? []
+    const free = playedUnlimited(plan, unit.unlimited)
+    return known([...plan.filter((_, index) => !free[index]), ...unit.hand])
+}
 
 /** The cards a lookahead may play of some: all but the secret card, which it never plays. */
 export function known(cards: readonly Card[]): Card[] {
@@ -63,27 +91,6 @@ export function decideRoot(
     return loadPlan(view, unit, savePlan(blind.unit, decide(blind.view, blind.unit)))
 }
 
-/** What a battle gives a team now: its life left against the others', a win or a loss weighing a lot. */
-export function score(battle: Battle, team: Team): number {
-    let total = 0
-    for(const unit of battle.units) if(unit.decisive) total += (unit.team === team ? 1 : -1) * unit.life
-    if(battle.phase === "over") total += battle.winner === team ? 1000 : battle.winner === null ? 0 : -1000
-    return total
-}
-
-/**
- * How close a unit stands to the line in front of another: 0 behind it, else `1 / (1 + d)`, `d` its distance
- * in meters to the half-line starting from `from` the way it faces. 1 right in front.
- */
-export function lineCloseness(from: Unit, to: Unit): number {
-    const facing = from.direction.normalized
-    if(!facing) return 0
-    const offset = to.position.minus(from.position)
-    const along = offset.dot(facing)
-    if(along <= 0) return 0
-    return 1 / (1 + offset.minus(facing.times(along)).length)
-}
-
 /** How the scores of a chain against each group of guesses make one: their mean, the worst, or the best. */
 export type Combination = "mean"|"safe"|"unsafe"
 
@@ -119,11 +126,16 @@ export function guessOthers(view: Battle, mine: Unit, level: number, memo: Predi
     const plans = new Map<number, BattlePlan>()
     for(const other of view.initiative) {
         if(other === mine || view.planOf(other)) continue
+        // A unit lost to the view is not guessed: nobody knows where it stands, and it plays nothing here.
+        if(isLost(other)){
+            plans.set(view.units.indexOf(other), { chain: new CardChain() })
+            continue
+        }
         let plan: BattlePlan|null = null
         try {
             plan = memo.planOf(view, other, level)
         }
-        catch {
+        catch{
             // A battle is not copied while a process goes on: the unit is guessed to play its hand.
         }
         plans.set(view.units.indexOf(other), plan ?? { chain: DECK.decide(other).chain })
@@ -195,7 +207,7 @@ export function commitOthers(copy: Battle, view: Battle, plans: OtherPlans): voi
         try {
             said = planIn(copy, other, view.units[index], plan)
         }
-        catch {
+        catch{
             said = { chain: DECK.decide(other).chain }
         }
         copy.commitPlan(other, said)

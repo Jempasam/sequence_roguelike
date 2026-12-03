@@ -22,7 +22,7 @@ const NOBODY = "personne en face"
 /** The first unit ahead forgets what it was to play next: its next tree is dropped from its chain, unplayed. */
 function forgetting(range: number, trees: number): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const { unit: target } = battle.ray(unit, range)
             if(!target){
                 battle.events.push({ type: "skipped", unit, reason: NOBODY })

@@ -11,7 +11,8 @@ import type { Fight, FightStage } from "./Fight"
 import type { FightCategory } from "./FightCategory"
 import { AMBUSH } from "./fights"
 import { FIGHT_TEXT } from "./FightType"
-import type { FightType, Laying } from "./FightType"
+import type { FightArena, FightType, Laying } from "./FightType"
+import { chooseArena, layOut } from "./layout"
 import { StandardFight } from "./StandardFight"
 
 /** What a fight against kits is made of. */
@@ -23,6 +24,9 @@ export interface KitFightSpec {
     readonly description: Text
     readonly icon: Visual
     readonly category: FightCategory
+
+    /** The arenas it may be fought in, one of them drawn at random: none for the plain square. */
+    readonly arenas?: readonly FightArena[]
 
     /** The hazards laid out in the arena: none by default. */
     readonly hazards?: readonly Laying[]
@@ -84,6 +88,7 @@ export class KitFightType implements FightType {
     }
 
     public populate(stage: FightStage): void {
+        chooseArena(stage, this.spec.arenas)
         for(const kit of this.kits){
             const hero = scaledKit(heroOf(kit), stage.level)
             stage.addHero(
@@ -91,6 +96,7 @@ export class KitFightType implements FightType {
                 { controller: BEST_AI(stage.rng) },
             )
         }
+        layOut(stage, this.hazards)
     }
 
     public create(run: Run, place: Spot): Fight {

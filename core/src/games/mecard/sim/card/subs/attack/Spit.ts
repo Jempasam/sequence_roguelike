@@ -41,7 +41,7 @@ export class SpitCard extends ActionCard {
 
     static #spitting(range: number, rounds: number): Action {
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const { start, end, unit: hit } = battle.ray(unit, range * unit.stats.throwRange.value)
                 fly(battle, start, end, SPIT_COLOR)
                 if(hit) battle.applyStatus(hit, SLOWED, rounds)

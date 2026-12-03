@@ -276,14 +276,19 @@ export class ParticleSystem {
      * fading particles.
      * @param offsetX - Added to every position, in pixels.
      * @param offsetY - Added to every position, in pixels.
+     * @param spread - What every position is multiplied by before the offset, the sizes kept.
      */
-    public draw(painter: Painter, offsetX = 0, offsetY = 0): void {
+    public draw(painter: Painter, offsetX = 0, offsetY = 0, spread = 1): void {
         if(this.#count === 0) return
         painter.push()
         painter.setBlend(this.blend)
+        this.#spread = spread
         this.#drawAll(painter, offsetX, offsetY)
         painter.pop()
     }
+
+    /** What the positions are multiplied by in the draw going on. */
+    #spread = 1
 
     #drawAll(painter: Painter, offsetX: number, offsetY: number): void {
 
@@ -340,8 +345,8 @@ export class ParticleSystem {
                 cos = Math.cos(angle)
                 sin = Math.sin(angle)
             }
-            const cx = d[o + X] + offsetX
-            const cy = d[o + Y] + offsetY
+            const cx = d[o + X] * this.#spread + offsetX
+            const cy = d[o + Y] * this.#spread + offsetY
 
             // TEXTURE //
             let u0: number

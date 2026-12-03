@@ -31,7 +31,7 @@ export class GreatMagicianHalt extends CardGiftHalt {
                 hatColor: GREAT_COLOR,
                 cues: { done: "spin" },
                 item: "magicianWand",
-                itemColor: GREAT_COLOR
+                itemColor: GREAT_COLOR,
             },
         )
         this.#boosters = distinct(run.rng, LOOT_BOOSTERS, INVENTED_COUNTS).map(doubled)

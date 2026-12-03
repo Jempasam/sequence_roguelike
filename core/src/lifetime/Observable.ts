@@ -38,6 +38,8 @@ export class Observable<T> {
 
     /** Tell every listener of an event, in the order they were added. */
     public notify(event: T): void {
+        // NOTHING TO COPY WHEN NOBODY LISTENS //
+        if(this.#listeners.length === 0) return
         for(const entry of [...this.#listeners]){
             try {
                 entry.listener(event)

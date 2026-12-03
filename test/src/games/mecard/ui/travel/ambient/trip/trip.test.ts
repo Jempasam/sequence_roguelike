@@ -11,11 +11,11 @@ import { AMBIENT_EFFECTS } from "@game/core/mecard/ambient-effects"
 import { lengthOf, loop, straight, wander } from "@game/core/mecard/ambient-route"
 import { contextOf, effectOf, fightAt, haltAt, playOut, SPRITE } from "../../../../../../fixtures/ambientFixtures"
 
-const SIZE = { width: 320, height: 240 }
+const BOUNDS = { x: 0, y: 0, width: 320, height: 240 }
 
 /** What a route is drawn from, between two points. */
 const trip = (from: { x: number, y: number }, to: { x: number, y: number }) => ({
-    from, to, random: seededRandom(3), size: SIZE,
+    from, to, random: seededRandom(3), bounds: BOUNDS,
 })
 
 describe("the routes of a trip", () => {
@@ -42,7 +42,7 @@ describe("the routes of a trip", () => {
         const from = { x: 20, y: 40 }
         const to = { x: 300, y: 200 }
         for(const seed of [1, 2, 3, 4]){
-            const path = wander({ from, to, random: seededRandom(seed), size: SIZE })
+            const path = wander({ from, to, random: seededRandom(seed), bounds: BOUNDS })
             const steps: number[] = []
             for(let index = 0; index < 20; index++){
                 let arc = 0
@@ -63,7 +63,7 @@ describe("the routes of a trip", () => {
         const from = { x: 20, y: 40 }
         const to = { x: 300, y: 40 }
         for(const seed of [1, 2, 3, 4]){
-            const path = wander({ from, to, random: seededRandom(seed), size: SIZE })
+            const path = wander({ from, to, random: seededRandom(seed), bounds: BOUNDS })
             for(let index = 0; index <= 100; index++){
                 expect(Math.abs(path(index / 100, 0).y - 40)).toBeLessThan(14 * 1.4 + 10 + 1)
             }

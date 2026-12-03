@@ -39,7 +39,7 @@ export class GreatShopHalt extends AbstractHalt {
             {
                 hat: GREAT_HAT,
                 clothes: rgba(0.35, 0.55, 1),
-                hatColor: GREAT_COLOR
+                hatColor: GREAT_COLOR,
             },
         )
         this.#goods = shopGoods(run.rng).filter(good => good.kind !== "removal")

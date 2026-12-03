@@ -17,6 +17,20 @@ export class FakeInput implements InputPort {
     /** The name of each key, as a layout would give it. */
     public readonly labels = new Map<string, string>()
 
+    /** Is the pointer locked? A test sets it to play the platform taking the lock back. */
+    public pointerLocked = false
+
+    /** Does the platform grant a lock when asked? A test turns it off to play a refusal. */
+    public grantsLock = true
+
+    /** Every lock the game asked for or released, in order. */
+    public readonly lockRequests: boolean[] = []
+
+    public setPointerLock(locked: boolean): void {
+        this.lockRequests.push(locked)
+        if(!locked || this.grantsLock) this.pointerLocked = locked
+    }
+
     public poll(): readonly RawInputEvent[] {
         const events = this.#queued
         this.#queued = []
@@ -44,6 +58,9 @@ export class FakeInput implements InputPort {
     public mouseDown(button: number): this { return this.send({ type: "pointer-down", button, x: 0, y: 0 }) }
 
     public mouseUp(button: number): this { return this.send({ type: "pointer-up", button, x: 0, y: 0 }) }
+
+    /** Move a locked mouse. */
+    public mouseDelta(dx: number, dy: number): this { return this.send({ type: "pointer-delta", dx, dy }) }
 
     /** Plug in a gamepad, or change the state of one plugged in, with everything else at rest. */
     public setPad(

@@ -33,7 +33,7 @@ export class GreatHospitalHalt extends AbstractHalt {
             {
                 hat: GREAT_HAT,
                 clothes: rgba(0.9, 0.95, 1),
-                hatColor: GREAT_COLOR
+                hatColor: GREAT_COLOR,
             },
         )
     }

@@ -23,14 +23,14 @@ export class InventorHalt extends CardGiftHalt {
                 hat: "goggles",
                 clothes: rgba(0.8, 0.7, 0.5),
                 hatColor: rgba(0.35, 0.25, 0.15),
-                item: "wrench"
+                item: "wrench",
             },
         )
 
         // Création des fusions
         this.#fusions = [
             ...Array.from({ length: INVENTED_COUNTS-1 }, () => inventedFusion(run.rng)),
-            lootUpgraded(run.rng)!!,
+            lootUpgraded(run.rng)!,
         ]
     }
 

@@ -18,7 +18,7 @@ const NOBODY = "personne en face"
 /** The first unit ahead is echoed: its next action is played by the caster too, from where it stands. */
 function echoing(range: number): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const { unit: target } = battle.ray(unit, range)
             if(!target){
                 battle.events.push({ type: "skipped", unit, reason: NOBODY })

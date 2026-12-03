@@ -56,7 +56,7 @@ export class StrategistHalt extends AbstractHalt {
                 hat: "bicorne",
                 clothes: rgba(0.9, 0.75, 0.2),
                 hatColor: rgba(0.9, 0.75, 0.2),
-                item: "sword"
+                item: "sword",
             },
         )
     }

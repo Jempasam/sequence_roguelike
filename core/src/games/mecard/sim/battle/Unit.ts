@@ -206,6 +206,21 @@ export class UnitStats {
      * not stopped, and is gone once it lies wholly outside.
      */
     public readonly bounded = new Attribute(true)
+
+    /**
+     * How far it sees from the edge of its body, in meters, no limit by default. Only what bounds or replaces
+     * a value changes no limit: an addition or a factor leaves it infinite.
+     */
+    public readonly sightRange = new Attribute(Infinity)
+
+    /** How wide it sees, in degrees, around where it faces: all around by default. */
+    public readonly sightAngle = new Attribute(360)
+
+    /** Is it hidden from the other teams, which do not aim at what they do not see? No by default. */
+    public readonly concealed = new Attribute(false)
+
+    /** Does its body stop the sight, in a battle with fog: a pillar, a wall? No by default. */
+    public readonly opaque = new Attribute(false)
 }
 
 /**
@@ -460,9 +475,24 @@ export class Unit {
     /** Do the walls of the arena stop it? */
     public get bounded(): boolean { return this.stats.bounded.value }
 
-    /** The shape of its body: the base one, times its size. */
+    /** How far it sees from the edge of its body, in meters. */
+    public get sightRange(): number { return this.stats.sightRange.value }
+
+    /** How wide it sees, in degrees. */
+    public get sightAngle(): number { return this.stats.sightAngle.value }
+
+    /** Is it hidden from the other teams? */
+    public get concealed(): boolean { return this.stats.concealed.value }
+
+    /** Does its body stop the sight, in a battle with fog? */
+    public get opaque(): boolean { return this.stats.opaque.value }
+
+    /** The shape of its body: the base one, times its size. The same object as long as its size is. */
     public get hitbox(): Hitbox {
-        return this.#shape.scaled(this.stats.size.value)
+        const size = this.stats.size.value
+        // READ OFTEN, MADE AGAIN ONLY FOR ANOTHER SIZE //
+        if(this.#scaled?.size !== size) this.#scaled = { size, shape: this.#shape.scaled(size) }
+        return this.#scaled.shape
     }
 
     /** The shape of its body at size 1, the one it was made with. */
@@ -507,9 +537,9 @@ export class Unit {
         return this.missing >= this.life
     }
 
-    /** Has it anything left to play this round? */
+    /** Has it anything left to play this round? Told without building every step its chain still gives. */
     public get hasSteps(): boolean {
-        return this.stepsLeft > 0
+        return this.steps.length > 0 || this.#guarded(() => this.chain.hasActionLeft(), false)
     }
 
     /** How many steps it has left to play this round: those ready, then those of its chain. */
@@ -651,6 +681,9 @@ export class Unit {
 
     /** The shape of its body at size 1. */
     readonly #shape: Hitbox
+
+    /** Its shape at the size it was last read at. */
+    #scaled: { readonly size: number, readonly shape: Hitbox }|null = null
 
     /** What its chain tells, told in turn. */
     readonly #watcher: ChainWatcher = {

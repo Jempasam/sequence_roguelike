@@ -22,7 +22,7 @@ export class RemovalHalt extends DeckHalt {
             {
                 hat: "hood",
                 clothes: rgba(0.6, 0.6, 0.65),
-                hatColor: rgba(0.3, 0.3, 0.4)
+                hatColor: rgba(0.3, 0.3, 0.4),
             },
         )
     }

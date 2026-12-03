@@ -5,10 +5,7 @@ import type { Jet } from "../../scene/Jet"
 import { sceneEffect } from "../../scene/sceneEffect"
 import { atPlace, band } from "../../scene/Spot"
 import { eruption } from "../../scene/subs/eruption"
-import {
-    BLAST_FLOORS, GRAVE_FLOORS, HARBOR_FLOORS, HELL_FLOORS, LAVA_FLOORS, MARSH_FLOORS, ROCK_FLOORS,
-    SNOW_FLOORS, STEAM_FLOORS,
-} from "../../themes"
+import { BLAST_FLOORS, GRAVE_FLOORS, HELL_FLOORS, LAVA_FLOORS, STEAM_FLOORS } from "../../themes"
 import { fightsWhere, unwonWhere } from "../../trip/places"
 
 /** Seconds to wait before another play of a loud eruption, which tires when it comes back often. */
@@ -136,7 +133,7 @@ const EXPLOSION = sceneEffect({
 
 /** Rocks fall beside a fight and raise dust. */
 const ROCKFALL = sceneEffect({
-    id: "rockfall", category: "signature", floors: ROCK_FLOORS, weight: 3, spacing: LOUD_SPACING,
+    id: "rockfall", category: "signature", needs: ["ROCK"], weight: 3, spacing: LOUD_SPACING,
     scene: eruption({
         spot: atPlace(fightsWhere(), { x: 18, y: 8, eitherSide: true }), jets: RUBBLE_JETS,
         drop: {
@@ -148,7 +145,7 @@ const ROCKFALL = sceneEffect({
 
 /** Snow slides down in three waves and bursts into a white cloud. */
 const AVALANCHE = sceneEffect({
-    id: "avalanche", category: "signature", floors: SNOW_FLOORS, outdoors: true, weight: 3,
+    id: "avalanche", category: "signature", needs: ["COLD"], outdoors: true, weight: 3,
     spacing: LOUD_SPACING,
     scene: eruption({
         spot: band(0.55, 0.85), jets: SNOW_JETS, times: 3, gap: 0.6,
@@ -169,7 +166,7 @@ const STEAM_VENT = sceneEffect({
 
 /** A fat bubble swells out of the marsh and bursts. */
 const MARSH_BURST = sceneEffect({
-    id: "marsh-burst", category: "signature", floors: MARSH_FLOORS, weight: 3,
+    id: "marsh-burst", category: "signature", needs: ["WATER"], weight: 3,
     scene: eruption({
         spot: band(0.7, 0.92), jets: MARSH_JETS,
         drop: {
@@ -201,7 +198,7 @@ const FLAME_PILLAR = sceneEffect({
 
 /** The sea spouts a column of foam, twice. */
 const SEA_SPOUT = sceneEffect({
-    id: "sea-spout", category: "signature", floors: HARBOR_FLOORS, outdoors: true, weight: 2,
+    id: "sea-spout", category: "signature", needs: ["SEA"], outdoors: true, weight: 2,
     scene: eruption({ spot: band(0.78, 0.9), jets: FOAM_JETS, times: 2, gap: 0.7 }),
 })
 

@@ -1,11 +1,12 @@
 import type { Painter } from "../../../../../engine/gpu"
 import { MAX_STEP, ParticleSystem } from "../../../../../engine/particles"
 import type { Random } from "../../../../../engine/particles"
+import type { Observable } from "../../../../../lifetime"
 import type { AmbientContext } from "./AmbientContext"
 import type { AmbientEffect } from "./AmbientEffect"
 import type { AmbientOutcome } from "./AmbientPool"
 import { runAmbient } from "./pools"
-import { scaledContext } from "./scaledContext"
+import { placingScale, scaledContext } from "./scaledContext"
 
 /** The most ambient particles alive at once, for each way they blend. */
 export const MAX_AMBIENT_PARTICLES = 512
@@ -50,6 +51,12 @@ export class Ambient {
     }
 
 
+    /** An effect starts, told with it. */
+    public get started(): Observable<AmbientEffect> { return this.#effects.started }
+
+    /** An effect ends, over or stopped, told with it. */
+    public get ended(): Observable<AmbientEffect> { return this.#effects.ended }
+
     /** Are there particles alive? */
     public get active(): boolean {
         return this.alpha.count > 0 || this.additive.count > 0
@@ -89,13 +96,21 @@ export class Ambient {
         return this.#effects.trigger(scaledContext(shown), effects)
     }
 
-    /** Draw the particles, at the scale of the space. */
+    /**
+     * Draw the particles from the origin of the space, as it is now: their sizes at its rounded scale, their
+     * positions at its own one.
+     */
     public draw(painter: Painter): void {
-        const scale = this.#decorated?.view.scale ?? 1
+        const decorated = this.#decorated
+        if(!decorated) return
+        const { context, view } = decorated
+        const origin = context.origin()
+        const spread = placingScale(context) / view.scale
         painter.push()
-        painter.scale(scale)
-        this.alpha.draw(painter)
-        this.additive.draw(painter)
+        painter.translate(origin.x, origin.y)
+        painter.scale(view.scale)
+        this.alpha.draw(painter, 0, 0, spread)
+        this.additive.draw(painter, 0, 0, spread)
         painter.pop()
     }
 

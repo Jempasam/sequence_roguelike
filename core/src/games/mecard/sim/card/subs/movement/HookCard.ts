@@ -100,7 +100,7 @@ export class HookCard extends ActionCard {
 
     static #hooking(range: number, pullsUnits: boolean, pullsSelf: boolean, roots: number): Action {
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const caught = HookCard.#caught(battle, unit, unit, range, pullsUnits, pullsSelf)
                 fly(battle, caught.start, caught.end, ROPE_COLOR)
                 if(!caught.pulled){

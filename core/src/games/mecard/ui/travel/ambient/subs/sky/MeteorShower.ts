@@ -17,12 +17,12 @@ const SCENE: Scene = {
     playable: () => true,
     create(context){
         const { random } = context
-        const { width, height } = context.size()
+        const { x, y, width, height } = context.bounds()
         const density = densityAt(context.scale, 2)
         const count = Math.max(1, Math.round(countIn(random, STARS) * density))
         const lasting = Math.max(1, 1 / context.scale)
         return queue(count, GAP / density, () => once(() => {
-            const from = { x: width * random() * 0.8, y: height * (0.03 + random() * 0.4) }
+            const from = { x: x + width * random() * 0.8, y: y + height * (0.03 + random() * 0.4) }
             shootStar(context, from, lasting)
         }))
     },
@@ -30,5 +30,5 @@ const SCENE: Scene = {
 
 /** A volley of shooting stars crosses the sky. */
 export const METEOR_SHOWER = sceneEffect({
-    id: "meteor-shower", category: "surprise", outdoors: true, weight: 1, spacing: 40, scene: SCENE,
+    id: "meteor-shower", category: "surprise", without: ["FIRE"], outdoors: true, weight: 1, spacing: 40, scene: SCENE,
 })

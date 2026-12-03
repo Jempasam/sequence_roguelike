@@ -29,7 +29,7 @@ export class MagicianHalt extends CardGiftHalt {
                 clothes: rgba(0.6, 0.3, 1),
                 hatColor: rgba(0.2, 0.15, 0.4),
                 cues: { done: "spin" },
-                item: "magicianWand"
+                item: "magicianWand",
             },
         )
         this.#boosters = distinct(run.rng, LOOT_BOOSTERS, INVENTED_COUNTS)

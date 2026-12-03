@@ -1,0 +1,35 @@
+
+=== search 2026-12-01T17:05:59.343Z
+génération 15 : 368 combats par candidat, moyenne 0.523, meilleur 0.554, population 0.521, 0 abandon(s), 377 s
+génération 16 : 388 combats par candidat, moyenne 0.511, meilleur 0.551, population 0.509, 0 abandon(s), 387 s
+génération 17 : 408 combats par candidat, moyenne 0.548, meilleur 0.590, population 0.545, 0 abandon(s), 456 s
+génération 18 : 432 combats par candidat, moyenne 0.566, meilleur 0.576, population 0.538, 0 abandon(s), 457 s
+18 générations, 92.9 min de recherche
+poids : départ -> moyenne
+  idleTurn : 0.00 -> -0.03
+  endThreatGap : 0.00 -> 0.08
+  endFlank : 0.00 -> 0.04
+  endCornered : 0.00 -> -0.18
+  lostStride : 0.00 -> 0.10
+  endAllyGap : 0.00 -> 0.17
+  endCrowd : 0.00 -> -0.01
+  endReadiness : 0.00 -> -0.21
+  foesHit : 0.00 -> 0.04
+
+
+
+=== report 2026-12-01T18:38:54.575Z
+18 générations, 1 recherche(s) lue(s)
+poids : départ -> moyenne ± dispersion
+  idleTurn : 0.00 -> -0.03 ±0.08 (RETIRER)
+  endThreatGap : 0.00 -> 0.08 ±0.05 (garder)
+  endFlank : 0.00 -> 0.04 ±0.13 (RETIRER)
+  endCornered : 0.00 -> -0.18 ±0.07 (garder)
+  lostStride : 0.00 -> 0.10 ±0.10 (garder)
+  endAllyGap : 0.00 -> 0.17 ±0.15 (garder)
+  endCrowd : 0.00 -> -0.01 ±0.14 (RETIRER)
+  endReadiness : 0.00 -> -0.21 ±0.12 (garder)
+  foesHit : 0.00 -> 0.04 ±0.06 (RETIRER)
+à mettre à 0 : idleTurn, endFlank, endCrowd, foesHit
+
+

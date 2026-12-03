@@ -17,6 +17,10 @@ import type { Place } from "@game/core-src/games/mecard/sim/run/Journey"
 import type { PlaceType } from "@game/core-src/games/mecard/sim/run/PlaceType"
 import type { Run } from "@game/core-src/games/mecard/sim/run/Run"
 import type { Observable } from "@game/core-src/lifetime/Observable"
+import { seededRandom } from "@game/core-src/engine/particles/random"
+import { Ambient } from "@game/core/mecard/ambient-system"
+import type { AmbientEffect } from "@game/core/mecard/ambient-effect"
+import { AMBIENT_EFFECTS } from "@game/core-src/games/mecard/ui/travel/ambient/pools"
 import { RunSoundLink } from "@game/core/mecard/run-sound-link"
 import { Forwarded } from "@game/core/mecard/forwarded"
 import {
@@ -74,7 +78,7 @@ function playAtOnce(run: Run, forwarded: Forwarded): void {
 
 /** A link on a run, and what it plays. */
 function linkOf(
-    run: Run, voices?: Rng, timer: TimerPort = new ManualTimer(),
+    run: Run, voices?: Rng, timer: TimerPort = new ManualTimer(), ambient: Ambient|null = null,
 ): { link: RunSoundLink, audio: FakeAudio, reports: string[], forwarded: Forwarded } {
     const audio = new FakeAudio()
     const reports: string[] = []
@@ -82,7 +86,20 @@ function linkOf(
     const player = new SoundPlayer(new SoundSettings(), audio, assets, text => reports.push(text), timer)
     const forwarded = new Forwarded(error => reports.push(String(error)))
     playAtOnce(run, forwarded)
-    return { link: new RunSoundLink(run, player, forwarded, voices), audio, reports, forwarded }
+    return { link: new RunSoundLink(run, player, forwarded, voices, ambient), audio, reports, forwarded }
+}
+
+/** A link on a run, with the ambient it hears. */
+function ambientLinkOf(): ReturnType<typeof linkOf> & { ambient: Ambient } {
+    const ambient = new Ambient(seededRandom(1), error => { throw error })
+    return { ...linkOf(startedRun(1), undefined, undefined, ambient), ambient }
+}
+
+/** The ambient effect of an id. */
+function effectOf(id: string): AmbientEffect {
+    const effect = AMBIENT_EFFECTS.find(each => each.id === id)
+    if(!effect) throw new Error(`No ambient effect named ${id}.`)
+    return effect
 }
 
 /** Let the loads and decodes the player started settle. */
@@ -307,6 +324,122 @@ describe("RunSoundLink, the voices of the units", () => {
         expect(heardAll(audio).slice(-2)).toEqual([
             "death.ogg", voiceOf(unit.sprite).path.replace("mecard/sounds/", ""),
         ])
+    })
+})
+
+describe("RunSoundLink, the ambient effects", () => {
+    test("an ambient effect with a sound at its start → heard once, as it starts", async() => {
+        const { audio, ambient } = ambientLinkOf()
+        ambient.started.notify(effectOf("lightning"))
+        await settle()
+        expect(heardAll(audio)).toEqual(["ambient_sounds/lightning.ogg"])
+        expect(audio.played[0].loop).toBe(false)
+    })
+
+    test("an ambient effect with a loop → it loops from the start, until the effect ends", async() => {
+        const { audio, ambient } = ambientLinkOf()
+        ambient.started.notify(effectOf("rain"))
+        await settle()
+        expect(heardAll(audio)).toEqual(["ambient_sounds/rain-loop.ogg"])
+        expect(audio.played[0].loop).toBe(true)
+        expect(audio.played[0].stopped).toBe(false)
+        ambient.ended.notify(effectOf("rain"))
+        await settle()
+        expect(audio.played[0].stopped).toBe(true)
+    })
+
+    test("an ambient effect ends → its loop stops and its end is heard", async() => {
+        const { audio, ambient } = ambientLinkOf()
+        ambient.started.notify(effectOf("cave-tremor"))
+        await settle()
+        expect(heardAll(audio)).toEqual(["ambient_sounds/cave-tremor.ogg", "ambient_sounds/cave-tremor-loop.ogg"])
+        ambient.ended.notify(effectOf("cave-tremor"))
+        await settle()
+        expect(audio.played.map(played => played.stopped)).toEqual([false, true, false])
+        expect(heardAll(audio).at(-1)).toBe("ambient_sounds/cave-tremor-out.ogg")
+        expect(audio.played.at(-1)!.loop).toBe(false)
+    })
+
+    test("an ambient effect that stacks, twice at once → one loop stops for each end, the oldest first", async() => {
+        const { audio, ambient } = ambientLinkOf()
+        ambient.started.notify(effectOf("rain"))
+        ambient.started.notify(effectOf("rain"))
+        await settle()
+        expect(audio.played.map(played => played.stopped)).toEqual([false, false])
+        ambient.ended.notify(effectOf("rain"))
+        expect(audio.played.map(played => played.stopped)).toEqual([true, false])
+        ambient.ended.notify(effectOf("rain"))
+        expect(audio.played.map(played => played.stopped)).toEqual([true, true])
+    })
+
+    test("an ambient effect with no sound of its own → the sounds of the way it goes", async() => {
+        const { audio, ambient } = ambientLinkOf()
+        ambient.started.notify(effectOf("leave-witch"))
+        await settle()
+        expect(heardAll(audio)).toEqual(["ambient_sounds/fallback-leave.ogg", "ambient_sounds/fallback-leave-loop.ogg"])
+        ambient.ended.notify(effectOf("leave-witch"))
+        expect(audio.played.map(played => played.stopped)).toEqual([false, true])
+    })
+
+    test("an ambient effect of a group → the sounds of a group, its loop stopped as it ends", async() => {
+        const { audio, ambient } = ambientLinkOf()
+        ambient.started.notify(effectOf("tavern-party-in"))
+        await settle()
+        expect(heardAll(audio)).toEqual(["ambient_sounds/fallback-group-enter-loop.ogg"])
+        ambient.ended.notify(effectOf("tavern-party-in"))
+        await settle()
+        expect(audio.played[0].stopped).toBe(true)
+        expect(heardAll(audio).at(-1)).toBe("ambient_sounds/fallback-group-enter-out.ogg")
+    })
+
+    test("an ambient effect that arrives, with an end → the end of the way it goes", async() => {
+        const { audio, ambient } = ambientLinkOf()
+        ambient.started.notify(effectOf("enter-witch"))
+        await settle()
+        ambient.ended.notify(effectOf("enter-witch"))
+        await settle()
+        expect(heardAll(audio)).toEqual([
+            "ambient_sounds/fallback-enter-loop.ogg", "ambient_sounds/fallback-enter-out.ogg",
+        ])
+    })
+
+    test("an ambient effect of the backdrop → nothing is played, neither as it starts nor as it ends", async() => {
+        const { audio, ambient } = ambientLinkOf()
+        ambient.started.notify(effectOf("fog"))
+        ambient.ended.notify(effectOf("fog"))
+        await settle()
+        expect(audio.played).toEqual([])
+    })
+
+    test("no ambient given → no ambient sound", async() => {
+        const ambient = new Ambient(seededRandom(1), error => { throw error })
+        const { audio } = linkOf(startedRun(1))
+        ambient.started.notify(effectOf("rain"))
+        await settle()
+        expect(audio.played).toEqual([])
+    })
+
+    test("disposed → the loops stop, and the effects that start are no longer heard", async() => {
+        const { link, audio, ambient } = ambientLinkOf()
+        ambient.started.notify(effectOf("rain"))
+        await settle()
+        link.dispose()
+        expect(audio.played[0].stopped).toBe(true)
+        ambient.started.notify(effectOf("lightning"))
+        ambient.ended.notify(effectOf("rain"))
+        await settle()
+        expect(audio.played).toHaveLength(1)
+    })
+
+    test("the run changes → the effects that start are still heard, and the loops go on", async() => {
+        const { link, audio, ambient } = ambientLinkOf()
+        ambient.started.notify(effectOf("rain"))
+        await settle()
+        link.engine = startedRun(2)
+        expect(audio.played[0].stopped).toBe(false)
+        ambient.started.notify(effectOf("lightning"))
+        await settle()
+        expect(heardAll(audio)).toEqual(["ambient_sounds/rain-loop.ogg", "ambient_sounds/lightning.ogg"])
     })
 })
 

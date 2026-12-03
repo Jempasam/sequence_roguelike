@@ -48,7 +48,7 @@ export class MasterMagicianHalt extends CardGiftHalt {
                 clothes: MASTER_COLOR,
                 hatColor: MASTER_COLOR,
                 cues: { done: "spin" },
-                item: "magicianWand"
+                item: "magicianWand",
             },
         )
         const boosters = [...LOOT_BOOSTERS]

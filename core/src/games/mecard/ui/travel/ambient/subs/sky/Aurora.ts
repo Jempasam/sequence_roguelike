@@ -3,7 +3,6 @@ import { follow } from "../../../../../../../engine/particles"
 import { visual } from "../../../../../sim/base/Visual"
 import type { Scene } from "../../scene/Scene"
 import { sceneEffect } from "../../scene/sceneEffect"
-import { AURORA_FLOORS } from "../../themes"
 
 /** A column of light, brighter toward its foot. */
 const RAY = visual("ambient/ray")
@@ -42,7 +41,7 @@ const SCENE: Scene = {
         const sprite = context.sprite(RAY)
         if(!sprite) return null
         const { additive, random } = context
-        const { width, height } = context.size()
+        const { x: left, y: top, width, height } = context.bounds()
         const size = Math.min(WIDTH, height * HEIGHT_SHARE * sprite.width / sprite.height)
         const columns = VEILS.flatMap(veil => {
             const count = Math.min(MAX_COLUMNS, Math.ceil(width / (size * veil.spacing)) + 1)
@@ -55,8 +54,8 @@ const SCENE: Scene = {
                     system: additive, sprite, size, color: veil.colors[random() < 0.7 ? 0 : 1],
                     opacity: veil.opacity * (0.4 + random() * 0.6), duration: DURATION,
                     path: (_progress, age) => ({
-                        x: x + Math.sin(age * 0.8 + turn * 2) * size * 0.4,
-                        y: height * veil.y + Math.sin(age * 1.3 + turn) * height * 0.05,
+                        x: left + x + Math.sin(age * 0.8 + turn * 2) * size * 0.4,
+                        y: top + height * veil.y + Math.sin(age * 1.3 + turn) * height * 0.05,
                     }),
                 })
             })
@@ -67,6 +66,6 @@ const SCENE: Scene = {
 
 /** Northern lights ripple at the top of the sky. */
 export const AURORA = sceneEffect({
-    id: "aurora", category: "weather", floors: AURORA_FLOORS, outdoors: true, weight: 1, spacing: 40,
+    id: "aurora", category: "weather", needs: ["COLD", "SEA"], outdoors: true, weight: 1, spacing: 40,
     scene: SCENE,
 })

@@ -23,8 +23,9 @@ export function reflected(
         return new Vector2(flipX ? -direction.x : direction.x, flipY ? -direction.y : direction.y)
     }
     const probe = { position: at, direction }
-    const pillar = battle.bodies.find(each => !each.touchable && each.hitbox.gap(each, new Disk(reach), probe) <= 0)
-    return pillar ? mirrored(direction, pillar.hitbox.normal(pillar, at)) : null
+    const scenery = [...battle.arena.walls, ...battle.bodies.filter(each => !each.touchable)]
+    const stopper = scenery.find(each => each.hitbox.gap(each, new Disk(reach), probe) <= 0)
+    return stopper ? mirrored(direction, stopper.hitbox.normal(stopper, at)) : null
 }
 
 /** A direction mirrored along a normal, none without a normal. */

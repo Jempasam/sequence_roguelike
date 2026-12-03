@@ -33,7 +33,7 @@ function behind(battle: Battle, unit: Unit, pose: Pose): { at: Vector2, facing: 
 
 function stepping(): Action {
     return {
-        use: function ({ battle, unit }){
+        use: function({ battle, unit }){
             const spot = behind(battle, unit, unit)
             if(!spot){
                 battle.events.push({ type: "skipped", unit, reason: "personne en vue" })

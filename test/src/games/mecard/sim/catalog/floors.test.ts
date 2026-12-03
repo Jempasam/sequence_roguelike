@@ -3,6 +3,7 @@ import { Rng } from "@game/core-src/games/mecard/sim/base/Rng"
 import { exitsOf, FIRST_FLOOR, FLOOR_LINKS, ALL_FLOORS } from "@game/core-src/games/mecard/sim/catalog/floors"
 import { BOSS_MONSTERS } from "@game/core-src/games/mecard/sim/catalog/monsters"
 import { BATTLE, BOSS } from "@game/core-src/games/mecard/sim/fight/fights"
+import { sketchStage } from "@game/core-src/games/mecard/sim/fight/sketchStage"
 import { LAYERS } from "@game/core-src/games/mecard/sim/floor/subs/AbstractFloor"
 import { CaveFloor } from "@game/core-src/games/mecard/sim/floor/subs/CaveFloor"
 import { FORGE_HALT } from "@game/core-src/games/mecard/sim/halt/subs/deck/ForgeHalt"
@@ -41,12 +42,10 @@ function mapOf(floor: Floor, seed = 1): Journey {
 /** The monsters the fight of a place puts in the arena, on a floor. */
 function monstersOf(place: Place, floor: Floor): Monster[] {
     const monsters: Monster[] = []
-    place.fight!.populate({
+    place.fight!.populate(sketchStage({
         rng: new Rng(1), level: floor.level, layer: place.layer,
         add: monster => { monsters.push(monster) },
-        addKit: () => {},
-        addHero: () => {},
-    })
+    }))
     return monsters
 }
 

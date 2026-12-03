@@ -30,7 +30,7 @@ export class ScavengerNose extends AbstractItem {
     public init({ battle, unit, hold }: PlugContext): void {
         hold(battle.roundEnded.add(() => {
             if(!unit.alive) return
-            const smelled = battle.enemiesOf(unit).some(enemy => {
+            const smelled = battle.opponentsOf(unit).some(enemy => {
                 return enemy.feverish && enemy.position.distance(unit.position) <= SCENT_RANGE
             })
             if(smelled) battle.applyStatus(unit, LUCIDITY, SCENT_LEVELS)

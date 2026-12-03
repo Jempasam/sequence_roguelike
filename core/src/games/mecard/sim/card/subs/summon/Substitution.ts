@@ -41,7 +41,7 @@ export class SubstitutionCard extends ActionCard {
 
     static #substituting(length: number, halves: number): Action {
         return {
-            use: function (ctx){
+            use: function(ctx){
                 const { battle, unit } = ctx
                 const from = unit.position
                 const distance = length * unit.stats.move.value

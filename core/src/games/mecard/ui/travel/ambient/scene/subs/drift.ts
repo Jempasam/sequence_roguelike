@@ -153,13 +153,13 @@ export function drift(spec: DriftSpec): Scene {
             const point = spot.open(context)
             if(!point) return null
             const { random } = context
-            const { width } = context.size()
             const flipped = spec.reversed === true || spec.mirrored === true && random() < 0.5
             const rates = layers.map(() => new Rate())
             return timed(duration, (dt, age) => {
                 const swelling = Math.min(1, age / swell, (duration - age) / swell)
                 const strength = swell > 0 ? Math.max(0, swelling) : 1
                 const { scale } = context
+                const { x, width } = context.bounds()
                 const density = densityAt(scale, spot.dimensions)
                 // What comes from an edge goes across the space: seen from far, it lives longer to get there.
                 const lasting = spot.dimensions === 1 ? Math.max(1, 1 / scale) : 1
@@ -171,7 +171,7 @@ export function drift(spec: DriftSpec): Scene {
                         burst(system, random, born.x, born.y, 1, particle => {
                             dress(particle, random, layer, pictures[index] ?? null, width * scale, lasting)
                             if(flipped){
-                                particle.x = width - particle.x
+                                particle.x = 2 * x + width - particle.x
                                 particle.vx = -particle.vx
                                 particle.ax = -particle.ax
                             }

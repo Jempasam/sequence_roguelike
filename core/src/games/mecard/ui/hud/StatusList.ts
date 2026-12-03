@@ -4,19 +4,18 @@ import type { BattleScene, ShownStatus } from "../battle/BattleScene"
 import type { UnitSprites } from "../look/UnitSprites"
 
 import type { Process } from "../../sim/process/Process"
+import { GAP, MARGIN } from "./BattleGrid"
+import type { UiRect } from "./BattleGrid"
 import { Detail } from "./Detail"
 import { StatusProcessList } from "./StatusProcessList"
 import { viewDetails } from "./viewDetails"
-
-/** The space between the list and the edges of the arena, in virtual pixels. */
-const MARGIN = 3
 
 /** How many times larger than the icons over the units its icons are. */
 const LIST_SCALE = 2
 
 /**
- * The statuses of a unit, one under the other over the bottom left corner of the arena, each telling
- * when the pointer comes over it or leaves.
+ * The statuses of a unit, one under the other beside the picture of the unit selected, each telling when
+ * the pointer comes over it or leaves.
  */
 export class StatusList {
 
@@ -57,14 +56,21 @@ export class StatusList {
         return Detail.all(...viewDetails(list))
     }
 
-    /** Lay it over the bottom left corner of a room of the arena, in virtual pixels. */
-    public place(room: { readonly left: number, readonly bottom: number }): void {
+    /**
+     * Lay it right of the zone of the picture, level with its top, at the left edge when that zone is empty.
+     * A list long enough to go down over the panel under the picture lies right of that panel instead.
+     *
+     * @param picture - The zone of the picture of the unit selected, in virtual pixels.
+     * @param under - The zone of the panel under it.
+     */
+    public place(picture: UiRect, under: UiRect): void {
         const list = this.#list
         if(!list) return
         const { preferredHeight } = list.measure(Infinity)
-        this.layer.content.setSlot(list, {
-            offsetX: Math.round(room.left + MARGIN), offsetY: Math.round(room.bottom - preferredHeight - MARGIN),
-        })
+        const top = MARGIN
+        let left = picture.right > picture.left ? picture.right + GAP : MARGIN
+        if(top + preferredHeight > under.top) left = Math.max(left, under.right + GAP)
+        this.layer.content.setSlot(list, { offsetX: Math.round(left), offsetY: top })
     }
 
 

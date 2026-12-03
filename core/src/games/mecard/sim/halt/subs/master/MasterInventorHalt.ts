@@ -24,7 +24,7 @@ export class MasterInventorHalt extends CardGiftHalt {
                 mask: MASTER_MASK,
                 clothes: MASTER_COLOR,
                 hatColor: MASTER_COLOR,
-                item: "wrench"
+                item: "wrench",
             },
         )
         this.#fusions = Array.from({ length: INVENTED_COUNTS }, () => {

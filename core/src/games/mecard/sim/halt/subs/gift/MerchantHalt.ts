@@ -26,7 +26,7 @@ export class MerchantHalt extends AbstractHalt {
             ["J'ai trois ", ITEM.as("objets"), " pour toi. Prends-en un !"],
             sceneLook(33, 23, 20, "merchant"),
             {
-                hat: "featherToque"
+                hat: "featherToque",
             },
         )
         this.#items = merchantItems(run.rng)

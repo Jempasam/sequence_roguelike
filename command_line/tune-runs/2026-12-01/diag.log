@@ -1,0 +1,14 @@
+tour 1 : 6 finalistes
+  Castor+A1x3 : note 0.599, vraies victoires monstres 22.8 %, duel 56.0 %, équipe contre monstres 49.8 %, duel d'équipe 59.6 %, 2000 combats
+  Castor+A1 : note 0.590, vraies victoires monstres 22.4 %, duel 54.2 %, équipe contre monstres 51.0 %, duel d'équipe 58.0 %, 2000 combats
+  Castor : note 0.587, vraies victoires monstres 23.4 %, duel 53.4 %, équipe contre monstres 49.8 %, duel d'équipe 57.0 %, 2000 combats
+  Castor+A2 : note 0.574, vraies victoires monstres 21.4 %, duel 53.0 %, équipe contre monstres 48.6 %, duel d'équipe 55.0 %, 2000 combats
+  Castor+A2x3 : note 0.573, vraies victoires monstres 22.4 %, duel 52.4 %, équipe contre monstres 46.8 %, duel d'équipe 56.4 %, 2000 combats
+  défauts : note 0.533, vraies victoires monstres 21.2 %, duel 46.8 %, équipe contre monstres 45.6 %, duel d'équipe 49.8 %, 2000 combats
+tour 2 : Castor, Castor+A1, Castor+A1x3, défauts
+  Castor+A1 : note 0.593, vraies victoires monstres 22.0 %, duel 56.0 %, équipe contre monstres 50.7 %, duel d'équipe 56.6 %, 4000 combats
+  Castor : note 0.589, vraies victoires monstres 21.9 %, duel 55.5 %, équipe contre monstres 49.0 %, duel d'équipe 57.0 %, 4000 combats
+  Castor+A1x3 : note 0.586, vraies victoires monstres 22.1 %, duel 53.8 %, équipe contre monstres 49.2 %, duel d'équipe 58.7 %, 4000 combats
+  défauts : note 0.525, vraies victoires monstres 21.1 %, duel 46.1 %, équipe contre monstres 44.5 %, duel d'équipe 49.0 %, 4000 combats
+champion : Castor+A1, à valider contre Castor
+--ai "funnel(nbChainIsValid:30;nbChainCanBeGood:10;nbChainSeemsGood:1;nbChainIsGood:1;positions:start;weights.heal:1.017;weights.shield:1.123;weights.summon:2.596;weights.status:0.522;weights.move:0.095;weights.reachClosed:1.062;weights.reachOpened:-0.775;weights.allyDamage:-1.048;weights.allyHeal:1.048;weights.allyShield:1.789;weights.allyStatus:0.109;weights.foeStatus:0.044;weights.endDistance:0.025;weights.cardSpent:-0.237;weights.usableUsed:0.077;weights.foeKill:1.938;weights.allyKill:-3.144;weights.wastedBlow:-0.336;weights.earlyDamage:0.952;weights.minionDamage:0.314;weights.endFacing:0.500;weights.summonPlaced:-0.185;weights.incomingDamage:-1.190;weights.guardedDamage:0.063;weights.retaliationDamage:1.048;weights.retaliationStatus:0.105;weights.silencedDamage:-0.079;weights.tickDamage:0.619;weights.wallSlam:1.048;weights.roughCardSpent:-1.858;weights.roughUsableUsed:0.004;weights.roughInReach:0.188;weights.roughOutOfReach:-0.092;weights.roughDamage:-0.074;weights.roughKill:0.027;weights.roughEarlyDamage:-0.012;weights.roughDecisiveKill:0.114;weights.roughMulti:0.047;weights.roughWastedUsable:-0.076;weights.roughFreeUsed:0.086;weights.roughUnusedSlots:-0.093;weights.roughRetreat:-0.014;weights.endCrowd:-0.068;weights.endFlank:0.048;weights.endAllyGap:0.159;weights.endCornered:-0.105;weights.endReadiness:-0.112;weights.endThreatGap:0.116;weights.foesHit:-0.042;weights.lostStride:-0.021;weights.idleTurn:0.038)"

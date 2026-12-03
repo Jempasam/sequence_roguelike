@@ -48,7 +48,7 @@ export class AntiquarianHalt extends DeckHalt {
             {
                 hat: "velvetToque",
                 clothes: rgba(0.7, 0.6, 0.5),
-                hatColor: rgba(0.45, 0.2, 0.5)
+                hatColor: rgba(0.45, 0.2, 0.5),
             },
         )
     }

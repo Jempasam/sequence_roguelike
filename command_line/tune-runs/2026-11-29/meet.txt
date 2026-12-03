@@ -1,0 +1,4 @@
+  mélange : note 0.503, vraies victoires monstres 20.2 %, duel 49.2 %, 1000 combats
+  Renard : note 0.494, vraies victoires monstres 20.2 %, duel 48.4 %, 1000 combats
+  Hérisson : note 0.474, vraies victoires monstres 19.2 %, duel 43.8 %, 1000 combats
+  Hibou : note 0.453, vraies victoires monstres 18.8 %, duel 42.6 %, 1000 combats

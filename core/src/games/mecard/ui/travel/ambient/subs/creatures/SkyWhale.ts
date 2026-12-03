@@ -7,7 +7,6 @@ import { castShadow } from "../../scene/castShadow"
 import type { Scene } from "../../scene/Scene"
 import { sceneEffect } from "../../scene/sceneEffect"
 import { wayAcross } from "../../scene/Way"
-import { WHALE_FLOORS } from "../../themes"
 
 /** The picture of the whale. */
 const WHALE = visual("ambient/whale")
@@ -26,11 +25,11 @@ const SCENE: Scene = {
         const sprite = context.sprite(WHALE)
         if(!sprite) return null
         const { alpha, additive, random } = context
-        const { width, height } = context.size()
+        const { x: left, y: top, width, height } = context.bounds()
         const size = Math.min(SIZE, width * SHARE)
         const length = width + size
-        const y = height * (0.18 + random() * 0.15)
-        const way = wayAcross(random, 0, width)
+        const y = top + height * (0.18 + random() * 0.15)
+        const way = wayAcross(random, left, width)
         const drops = new Rate()
         const whale: Follower = {
             system: alpha, sprite, size, mirrored: way.reversed, opacity: 0.6, duration: length / SPEED,
@@ -53,6 +52,6 @@ const SCENE: Scene = {
 
 /** A whale flies by, far above, its shadow far below. */
 export const SKY_WHALE = sceneEffect({
-    id: "sky-whale", category: "surprise", floors: WHALE_FLOORS, outdoors: true, weight: 0.25, spacing: 180,
+    id: "sky-whale", category: "surprise", needs: ["SEA", "ICE", "WATER"], outdoors: true, weight: 0.25, spacing: 180,
     scene: SCENE,
 })

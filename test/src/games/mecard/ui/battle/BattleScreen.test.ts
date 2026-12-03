@@ -1,11 +1,15 @@
 import { describe, expect, test } from "vitest"
 import { CardChain } from "@game/core-src/games/mecard/sim/card/CardChain"
 import type { Battle } from "@game/core-src/games/mecard/sim/battle/Battle"
+import { fightTypeById } from "@game/core-src/games/mecard/sim/catalog/fightTypes"
 import type { Unit } from "@game/core-src/games/mecard/sim/battle/Unit"
 import { ALL_BATTLE_LOCKS, BattleScreen, NO_BATTLE_LOCKS } from "@game/core/mecard/battle-screen"
 import type { BattleLocks, BattleScreenOptions } from "@game/core/mecard/battle-screen"
 import { DEFAULT_LOOK } from "@game/core/mecard/sprite-look"
 import type { Painter } from "@game/core-src/engine/gpu/Painter"
+import { BUBBLE } from "@game/core-src/games/mecard/sim/status/subs/BubbleStatuses"
+import { sideWidth } from "@game/core-src/games/mecard/ui/hud/BattleGrid"
+import { StatusProcessList } from "@game/core-src/games/mecard/ui/hud/StatusProcessList"
 
 import { uiSetup } from "../../../../fixtures/uiFixtures"
 import { settled } from "./replay"
@@ -23,12 +27,17 @@ const NO_SPRITES = {
     whenLoaded: () => {},
 } as unknown as BattleScreenOptions["sprites"]
 
+/** The GPU of the textures the screen makes for itself, as the veil of the fog. */
+const WORLD_GPU = uiSetup().gpu
+
 /** A world nothing is looked at in. */
-const NO_WORLD = new Proxy({}, { get: () => () => {} }) as unknown as Painter
+const NO_WORLD = new Proxy({}, {
+    get: (_, name) => name === "gpu" ? WORLD_GPU : () => {},
+}) as unknown as Painter
 
 /** A screen on the first fight of a run, its battles over told. */
-function shown(locks: BattleLocks = NO_BATTLE_LOCKS) {
-    const setup = uiSetup({}, 620, 348)
+function shown(locks: BattleLocks = NO_BATTLE_LOCKS, width = 620, height = 348) {
+    const setup = uiSetup({}, width, height)
     const battle = startedRun(3).newBattle()
     const over: Battle[] = []
     let readies = 0
@@ -54,6 +63,14 @@ async function played({ screen }: { screen: BattleScreen }): Promise<void> {
     }
 }
 
+/** Let the screen lay its arena out, then fit it. */
+function laidOut({ setup, screen }: ReturnType<typeof shown>): void {
+    for(let frame = 0; frame < 2; frame++){
+        screen.frame(setup.frame(), NO_WORLD, 1 / 60)
+        setup.ui.render()
+    }
+}
+
 /** The units of the players in a battle. */
 function playersOf(battle: Battle): Unit[] {
     return battle.initiative.filter(unit => unit.controller === "player")
@@ -62,14 +79,6 @@ function playersOf(battle: Battle): Unit[] {
 // --- Tests ---
 
 describe("what a battle screen tells it shows", () => {
-
-    /** Let the screen lay its arena out, then fit it. */
-    function laidOut({ setup, screen }: ReturnType<typeof shown>): void {
-        for(let frame = 0; frame < 2; frame++){
-            screen.frame(setup.frame(), NO_WORLD, 1 / 60)
-            setup.ui.render()
-        }
-    }
 
     test("not laid out yet → the battle, but no settled arena", () => {
         const { battle, screen } = shown()
@@ -97,6 +106,57 @@ describe("what a battle screen tells it shows", () => {
         }
     })
 
+    test("a plain arena on an interface of 480 by 270 → 24 pixels a meter", async() => {
+        const game = shown(NO_BATTLE_LOCKS, 480, 270)
+        await played(game)
+        laidOut(game)
+        expect(game.screen.meter).toBe(24)
+    })
+
+    test("a click under the steps of the round → the round is launched", async() => {
+        const game = shown(NO_BATTLE_LOCKS, 480, 270)
+        await played(game)
+        const { battle, screen, setup } = game
+        // Past the while its button stays disabled after it changed.
+        screen.frame(setup.frame(), NO_WORLD, 2)
+        setup.ui.render()
+        const spot = { x: 240, y: 27 }
+        setup.port.send({ type: "pointer-move", ...spot })
+        setup.port.send({ type: "pointer-down", button: 0, ...spot }, { type: "pointer-up", button: 0, ...spot })
+        laidOut(game)
+        expect(battle.phase).not.toBe("preparation")
+    })
+
+    test("the unit selected bearing a status → listed on the view, between the columns of panels", async() => {
+        const game = shown(NO_BATTLE_LOCKS, 480, 270)
+        await played(game)
+        const { battle, screen, setup } = game
+        battle.applyStatus(screen.active!, BUBBLE, 1)
+        screen.scene.resync(battle)
+        screen.refresh()
+        laidOut(game)
+        const listed = setup.ui.layer("battle-controls").content.children
+        const list = listed.find(child => child instanceof StatusProcessList)!
+        expect(list.bounds.x).toBeGreaterThan(sideWidth(480))
+        expect(list.bounds.y + list.bounds.height).toBeLessThan(270)
+    })
+
+    test("a click on a panel → it never reaches the arena", async() => {
+        const game = shown()
+        await played(game)
+        laidOut(game)
+        const { screen, setup } = game
+        const before = screen.terrain!
+        const from = { x: 12, y: 60 }
+        const there = { x: 200, y: 60 }
+        setup.port.send(
+            { type: "pointer-down", button: 0, ...from }, { type: "pointer-move", ...there },
+            { type: "pointer-up", button: 0, ...there },
+        )
+        laidOut(game)
+        expect(screen.terrain).toEqual(before)
+    })
+
     test("the screen hidden → no battle", async() => {
         const game = shown()
         await played(game)
@@ -104,6 +164,76 @@ describe("what a battle screen tells it shows", () => {
         game.screen.visible = false
         expect(game.screen.shownBattle).toBeNull()
         expect(game.screen.arenaSettled).toBe(false)
+    })
+})
+
+describe("a battle screen on an arena larger than the plain square", () => {
+
+    /**
+     * The screen of a first battle given the gallery of the mine, with no fog, zoomed one level closer
+     * than it is shown at, so its two ends do not show together: a hero at its south end, a monster at its
+     * north one.
+     */
+    async function onGallery() {
+        const game = shown()
+        await played(game)
+        const gallery = fightTypeById("la-galerie-profonde")
+        const { battle } = gallery.create(startedRun(3), { layer: 3, across: 0.5 })
+        battle.fog = false
+        game.screen.engine = battle
+        await played(game)
+        const { setup, screen } = game
+        /** Draw frames enough for the view to reach what it goes after. */
+        const frames = (): void => {
+            for(let frame = 0; frame < 40; frame++){
+                screen.frame(setup.frame(), NO_WORLD, 1 / 20)
+                setup.ui.render()
+            }
+        }
+        frames()
+        const first = screen.meter
+        const terrain = screen.terrain!
+        // Between the columns of panels, which take the pointer where they lie.
+        const spot = { x: setup.ui.width / 2, y: terrain.y + terrain.height / 2 }
+        setup.port.send({ type: "pointer-move", ...spot }, { type: "wheel", dx: 0, dy: -2 })
+        frames()
+        const hero = battle.units.find(unit => unit.controller === "player")!
+        const monster = battle.units.find(unit => unit.team !== hero.team && unit.targetable)!
+        const shows = (unit: Unit): boolean => screen.anchors.unitPosition(unit) !== null
+        return { ...game, battle, frames, first, spot, hero, monster, shows }
+    }
+
+    test("another battle given → its whole arena is laid out, at a whole scale of the sprites", async() => {
+        const { screen, first } = await onGallery()
+        expect(first % 12).toBe(0)
+        expect(screen.terrain!.height).toBeGreaterThan(9 * 12)
+    })
+
+    test("a unit selected out of the view → the view goes to it", async() => {
+        const { screen, frames, hero, monster, shows } = await onGallery()
+        screen.active = monster
+        frames()
+        expect(shows(monster)).toBe(true)
+        expect(shows(hero)).toBe(false)
+        screen.active = hero
+        frames()
+        expect(shows(hero)).toBe(true)
+    })
+
+    test("the view dragged away → it stays there, until another unit is selected", async() => {
+        const { setup, screen, frames, spot, hero, monster, shows } = await onGallery()
+        screen.active = hero
+        frames()
+        const there = { x: spot.x, y: spot.y + 600 }
+        setup.port.send(
+            { type: "pointer-down", button: 0, ...spot }, { type: "pointer-move", ...there },
+            { type: "pointer-up", button: 0, ...there },
+        )
+        frames()
+        expect(shows(hero)).toBe(false)
+        screen.active = monster
+        frames()
+        expect(shows(monster)).toBe(true)
     })
 })
 
@@ -148,6 +278,18 @@ describe("BattleScreen", () => {
         await played(game)
         expect(battle.round).toBe(2)
         expect(screen.mode).toBe("planning")
+    })
+
+    test("the round launched → the steps shown go from the choice to the next one", async() => {
+        const game = shown()
+        await played(game)
+        const { screen } = game
+        expect(screen.scene.step).toBe("choice")
+        screen.launch()
+        await settled()
+        expect(["preparation", "usables", "combat"]).toContain(screen.scene.step)
+        await played(game)
+        expect(screen.scene.step).toBe("choice")
     })
 
     test("ready → the chains committed, nothing launched, every control given up", async() => {

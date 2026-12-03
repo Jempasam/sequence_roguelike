@@ -5,6 +5,8 @@ Une mécanique est une règle de combat partagée par les cartes : une façon de
 
 `relocation/` est le socle commun des déplacements : tout changement de pose est raconté par son signal précis (`WALKED`, `SHOVED`...), puis par `RELOCATED`.
 
+La visibilité se partage en deux : `battle/sight/` dit qui voit qui (le combat, la sauvegarde, les IA et l'écran le lisent) et `mecanic/visibility/` cache, surveille la vue et notifie. `Battle` ne connaît que le premier. Une unité voit jusqu'à sa portée (`sightRange`) et dans son angle (`sightAngle`), la vue est partagée par équipe, et les corps opaques font de l'ombre tant que le combat a du brouillard (`battle.fog`, actif par défaut). Ce qui n'est pas vu n'est jamais choisi comme cible, mais les zones et les tirs en ligne le touchent toujours. Dans la vue d'une IA, une unité non vue est envoyée hors de l'arène : on ne sait pas où elle est.
+
 # Exemple : Mécaniques en jeu
 - Avancer : l'unité fait un pas après l'autre, jusqu'à ce que quelque chose la bloque, et signale la butée.
 - Poussée violente : la poussée continue, ce qu'elle jette sur une unité blesse les deux et pousse l'autre à son tour.
@@ -20,6 +22,7 @@ Une mécanique est une règle de combat partagée par les cartes : une façon de
 - `SWAPPING` : "échange de place" : deux unités prennent la place l'une de l'autre.
 - `TELEPORT` : "téléportation" : apparaître en un point, ou tout à côté.
 - `INVOCATION` : "invoquer" : amener une unité dans l'arène devant celle qui l'appelle.
+- `HIDDEN` : "caché" : non vu des autres équipes, rien ne le vise.
 
 # Classes associées : code des mécaniques
 - `Trip`, `travel`, `move` ([core/src/games/mecard/sim/battle/mecanic/walk/walk.ts](../core/src/games/mecard/sim/battle/mecanic/walk/walk.ts)) : le trajet d'une marche, et son calcul pas à pas.
@@ -31,6 +34,9 @@ Une mécanique est une règle de combat partagée par les cartes : une façon de
 - `swap` ([core/src/games/mecard/sim/battle/mecanic/swap/swap.ts](../core/src/games/mecard/sim/battle/mecanic/swap/swap.ts)) : l'échange de place.
 - `teleport` ([core/src/games/mecard/sim/battle/mecanic/teleport/teleport.ts](../core/src/games/mecard/sim/battle/mecanic/teleport/teleport.ts)) : la téléportation.
 - `summon`, `Summon` ([core/src/games/mecard/sim/battle/mecanic/summon/summon.ts](../core/src/games/mecard/sim/battle/mecanic/summon/summon.ts)) : l'invocation.
+- `seenAmong`, `isLost` ([core/src/games/mecard/sim/battle/sight/sight.ts](../core/src/games/mecard/sim/battle/sight/sight.ts)) : la règle de qui voit qui, et les unités qu'une vue ne situe pas.
+- `conceal`, `watchSight` ([core/src/games/mecard/sim/battle/mecanic/visibility/visibility.ts](../core/src/games/mecard/sim/battle/mecanic/visibility/visibility.ts)) : cacher une unité, et suivre ce qu'une équipe voit.
+- `CONCEALED`, `REVEALED`, `SPOTTED`, `LOST_SIGHT` ([core/src/games/mecard/sim/battle/mecanic/visibility/signals.ts](../core/src/games/mecard/sim/battle/mecanic/visibility/signals.ts)) : une unité cachée ou repérée, entrée dans la vue ou sortie.
 - `relocate`, `glide` ([core/src/games/mecard/sim/battle/mecanic/relocation/relocate.ts](../core/src/games/mecard/sim/battle/mecanic/relocation/relocate.ts)) : le socle des changements de pose.
 - `JumpSignal`, `GlideSignal`, `RELOCATED` ([core/src/games/mecard/sim/battle/mecanic/relocation/signals.ts](../core/src/games/mecard/sim/battle/mecanic/relocation/signals.ts)) : les signaux communs, un saut instantané, un glissement avec durée, et le bilan de tout déplacement.
 - `SignalKey`, `TriggerKey` ([core/src/games/mecard/sim/battle/ObserverMap.ts](../core/src/games/mecard/sim/battle/ObserverMap.ts)) : les clés d'observers des fichiers `signals.ts`, lues par `battle.observers.of(CLE)` ou `unit.observers.of(CLE)`.
@@ -57,4 +63,5 @@ Une mécanique est une règle de combat partagée par les cartes : une façon de
 | Échange de place | `SWAPPING` | Deux unités s'échangent (`swap/`). |
 | Téléportation | `TELEPORT` | Apparaît au point visé ou à côté, peut échouer (`teleport/`). |
 | Invoquer | `INVOCATION` | Amène une unité devant l'invocateur (`summon/`). |
+| Visibilité | `HIDDEN` | Cache une unité et notifie les changements de vue (`visibility/`). |
 | Déplacement | aucune | Socle commun, sans mot clé : pose, glissement, `RELOCATED` (`relocation/`). |

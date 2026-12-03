@@ -11,7 +11,7 @@ import { WALK } from "../../../battle/mecanic/walk/keyword"
 /** How many hearts the ram of the catalog takes. */
 const RAM_DAMAGE = 2
 
-/** A dash ahead, wounding the unit it runs into. */
+/** A dash ahead, wounding each unit it runs into. */
 export class RamCard extends MoveCard {
 
 
@@ -22,8 +22,8 @@ export class RamCard extends MoveCard {
         public readonly amount: number,
     ){
         super("Dash dégât", [
-            WALK.as("Fonce"), " de ", length, "×", AGILITE, " ", DISTANCE, ". L'", UNIT, " percutée prend ", amount, " ",
-            DamageType.PHYSICAL, ".",
+            WALK.as("Fonce"), " de ", length, "×", AGILITE, " ", DISTANCE, ". Chaque ", UNIT, " percutée prend ",
+            amount, " ", DamageType.PHYSICAL, ".",
         ], Rarity.RARE, length, speed)
     }
 
@@ -36,7 +36,7 @@ export class RamCard extends MoveCard {
         return {
             word: "percuté",
             strike: (_battle, struck, mover) => {
-                if(struck) struck.hearts.damage(this.amount, DamageType.PHYSICAL, mover)
+                for(const each of struck) each.hearts.damage(this.amount, DamageType.PHYSICAL, mover)
             },
         }
     }

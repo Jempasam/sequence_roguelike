@@ -20,7 +20,7 @@ export class MadDoctorHalt extends AbstractHalt {
                 hat: "doctorHat",
                 clothes: rgba(0.3, 0.9, 0.6),
                 hatColor: rgba(0.2, 0.2, 0.25),
-                cues: { arrive: "fear" }
+                cues: { arrive: "fear" },
             },
         )
     }

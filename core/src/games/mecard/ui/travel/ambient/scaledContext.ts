@@ -1,4 +1,4 @@
-import type { Point } from "../../../../../engine/math"
+import type { Area, Point } from "../../../../../engine/math"
 import type { AmbientContext } from "./AmbientContext"
 
 /** The steps a scale is rounded to, and the least it may be. */
@@ -10,13 +10,26 @@ export function roundedScale(scale: number): number {
 }
 
 /**
- * A space as the effects see it: every length and position divided by its rounded scale. What they draw is
- * then scaled back, so their sizes, speeds and margins follow the scale without knowing it.
+ * The scale the lengths and positions of a space follow: its own one, not rounded, so what is placed stays
+ * on its spot through a zoom. The rounded one when it has none.
+ */
+export function placingScale(context: AmbientContext): number {
+    return context.scale > 0 ? context.scale : roundedScale(context.scale)
+}
+
+/**
+ * A space as the effects see it: every position read from its origin, and every length and position divided
+ * by its scale. What they draw is then put back, so it follows the view and their sizes, speeds and margins
+ * follow the scale without knowing either.
  */
 export function scaledContext(context: AmbientContext): AmbientContext {
+    const shrunk = (length: number): number => length / placingScale(context)
     const down = ({ x, y }: Point): Point => {
-        const scale = roundedScale(context.scale)
-        return { x: x / scale, y: y / scale }
+        const origin = context.origin()
+        return { x: shrunk(x - origin.x), y: shrunk(y - origin.y) }
+    }
+    const downArea = (area: Area): Area => {
+        return { ...down(area), width: shrunk(area.width), height: shrunk(area.height) }
     }
     return {
         alpha: context.alpha,
@@ -35,17 +48,9 @@ export function scaledContext(context: AmbientContext): AmbientContext {
             return { ...each, position: down(each.position), head: down(each.head) }
         }),
         places: () => context.places().map(each => ({ ...each, position: down(each.position) })),
-        size: () => {
-            const { width, height } = context.size()
-            const { x, y } = down({ x: width, y: height })
-            return { width: x, height: y }
-        },
-        area: () => {
-            const area = context.area()
-            const corner = down(area)
-            const size = down({ x: area.width, y: area.height })
-            return { x: corner.x, y: corner.y, width: size.x, height: size.y }
-        },
+        origin: () => ({ x: 0, y: 0 }),
+        bounds: () => downArea(context.bounds()),
+        area: () => downArea(context.area()),
         heroPosition: () => {
             const position = context.heroPosition()
             return position ? down(position) : null

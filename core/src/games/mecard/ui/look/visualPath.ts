@@ -25,6 +25,15 @@ export function fxPath(visual: Visual|string): ImagePath {
     return `mecard/${FX_ROOT}/${key}.png` as ImagePath
 }
 
+/** The folder of the pictures of the arenas: the root of the keys of the visuals that an arena names. */
+export const ARENA_ROOT = "arena"
+
+/** The key under which the picture of an arena is loaded, from the key its visual names it with. */
+export function arenaKey(visual: Visual|string): string {
+    const key = typeof visual === "string" ? visual : visual.visual
+    return `${ARENA_ROOT}/${key}`
+}
+
 /** The key under which a picture of a blow is loaded, from the key a visual names it with. */
 export function fxKey(visual: Visual|string): string {
     const key = typeof visual === "string" ? visual : visual.visual

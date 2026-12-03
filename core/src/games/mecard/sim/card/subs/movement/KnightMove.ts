@@ -39,7 +39,7 @@ export class KnightMoveCard extends ActionCard {
 
     static #moving(side: number, ahead: number): Action {
         return {
-            use: function (ctx){
+            use: function(ctx){
                 const { unit } = ctx
                 Walk.travel(ctx, unit.direction.right, side * unit.stats.move.value, DASH_SPEED)
                 wait(ctx.battle, TURN_TIME)

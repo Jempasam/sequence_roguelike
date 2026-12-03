@@ -2,7 +2,7 @@ import { visual } from "../../../../../sim/base/Visual"
 import type { FloorType } from "../../../../../sim/floor/Floor"
 import type { AmbientEffect } from "../../AmbientEffect"
 import { sceneEffect } from "../../scene/sceneEffect"
-import { FIREFLY_FLOORS, HARBOR_FLOORS, LAVA_FLOORS, MARSH_FLOORS, SNOW_FLOORS } from "../../themes"
+import { HARBOR_FLOORS, LAVA_FLOORS, MARSH_FLOORS, SNOW_FLOORS } from "../../themes"
 import { anchorOf } from "../../unit/Puff"
 import type { Puff } from "../../unit/Puff"
 import { bodies, carriers, heroes, pairsWithin, petsByAFriend } from "../../unit/selection"
@@ -79,7 +79,7 @@ const PARTY_CHATTER = sceneEffect({
 
 /** A firefly goes from unit to unit, leaving a glow behind. */
 const FIREFLY_RELAY = sceneEffect({
-    id: "firefly-relay", category: "unit", floors: FIREFLY_FLOORS, weight: 3,
+    id: "firefly-relay", category: "unit", needs: ["WOOD", "WATER"], weight: 3,
     scene: hop({
         among: bodies, least: 2, stops: 5, flight: 0.7, circle: 0, rest: 0.5, radius: 0, arc: 18,
         grain: { colors: [0xe8ff7a], size: [3, 3], glow: true },

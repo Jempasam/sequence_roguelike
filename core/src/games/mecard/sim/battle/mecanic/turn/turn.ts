@@ -2,6 +2,7 @@ import { Vector2 } from "../../../base/Vector2"
 import type { Pose, UnitContext } from "../../Action"
 import type { Area } from "../../Area"
 import type { Battle } from "../../Battle"
+import type { Body } from "../../physics/Physics"
 import { COLLISION_SLACK } from "../../rules"
 import type { Unit } from "../../Unit"
 import { relocate, tell } from "../relocation/relocate"
@@ -57,12 +58,13 @@ export function spot(battle: Battle, unit: Unit, direction: Vector2): Pose|null 
     const { hitbox } = unit
     const obstacles = obstaclesOf(battle, unit)
     const before = { position: unit.position, direction: unit.direction }
-    const worsened = (at: Pose, body: Unit): number => {
+    const worsened = (at: Pose, body: Body): number => {
         const after = hitbox.gap(at, body.hitbox, body)
         return after < hitbox.gap(before, body.hitbox, body) ? after : Infinity
     }
-    const wallsWorsened = (at: Pose): boolean => {
-        return unit.bounded && hitbox.crossesWalls(at, battle.arena) && !hitbox.crossesWalls(before, battle.arena)
+    const edgesWorsened = (at: Pose): boolean => {
+        const { arena } = battle
+        return unit.bounded && hitbox.crossesEdges(at, arena) && !hitbox.crossesEdges(before, arena)
     }
     let at: Pose = { position: unit.position, direction }
     if(obstacles.some(body => worsened(at, body) < -COLLISION_SLACK)) return null
@@ -71,13 +73,13 @@ export function spot(battle: Battle, unit: Unit, direction: Vector2): Pose|null 
         const shift = crowding.reduce((total, body) => {
             return total.plus(hitbox.separation(at, body.hitbox, body))
         }, Vector2.ZERO)
-        const inWall = wallsWorsened(at)
-        if(crowding.length === 0 && !inWall) return at
+        const beyond = edgesWorsened(at)
+        if(crowding.length === 0 && !beyond) return at
         if(!unit.movable) return null
-        const away = inWall ? wallShift(battle, unit, at) : Vector2.ZERO
+        const away = beyond ? edgeShift(battle, unit, at) : Vector2.ZERO
         at = { position: at.position.plus(shift).plus(away), direction }
     }
-    return obstacles.some(body => worsened(at, body) < 0) || wallsWorsened(at) ? null : at
+    return obstacles.some(body => worsened(at, body) < 0) || edgesWorsened(at) ? null : at
 }
 
 /**
@@ -104,13 +106,17 @@ export function turnUnitsIn(
     return turnings.map(({ unit }) => unit)
 }
 
-/** The bodies a unit cannot overlap: all the tangible ones for a tangible unit, else only the scenery. */
-function obstaclesOf(battle: Battle, unit: Unit): Unit[] {
-    return battle.bodies.filter(body => body !== unit && (unit.tangible || !body.touchable))
+/**
+ * What a unit cannot overlap: the walls inside the arena when it is bounded by it, and the bodies, all the
+ * tangible ones for a tangible unit, else only the scenery.
+ */
+function obstaclesOf(battle: Battle, unit: Unit): Body[] {
+    const bodies = battle.bodies.filter(body => body !== unit && (unit.tangible || !body.touchable))
+    return unit.bounded ? [...battle.arena.walls, ...bodies] : bodies
 }
 
-/** How far a unit crossing a wall must go to lie wholly within the arena, in meters. */
-function wallShift(battle: Battle, unit: Unit, at: Pose): Vector2 {
+/** How far a unit crossing an edge of the arena must go to lie wholly within its box, in meters. */
+function edgeShift(battle: Battle, unit: Unit, at: Pose): Vector2 {
     const outline = unit.hitbox.outline(at)
     const left = Math.min(...outline.map(point => point.x))
     const right = Math.max(...outline.map(point => point.x))

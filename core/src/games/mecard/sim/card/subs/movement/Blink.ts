@@ -34,7 +34,7 @@ export class BlinkCard extends ActionCard {
             return pose.position.plus(pose.direction.times(length * unit.stats.move.value))
         }
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 const to = target(unit, unit)
                 hold(battle, BLINK_TIME, [Previews.arrow([unit.position, to], MOVE_WIDTH / 2, MOVE_COLOR)])
                 Blink.blink(battle, unit, to)

@@ -22,7 +22,7 @@ export const SHADOW = new ActionCard("Ombre", [
     "Laisse une ombre là où tu es. En fin de ", BATTLE_ROUND, ", tu ", LEAPING.as("sautes"), " à l'ombre la plus proche : ",
     SHADOW_LINK_DAMAGE, " ", DamageType.PHYSICAL, " à chaque corps sur le chemin, quelles que soient tes stats.",
 ], Rarity.RARE, {
-    use: function ({ battle, unit }){
+    use: function({ battle, unit }){
         const shadow = placeHazard(battle, unit, {
             sprite: visual("units/shadow"), name: "Ombre", hearts: [new Heart(TIME_HEART)],
             at: unit.position, zone: Areas.circle(unit.position, UNIT_RADIUS),

@@ -1,0 +1,33 @@
+
+=== seed 1 screen 2026-12-03T08:23:45.012Z
+432 situations, solo et équipe, contre monstres et en duel
+poids : part des décisions changées au plus
+  endFoeReach : 22.0 % (fixe)
+  endBehind : 19.7 % (fixe)
+  foeShare : 2.1 % (fixe)
+  staleStatus : 1.9 % (fixe)
+  lethalTaken : 0.9 % (fixe)
+  foeCornered : 0.9 % (fixe)
+  focusFire : 0.5 % (fixe)
+18 poids cherchés ; ancres fixes : damage, foeDamage
+
+
+
+=== seed 1 search 2026-12-03T08:42:24.299Z
+  status : 0.52 -> 0.51
+  move : 0.10 -> 0.16
+  reachClosed : 1.06 -> 1.39
+  reachOpened : -0.78 -> -1.57
+  allyDamage : -1.05 -> -1.04
+  allyHeal : 1.05 -> 1.19
+  allyShield : 1.79 -> 1.62
+  allyStatus : 0.11 -> 0.14
+  foeStatus : 0.04 -> 0.14
+  endDistance : 0.03 -> -0.01
+  cardSpent : -0.24 -> -0.31
+  usableUsed : 0.08 -> 0.10
+  foeKill : 1.94 -> 1.63
+  allyKill : -3.14 -> -3.69
+  wastedBlow : -0.34 -> -0.51
+
+

@@ -63,6 +63,28 @@ describe("mixing", () => {
         expect(mixer.active).toBe(false)
     })
 
+    test("a voice that loops → still sounding long after its sound, until it is stopped and faded out", () => {
+        const mixer = new Mixer(1000)
+        const voice = mixer.add(new PcmSound([new Float32Array(100).fill(0.5)], 1000), [], 1, true)
+        for(let round = 0; round < 10; round++) mixer.render()
+        expect(mixer.active).toBe(true)
+        voice.stop()
+        voice.stop()
+        const fade = mixer.render()
+        expect(fade[0]).toBeGreaterThan(0.4)
+        expect(fade[2 * 40]).toBeLessThan(fade[0])
+        expect(fade[2 * 100]).toBeCloseTo(0)
+        expect(mixer.active).toBe(false)
+    })
+
+    test("a loop → the samples come round with no gap", () => {
+        const mixer = new Mixer(1000)
+        const ramp = Float32Array.from({ length: 10 }, (_, i) => (i + 1) / 10)
+        mixer.add(new PcmSound([ramp], 1000), [], 1, true)
+        const block = mixer.render()
+        for(let i = 0; i < 40; i++) expect(block[2 * i]).toBeCloseTo(((i % 10) + 1) / 10, 1)
+    })
+
     test("two voices add up and the sum stays in range", () => {
         const mixer = new Mixer(1000)
         for(let i = 0; i < 3; i++) mixer.add(new PcmSound([new Float32Array(BLOCK).fill(0.6)], 1000), [], 1)

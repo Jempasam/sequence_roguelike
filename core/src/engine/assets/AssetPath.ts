@@ -32,6 +32,223 @@ export type AssetPath =
     | "mecard/ambient/whale.png"
     | "mecard/ambient/witch.png"
     | "mecard/ambient/z.png"
+    | "mecard/arena/banquise.png"
+    | "mecard/arena/basalte.png"
+    | "mecard/arena/cale.png"
+    | "mecard/arena/caveau.png"
+    | "mecard/arena/cimetiere.png"
+    | "mecard/arena/donjon.png"
+    | "mecard/arena/enfer.png"
+    | "mecard/arena/galerie.png"
+    | "mecard/arena/grotte.png"
+    | "mecard/arena/jardin.png"
+    | "mecard/arena/lac.png"
+    | "mecard/arena/marais.png"
+    | "mecard/arena/navire.png"
+    | "mecard/arena/quai.png"
+    | "mecard/arena/relief/banquise/bloc.png"
+    | "mecard/arena/relief/banquise/bord.png"
+    | "mecard/arena/relief/banquise/dehors.png"
+    | "mecard/arena/relief/banquise/flanc-bloc.png"
+    | "mecard/arena/relief/banquise/flanc.png"
+    | "mecard/arena/relief/banquise/sol.png"
+    | "mecard/arena/relief/basalte/bloc.png"
+    | "mecard/arena/relief/basalte/bord.png"
+    | "mecard/arena/relief/basalte/dehors.png"
+    | "mecard/arena/relief/basalte/flanc-bloc.png"
+    | "mecard/arena/relief/basalte/flanc.png"
+    | "mecard/arena/relief/basalte/sol.png"
+    | "mecard/arena/relief/cale/bloc.png"
+    | "mecard/arena/relief/cale/bord.png"
+    | "mecard/arena/relief/cale/dehors.png"
+    | "mecard/arena/relief/cale/flanc-bloc.png"
+    | "mecard/arena/relief/cale/flanc.png"
+    | "mecard/arena/relief/cale/sol.png"
+    | "mecard/arena/relief/caveau/bloc.png"
+    | "mecard/arena/relief/caveau/bord.png"
+    | "mecard/arena/relief/caveau/dehors.png"
+    | "mecard/arena/relief/caveau/flanc-bloc.png"
+    | "mecard/arena/relief/caveau/flanc.png"
+    | "mecard/arena/relief/caveau/sol.png"
+    | "mecard/arena/relief/cimetiere/bloc.png"
+    | "mecard/arena/relief/cimetiere/bord.png"
+    | "mecard/arena/relief/cimetiere/dehors.png"
+    | "mecard/arena/relief/cimetiere/flanc-bloc.png"
+    | "mecard/arena/relief/cimetiere/flanc.png"
+    | "mecard/arena/relief/cimetiere/sol.png"
+    | "mecard/arena/relief/decor/arbre-mort.png"
+    | "mecard/arena/relief/decor/arbre.png"
+    | "mecard/arena/relief/decor/bambou.png"
+    | "mecard/arena/relief/decor/bonsai.png"
+    | "mecard/arena/relief/decor/braise.png"
+    | "mecard/arena/relief/decor/buisson.png"
+    | "mecard/arena/relief/decor/cailloux.png"
+    | "mecard/arena/relief/decor/caissette.png"
+    | "mecard/arena/relief/decor/cendres.png"
+    | "mecard/arena/relief/decor/chauve-souris.png"
+    | "mecard/arena/relief/decor/cheminee.png"
+    | "mecard/arena/relief/decor/chope.png"
+    | "mecard/arena/relief/decor/clous.png"
+    | "mecard/arena/relief/decor/colonne.png"
+    | "mecard/arena/relief/decor/cordage.png"
+    | "mecard/arena/relief/decor/cristal.png"
+    | "mecard/arena/relief/decor/croix.png"
+    | "mecard/arena/relief/decor/ecume.png"
+    | "mecard/arena/relief/decor/epave.png"
+    | "mecard/arena/relief/decor/etai.png"
+    | "mecard/arena/relief/decor/felure.png"
+    | "mecard/arena/relief/decor/feuilles.png"
+    | "mecard/arena/relief/decor/fissure.png"
+    | "mecard/arena/relief/decor/flaque.png"
+    | "mecard/arena/relief/decor/glacon.png"
+    | "mecard/arena/relief/decor/gravats.png"
+    | "mecard/arena/relief/decor/huile.png"
+    | "mecard/arena/relief/decor/lanterne.png"
+    | "mecard/arena/relief/decor/lueur.png"
+    | "mecard/arena/relief/decor/machine.png"
+    | "mecard/arena/relief/decor/mouette.png"
+    | "mecard/arena/relief/decor/mousse.png"
+    | "mecard/arena/relief/decor/nuage-petit.png"
+    | "mecard/arena/relief/decor/nuage.png"
+    | "mecard/arena/relief/decor/os.png"
+    | "mecard/arena/relief/decor/paille.png"
+    | "mecard/arena/relief/decor/petales.png"
+    | "mecard/arena/relief/decor/pointe-rouge.png"
+    | "mecard/arena/relief/decor/pointe.png"
+    | "mecard/arena/relief/decor/poutre.png"
+    | "mecard/arena/relief/decor/rateau.png"
+    | "mecard/arena/relief/decor/recif.png"
+    | "mecard/arena/relief/decor/roc-rouge.png"
+    | "mecard/arena/relief/decor/rocher.png"
+    | "mecard/arena/relief/decor/roseau.png"
+    | "mecard/arena/relief/decor/souche.png"
+    | "mecard/arena/relief/decor/stalagmite.png"
+    | "mecard/arena/relief/decor/tache.png"
+    | "mecard/arena/relief/decor/terre.png"
+    | "mecard/arena/relief/decor/tombe.png"
+    | "mecard/arena/relief/decor/tonneau.png"
+    | "mecard/arena/relief/decor/torche.png"
+    | "mecard/arena/relief/decor/toro.png"
+    | "mecard/arena/relief/decor/touffe.png"
+    | "mecard/arena/relief/decor/traverse.png"
+    | "mecard/arena/relief/decor/tuyau.png"
+    | "mecard/arena/relief/decor/urne.png"
+    | "mecard/arena/relief/decor/vis.png"
+    | "mecard/arena/relief/donjon/bloc.png"
+    | "mecard/arena/relief/donjon/bord.png"
+    | "mecard/arena/relief/donjon/dehors.png"
+    | "mecard/arena/relief/donjon/flanc-bloc.png"
+    | "mecard/arena/relief/donjon/flanc.png"
+    | "mecard/arena/relief/donjon/sol.png"
+    | "mecard/arena/relief/enfer/bloc.png"
+    | "mecard/arena/relief/enfer/bord.png"
+    | "mecard/arena/relief/enfer/dehors.png"
+    | "mecard/arena/relief/enfer/flanc-bloc.png"
+    | "mecard/arena/relief/enfer/flanc.png"
+    | "mecard/arena/relief/enfer/sol.png"
+    | "mecard/arena/relief/galerie/bloc.png"
+    | "mecard/arena/relief/galerie/bord.png"
+    | "mecard/arena/relief/galerie/dehors.png"
+    | "mecard/arena/relief/galerie/flanc-bloc.png"
+    | "mecard/arena/relief/galerie/flanc.png"
+    | "mecard/arena/relief/galerie/sol.png"
+    | "mecard/arena/relief/grotte/bloc.png"
+    | "mecard/arena/relief/grotte/bord.png"
+    | "mecard/arena/relief/grotte/dehors.png"
+    | "mecard/arena/relief/grotte/flanc-bloc.png"
+    | "mecard/arena/relief/grotte/flanc.png"
+    | "mecard/arena/relief/grotte/sol.png"
+    | "mecard/arena/relief/jardin/bloc.png"
+    | "mecard/arena/relief/jardin/bord.png"
+    | "mecard/arena/relief/jardin/dehors.png"
+    | "mecard/arena/relief/jardin/flanc-bloc.png"
+    | "mecard/arena/relief/jardin/flanc.png"
+    | "mecard/arena/relief/jardin/sol.png"
+    | "mecard/arena/relief/lac/bloc.png"
+    | "mecard/arena/relief/lac/bord.png"
+    | "mecard/arena/relief/lac/dehors.png"
+    | "mecard/arena/relief/lac/flanc-bloc.png"
+    | "mecard/arena/relief/lac/flanc.png"
+    | "mecard/arena/relief/lac/sol.png"
+    | "mecard/arena/relief/landmark/braises.png"
+    | "mecard/arena/relief/landmark/cabane-pilotis.png"
+    | "mecard/arena/relief/landmark/chaloupe.png"
+    | "mecard/arena/relief/landmark/crane-colossal.png"
+    | "mecard/arena/relief/landmark/cristal-geant.png"
+    | "mecard/arena/relief/landmark/ecume-petite.png"
+    | "mecard/arena/relief/landmark/ecume.png"
+    | "mecard/arena/relief/landmark/engrenage.png"
+    | "mecard/arena/relief/landmark/felures.png"
+    | "mecard/arena/relief/landmark/foudre.png"
+    | "mecard/arena/relief/landmark/hutte-sorciere.png"
+    | "mecard/arena/relief/landmark/lueur-bleue.png"
+    | "mecard/arena/relief/landmark/lueur-lave.png"
+    | "mecard/arena/relief/landmark/mat.png"
+    | "mecard/arena/relief/landmark/mausolee.png"
+    | "mecard/arena/relief/landmark/navire-glaces.png"
+    | "mecard/arena/relief/landmark/ombre-fine.png"
+    | "mecard/arena/relief/landmark/ombre-ronde.png"
+    | "mecard/arena/relief/landmark/ombre.png"
+    | "mecard/arena/relief/landmark/petales.png"
+    | "mecard/arena/relief/landmark/rides.png"
+    | "mecard/arena/relief/landmark/torii.png"
+    | "mecard/arena/relief/landmark/tour-guet.png"
+    | "mecard/arena/relief/landmark/voilier.png"
+    | "mecard/arena/relief/landmark/volcan.png"
+    | "mecard/arena/relief/landmark/wagonnet.png"
+    | "mecard/arena/relief/marais/bloc.png"
+    | "mecard/arena/relief/marais/bord.png"
+    | "mecard/arena/relief/marais/dehors.png"
+    | "mecard/arena/relief/marais/flanc-bloc.png"
+    | "mecard/arena/relief/marais/flanc.png"
+    | "mecard/arena/relief/marais/sol.png"
+    | "mecard/arena/relief/navire/bloc.png"
+    | "mecard/arena/relief/navire/bord.png"
+    | "mecard/arena/relief/navire/dehors.png"
+    | "mecard/arena/relief/navire/flanc-bloc.png"
+    | "mecard/arena/relief/navire/flanc.png"
+    | "mecard/arena/relief/navire/sol.png"
+    | "mecard/arena/relief/quai/bloc.png"
+    | "mecard/arena/relief/quai/bord.png"
+    | "mecard/arena/relief/quai/dehors.png"
+    | "mecard/arena/relief/quai/flanc-bloc.png"
+    | "mecard/arena/relief/quai/flanc.png"
+    | "mecard/arena/relief/quai/sol.png"
+    | "mecard/arena/relief/rempart/bloc.png"
+    | "mecard/arena/relief/rempart/bord.png"
+    | "mecard/arena/relief/rempart/dehors.png"
+    | "mecard/arena/relief/rempart/flanc-bloc.png"
+    | "mecard/arena/relief/rempart/flanc.png"
+    | "mecard/arena/relief/rempart/sol.png"
+    | "mecard/arena/relief/sous-bois/bloc.png"
+    | "mecard/arena/relief/sous-bois/bord.png"
+    | "mecard/arena/relief/sous-bois/dehors.png"
+    | "mecard/arena/relief/sous-bois/flanc-bloc.png"
+    | "mecard/arena/relief/sous-bois/flanc.png"
+    | "mecard/arena/relief/sous-bois/sol.png"
+    | "mecard/arena/relief/tatami/bloc.png"
+    | "mecard/arena/relief/tatami/bord.png"
+    | "mecard/arena/relief/tatami/dehors.png"
+    | "mecard/arena/relief/tatami/flanc-bloc.png"
+    | "mecard/arena/relief/tatami/flanc.png"
+    | "mecard/arena/relief/tatami/sol.png"
+    | "mecard/arena/relief/taverne/bloc.png"
+    | "mecard/arena/relief/taverne/bord.png"
+    | "mecard/arena/relief/taverne/dehors.png"
+    | "mecard/arena/relief/taverne/flanc-bloc.png"
+    | "mecard/arena/relief/taverne/flanc.png"
+    | "mecard/arena/relief/taverne/sol.png"
+    | "mecard/arena/relief/tole/bloc.png"
+    | "mecard/arena/relief/tole/bord.png"
+    | "mecard/arena/relief/tole/dehors.png"
+    | "mecard/arena/relief/tole/flanc-bloc.png"
+    | "mecard/arena/relief/tole/flanc.png"
+    | "mecard/arena/relief/tole/sol.png"
+    | "mecard/arena/rempart.png"
+    | "mecard/arena/sous-bois.png"
+    | "mecard/arena/tatami.png"
+    | "mecard/arena/taverne.png"
+    | "mecard/arena/tole.png"
     | "mecard/border/alchemist.png"
     | "mecard/border/altar.png"
     | "mecard/border/antiquarian.png"
@@ -285,16 +502,19 @@ export type AssetPath =
     | "mecard/items/alembic.png"
     | "mecard/items/amulet.png"
     | "mecard/items/anchor.png"
+    | "mecard/items/ariadne_thread.png"
     | "mecard/items/ashtray.png"
     | "mecard/items/bag.png"
     | "mecard/items/bandolier.png"
     | "mecard/items/banner.png"
     | "mecard/items/battery.png"
     | "mecard/items/belt.png"
+    | "mecard/items/billiard_cue.png"
     | "mecard/items/blood_pact.png"
     | "mecard/items/blood_trail.png"
     | "mecard/items/boots.png"
     | "mecard/items/bottle_bag.png"
+    | "mecard/items/brawler_gauntlet.png"
     | "mecard/items/breathalyzer.png"
     | "mecard/items/bubble_body.png"
     | "mecard/items/camp_soup.png"
@@ -311,6 +531,7 @@ export type AssetPath =
     | "mecard/items/doll.png"
     | "mecard/items/echo.png"
     | "mecard/items/element_bag.png"
+    | "mecard/items/evil_eye.png"
     | "mecard/items/expired_pillbox.png"
     | "mecard/items/fang.png"
     | "mecard/items/fang_necklace.png"
@@ -319,6 +540,7 @@ export type AssetPath =
     | "mecard/items/gear.png"
     | "mecard/items/glass_heart.png"
     | "mecard/items/grimoire.png"
+    | "mecard/items/habit.png"
     | "mecard/items/heart_bomb.png"
     | "mecard/items/horseshoe.png"
     | "mecard/items/hourglass.png"
@@ -339,17 +561,22 @@ export type AssetPath =
     | "mecard/items/pillbox.png"
     | "mecard/items/plaster.png"
     | "mecard/items/plumb_line.png"
+    | "mecard/items/poison_dagger.png"
     | "mecard/items/potion_bag.png"
     | "mecard/items/power.png"
+    | "mecard/items/ram_fist.png"
+    | "mecard/items/ram_horn.png"
     | "mecard/items/reactor.png"
     | "mecard/items/rigged_coin.png"
     | "mecard/items/roller.png"
     | "mecard/items/rosary.png"
+    | "mecard/items/route_notebook.png"
     | "mecard/items/salt_glass.png"
     | "mecard/items/satchel.png"
     | "mecard/items/scary_mask.png"
     | "mecard/items/scavenger_nose.png"
     | "mecard/items/scope.png"
+    | "mecard/items/site_club.png"
     | "mecard/items/sling.png"
     | "mecard/items/snail_shell.png"
     | "mecard/items/soul_lantern.png"
@@ -360,6 +587,7 @@ export type AssetPath =
     | "mecard/items/tactics_book.png"
     | "mecard/items/testament.png"
     | "mecard/items/urn.png"
+    | "mecard/items/vampire_tooth.png"
     | "mecard/items/weather_vane.png"
     | "mecard/items/whetstone.png"
     | "mecard/items/wings.png"
@@ -493,6 +721,117 @@ export type AssetPath =
     | "mecard/processes/taming.png"
     | "mecard/processes/taxidermy.png"
     | "mecard/processes/vanishing.png"
+    | "mecard/sounds/ambient_sounds/aurora-loop.ogg"
+    | "mecard/sounds/ambient_sounds/aurora.ogg"
+    | "mecard/sounds/ambient_sounds/avalanche.ogg"
+    | "mecard/sounds/ambient_sounds/bat-cloud-loop.ogg"
+    | "mecard/sounds/ambient_sounds/bats-loop.ogg"
+    | "mecard/sounds/ambient_sounds/bird-flock-loop.ogg"
+    | "mecard/sounds/ambient_sounds/blizzard-loop.ogg"
+    | "mecard/sounds/ambient_sounds/blizzard-out.ogg"
+    | "mecard/sounds/ambient_sounds/boat-fisher-loop.ogg"
+    | "mecard/sounds/ambient_sounds/boat-fisher-out.ogg"
+    | "mecard/sounds/ambient_sounds/boat-loop.ogg"
+    | "mecard/sounds/ambient_sounds/boss-eye.ogg"
+    | "mecard/sounds/ambient_sounds/butterflies.ogg"
+    | "mecard/sounds/ambient_sounds/campfire-loop.ogg"
+    | "mecard/sounds/ambient_sounds/campfire-out.ogg"
+    | "mecard/sounds/ambient_sounds/card-rain-loop.ogg"
+    | "mecard/sounds/ambient_sounds/cave-tremor-loop.ogg"
+    | "mecard/sounds/ambient_sounds/cave-tremor-out.ogg"
+    | "mecard/sounds/ambient_sounds/cave-tremor.ogg"
+    | "mecard/sounds/ambient_sounds/chimney-smoke-loop.ogg"
+    | "mecard/sounds/ambient_sounds/cloud-shadow-loop.ogg"
+    | "mecard/sounds/ambient_sounds/coin-magpie.ogg"
+    | "mecard/sounds/ambient_sounds/coin-toss.ogg"
+    | "mecard/sounds/ambient_sounds/cold-breath.ogg"
+    | "mecard/sounds/ambient_sounds/comet-loop.ogg"
+    | "mecard/sounds/ambient_sounds/constellation.ogg"
+    | "mecard/sounds/ambient_sounds/crows.ogg"
+    | "mecard/sounds/ambient_sounds/curious-butterfly.ogg"
+    | "mecard/sounds/ambient_sounds/dark-eyes.ogg"
+    | "mecard/sounds/ambient_sounds/defeated-ghost-loop.ogg"
+    | "mecard/sounds/ambient_sounds/defeated-ghost-out.ogg"
+    | "mecard/sounds/ambient_sounds/dozing-loop.ogg"
+    | "mecard/sounds/ambient_sounds/dozing-out.ogg"
+    | "mecard/sounds/ambient_sounds/dragon-shadow-loop.ogg"
+    | "mecard/sounds/ambient_sounds/dragon-shadow.ogg"
+    | "mecard/sounds/ambient_sounds/eclipse-loop.ogg"
+    | "mecard/sounds/ambient_sounds/eclipse-out.ogg"
+    | "mecard/sounds/ambient_sounds/eclipse.ogg"
+    | "mecard/sounds/ambient_sounds/embers.ogg"
+    | "mecard/sounds/ambient_sounds/explosion.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-enter-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-enter-out.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-group-enter-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-group-enter-out.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-group-leave-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-group-swap-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-leave-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-leave.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-stroll-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fallback-swap-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fire-rain-loop.ogg"
+    | "mecard/sounds/ambient_sounds/fireflies.ogg"
+    | "mecard/sounds/ambient_sounds/firefly-relay.ogg"
+    | "mecard/sounds/ambient_sounds/fireworks.ogg"
+    | "mecard/sounds/ambient_sounds/flame-pillar.ogg"
+    | "mecard/sounds/ambient_sounds/flies-loop.ogg"
+    | "mecard/sounds/ambient_sounds/footfall-puffs.ogg"
+    | "mecard/sounds/ambient_sounds/footprints.ogg"
+    | "mecard/sounds/ambient_sounds/giant-bubbles-loop.ogg"
+    | "mecard/sounds/ambient_sounds/giant-monster-shadow-loop.ogg"
+    | "mecard/sounds/ambient_sounds/giant-monster-shadow-out.ogg"
+    | "mecard/sounds/ambient_sounds/gust.ogg"
+    | "mecard/sounds/ambient_sounds/hail-loop.ogg"
+    | "mecard/sounds/ambient_sounds/hail-out.ogg"
+    | "mecard/sounds/ambient_sounds/head-lamp-loop.ogg"
+    | "mecard/sounds/ambient_sounds/head-lamp-out.ogg"
+    | "mecard/sounds/ambient_sounds/head-lamp.ogg"
+    | "mecard/sounds/ambient_sounds/item-eject.ogg"
+    | "mecard/sounds/ambient_sounds/juggling.ogg"
+    | "mecard/sounds/ambient_sounds/last-heart-soul.ogg"
+    | "mecard/sounds/ambient_sounds/lava-geyser.ogg"
+    | "mecard/sounds/ambient_sounds/leaping-fish.ogg"
+    | "mecard/sounds/ambient_sounds/leaping-frogs.ogg"
+    | "mecard/sounds/ambient_sounds/lightning.ogg"
+    | "mecard/sounds/ambient_sounds/lost-coin.ogg"
+    | "mecard/sounds/ambient_sounds/marsh-burst.ogg"
+    | "mecard/sounds/ambient_sounds/meteor-shower.ogg"
+    | "mecard/sounds/ambient_sounds/meteorite.ogg"
+    | "mecard/sounds/ambient_sounds/mine-cart-loop.ogg"
+    | "mecard/sounds/ambient_sounds/mine-cart-out.ogg"
+    | "mecard/sounds/ambient_sounds/party-chatter-loop.ogg"
+    | "mecard/sounds/ambient_sounds/perching-bird.ogg"
+    | "mecard/sounds/ambient_sounds/pet-pat.ogg"
+    | "mecard/sounds/ambient_sounds/petal-storm-loop.ogg"
+    | "mecard/sounds/ambient_sounds/petal-storm-out.ogg"
+    | "mecard/sounds/ambient_sounds/rain-loop.ogg"
+    | "mecard/sounds/ambient_sounds/rain-out.ogg"
+    | "mecard/sounds/ambient_sounds/rain-splashes.ogg"
+    | "mecard/sounds/ambient_sounds/rockfall.ogg"
+    | "mecard/sounds/ambient_sounds/sea-spout.ogg"
+    | "mecard/sounds/ambient_sounds/seagulls.ogg"
+    | "mecard/sounds/ambient_sounds/shooting-star.ogg"
+    | "mecard/sounds/ambient_sounds/shy-wisp.ogg"
+    | "mecard/sounds/ambient_sounds/sky-lanterns-loop.ogg"
+    | "mecard/sounds/ambient_sounds/sky-lanterns.ogg"
+    | "mecard/sounds/ambient_sounds/sky-whale-loop.ogg"
+    | "mecard/sounds/ambient_sounds/sky-whale-out.ogg"
+    | "mecard/sounds/ambient_sounds/sky-whale.ogg"
+    | "mecard/sounds/ambient_sounds/snow-cap.ogg"
+    | "mecard/sounds/ambient_sounds/snow-geese-loop.ogg"
+    | "mecard/sounds/ambient_sounds/spectre-rise.ogg"
+    | "mecard/sounds/ambient_sounds/steam-vent-loop.ogg"
+    | "mecard/sounds/ambient_sounds/steam-vent-out.ogg"
+    | "mecard/sounds/ambient_sounds/usable-eject.ogg"
+    | "mecard/sounds/ambient_sounds/volcano-smoke-loop.ogg"
+    | "mecard/sounds/ambient_sounds/weary-sweat-loop.ogg"
+    | "mecard/sounds/ambient_sounds/whirl-loop.ogg"
+    | "mecard/sounds/ambient_sounds/whistling-hero.ogg"
+    | "mecard/sounds/ambient_sounds/wisps.ogg"
+    | "mecard/sounds/ambient_sounds/witch-flight-loop.ogg"
+    | "mecard/sounds/ambient_sounds/witch-flight.ogg"
     | "mecard/sounds/blink.ogg"
     | "mecard/sounds/bump.ogg"
     | "mecard/sounds/card.wav"
@@ -643,9 +982,11 @@ export type AssetPath =
     | "mecard/sounds/statuses/concentrated.ogg"
     | "mecard/sounds/statuses/confused.ogg"
     | "mecard/sounds/statuses/counter.ogg"
+    | "mecard/sounds/statuses/crack.ogg"
     | "mecard/sounds/statuses/demonic.ogg"
     | "mecard/sounds/statuses/disarm.ogg"
     | "mecard/sounds/statuses/dodge.ogg"
+    | "mecard/sounds/statuses/dressing.ogg"
     | "mecard/sounds/statuses/electrocuted.ogg"
     | "mecard/sounds/statuses/element_coating.ogg"
     | "mecard/sounds/statuses/enchanted.ogg"
@@ -660,6 +1001,9 @@ export type AssetPath =
     | "mecard/sounds/statuses/furious.ogg"
     | "mecard/sounds/statuses/giant.ogg"
     | "mecard/sounds/statuses/healing.ogg"
+    | "mecard/sounds/statuses/heavy.ogg"
+    | "mecard/sounds/statuses/hidden.ogg"
+    | "mecard/sounds/statuses/iron_shield.ogg"
     | "mecard/sounds/statuses/knight.ogg"
     | "mecard/sounds/statuses/lucidity.ogg"
     | "mecard/sounds/statuses/marked.ogg"
@@ -842,9 +1186,11 @@ export type AssetPath =
     | "mecard/statuses/concentration.png"
     | "mecard/statuses/confusion.png"
     | "mecard/statuses/counter.png"
+    | "mecard/statuses/crack.png"
     | "mecard/statuses/demonic.png"
     | "mecard/statuses/disarm.png"
     | "mecard/statuses/dodge.png"
+    | "mecard/statuses/dressing.png"
     | "mecard/statuses/electrocuted.png"
     | "mecard/statuses/explosive.png"
     | "mecard/statuses/fleeting.png"
@@ -853,6 +1199,9 @@ export type AssetPath =
     | "mecard/statuses/furious.png"
     | "mecard/statuses/giant.png"
     | "mecard/statuses/healing.png"
+    | "mecard/statuses/heavy.png"
+    | "mecard/statuses/hidden.png"
+    | "mecard/statuses/iron_shield.png"
     | "mecard/statuses/lucidity.png"
     | "mecard/statuses/mark.png"
     | "mecard/statuses/mine.png"
@@ -1170,6 +1519,223 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/ambient/whale.png",
     "mecard/ambient/witch.png",
     "mecard/ambient/z.png",
+    "mecard/arena/banquise.png",
+    "mecard/arena/basalte.png",
+    "mecard/arena/cale.png",
+    "mecard/arena/caveau.png",
+    "mecard/arena/cimetiere.png",
+    "mecard/arena/donjon.png",
+    "mecard/arena/enfer.png",
+    "mecard/arena/galerie.png",
+    "mecard/arena/grotte.png",
+    "mecard/arena/jardin.png",
+    "mecard/arena/lac.png",
+    "mecard/arena/marais.png",
+    "mecard/arena/navire.png",
+    "mecard/arena/quai.png",
+    "mecard/arena/relief/banquise/bloc.png",
+    "mecard/arena/relief/banquise/bord.png",
+    "mecard/arena/relief/banquise/dehors.png",
+    "mecard/arena/relief/banquise/flanc-bloc.png",
+    "mecard/arena/relief/banquise/flanc.png",
+    "mecard/arena/relief/banquise/sol.png",
+    "mecard/arena/relief/basalte/bloc.png",
+    "mecard/arena/relief/basalte/bord.png",
+    "mecard/arena/relief/basalte/dehors.png",
+    "mecard/arena/relief/basalte/flanc-bloc.png",
+    "mecard/arena/relief/basalte/flanc.png",
+    "mecard/arena/relief/basalte/sol.png",
+    "mecard/arena/relief/cale/bloc.png",
+    "mecard/arena/relief/cale/bord.png",
+    "mecard/arena/relief/cale/dehors.png",
+    "mecard/arena/relief/cale/flanc-bloc.png",
+    "mecard/arena/relief/cale/flanc.png",
+    "mecard/arena/relief/cale/sol.png",
+    "mecard/arena/relief/caveau/bloc.png",
+    "mecard/arena/relief/caveau/bord.png",
+    "mecard/arena/relief/caveau/dehors.png",
+    "mecard/arena/relief/caveau/flanc-bloc.png",
+    "mecard/arena/relief/caveau/flanc.png",
+    "mecard/arena/relief/caveau/sol.png",
+    "mecard/arena/relief/cimetiere/bloc.png",
+    "mecard/arena/relief/cimetiere/bord.png",
+    "mecard/arena/relief/cimetiere/dehors.png",
+    "mecard/arena/relief/cimetiere/flanc-bloc.png",
+    "mecard/arena/relief/cimetiere/flanc.png",
+    "mecard/arena/relief/cimetiere/sol.png",
+    "mecard/arena/relief/decor/arbre-mort.png",
+    "mecard/arena/relief/decor/arbre.png",
+    "mecard/arena/relief/decor/bambou.png",
+    "mecard/arena/relief/decor/bonsai.png",
+    "mecard/arena/relief/decor/braise.png",
+    "mecard/arena/relief/decor/buisson.png",
+    "mecard/arena/relief/decor/cailloux.png",
+    "mecard/arena/relief/decor/caissette.png",
+    "mecard/arena/relief/decor/cendres.png",
+    "mecard/arena/relief/decor/chauve-souris.png",
+    "mecard/arena/relief/decor/cheminee.png",
+    "mecard/arena/relief/decor/chope.png",
+    "mecard/arena/relief/decor/clous.png",
+    "mecard/arena/relief/decor/colonne.png",
+    "mecard/arena/relief/decor/cordage.png",
+    "mecard/arena/relief/decor/cristal.png",
+    "mecard/arena/relief/decor/croix.png",
+    "mecard/arena/relief/decor/ecume.png",
+    "mecard/arena/relief/decor/epave.png",
+    "mecard/arena/relief/decor/etai.png",
+    "mecard/arena/relief/decor/felure.png",
+    "mecard/arena/relief/decor/feuilles.png",
+    "mecard/arena/relief/decor/fissure.png",
+    "mecard/arena/relief/decor/flaque.png",
+    "mecard/arena/relief/decor/glacon.png",
+    "mecard/arena/relief/decor/gravats.png",
+    "mecard/arena/relief/decor/huile.png",
+    "mecard/arena/relief/decor/lanterne.png",
+    "mecard/arena/relief/decor/lueur.png",
+    "mecard/arena/relief/decor/machine.png",
+    "mecard/arena/relief/decor/mouette.png",
+    "mecard/arena/relief/decor/mousse.png",
+    "mecard/arena/relief/decor/nuage-petit.png",
+    "mecard/arena/relief/decor/nuage.png",
+    "mecard/arena/relief/decor/os.png",
+    "mecard/arena/relief/decor/paille.png",
+    "mecard/arena/relief/decor/petales.png",
+    "mecard/arena/relief/decor/pointe-rouge.png",
+    "mecard/arena/relief/decor/pointe.png",
+    "mecard/arena/relief/decor/poutre.png",
+    "mecard/arena/relief/decor/rateau.png",
+    "mecard/arena/relief/decor/recif.png",
+    "mecard/arena/relief/decor/roc-rouge.png",
+    "mecard/arena/relief/decor/rocher.png",
+    "mecard/arena/relief/decor/roseau.png",
+    "mecard/arena/relief/decor/souche.png",
+    "mecard/arena/relief/decor/stalagmite.png",
+    "mecard/arena/relief/decor/tache.png",
+    "mecard/arena/relief/decor/terre.png",
+    "mecard/arena/relief/decor/tombe.png",
+    "mecard/arena/relief/decor/tonneau.png",
+    "mecard/arena/relief/decor/torche.png",
+    "mecard/arena/relief/decor/toro.png",
+    "mecard/arena/relief/decor/touffe.png",
+    "mecard/arena/relief/decor/traverse.png",
+    "mecard/arena/relief/decor/tuyau.png",
+    "mecard/arena/relief/decor/urne.png",
+    "mecard/arena/relief/decor/vis.png",
+    "mecard/arena/relief/donjon/bloc.png",
+    "mecard/arena/relief/donjon/bord.png",
+    "mecard/arena/relief/donjon/dehors.png",
+    "mecard/arena/relief/donjon/flanc-bloc.png",
+    "mecard/arena/relief/donjon/flanc.png",
+    "mecard/arena/relief/donjon/sol.png",
+    "mecard/arena/relief/enfer/bloc.png",
+    "mecard/arena/relief/enfer/bord.png",
+    "mecard/arena/relief/enfer/dehors.png",
+    "mecard/arena/relief/enfer/flanc-bloc.png",
+    "mecard/arena/relief/enfer/flanc.png",
+    "mecard/arena/relief/enfer/sol.png",
+    "mecard/arena/relief/galerie/bloc.png",
+    "mecard/arena/relief/galerie/bord.png",
+    "mecard/arena/relief/galerie/dehors.png",
+    "mecard/arena/relief/galerie/flanc-bloc.png",
+    "mecard/arena/relief/galerie/flanc.png",
+    "mecard/arena/relief/galerie/sol.png",
+    "mecard/arena/relief/grotte/bloc.png",
+    "mecard/arena/relief/grotte/bord.png",
+    "mecard/arena/relief/grotte/dehors.png",
+    "mecard/arena/relief/grotte/flanc-bloc.png",
+    "mecard/arena/relief/grotte/flanc.png",
+    "mecard/arena/relief/grotte/sol.png",
+    "mecard/arena/relief/jardin/bloc.png",
+    "mecard/arena/relief/jardin/bord.png",
+    "mecard/arena/relief/jardin/dehors.png",
+    "mecard/arena/relief/jardin/flanc-bloc.png",
+    "mecard/arena/relief/jardin/flanc.png",
+    "mecard/arena/relief/jardin/sol.png",
+    "mecard/arena/relief/lac/bloc.png",
+    "mecard/arena/relief/lac/bord.png",
+    "mecard/arena/relief/lac/dehors.png",
+    "mecard/arena/relief/lac/flanc-bloc.png",
+    "mecard/arena/relief/lac/flanc.png",
+    "mecard/arena/relief/lac/sol.png",
+    "mecard/arena/relief/landmark/braises.png",
+    "mecard/arena/relief/landmark/cabane-pilotis.png",
+    "mecard/arena/relief/landmark/chaloupe.png",
+    "mecard/arena/relief/landmark/crane-colossal.png",
+    "mecard/arena/relief/landmark/cristal-geant.png",
+    "mecard/arena/relief/landmark/ecume-petite.png",
+    "mecard/arena/relief/landmark/ecume.png",
+    "mecard/arena/relief/landmark/engrenage.png",
+    "mecard/arena/relief/landmark/felures.png",
+    "mecard/arena/relief/landmark/foudre.png",
+    "mecard/arena/relief/landmark/hutte-sorciere.png",
+    "mecard/arena/relief/landmark/lueur-bleue.png",
+    "mecard/arena/relief/landmark/lueur-lave.png",
+    "mecard/arena/relief/landmark/mat.png",
+    "mecard/arena/relief/landmark/mausolee.png",
+    "mecard/arena/relief/landmark/navire-glaces.png",
+    "mecard/arena/relief/landmark/ombre-fine.png",
+    "mecard/arena/relief/landmark/ombre-ronde.png",
+    "mecard/arena/relief/landmark/ombre.png",
+    "mecard/arena/relief/landmark/petales.png",
+    "mecard/arena/relief/landmark/rides.png",
+    "mecard/arena/relief/landmark/torii.png",
+    "mecard/arena/relief/landmark/tour-guet.png",
+    "mecard/arena/relief/landmark/voilier.png",
+    "mecard/arena/relief/landmark/volcan.png",
+    "mecard/arena/relief/landmark/wagonnet.png",
+    "mecard/arena/relief/marais/bloc.png",
+    "mecard/arena/relief/marais/bord.png",
+    "mecard/arena/relief/marais/dehors.png",
+    "mecard/arena/relief/marais/flanc-bloc.png",
+    "mecard/arena/relief/marais/flanc.png",
+    "mecard/arena/relief/marais/sol.png",
+    "mecard/arena/relief/navire/bloc.png",
+    "mecard/arena/relief/navire/bord.png",
+    "mecard/arena/relief/navire/dehors.png",
+    "mecard/arena/relief/navire/flanc-bloc.png",
+    "mecard/arena/relief/navire/flanc.png",
+    "mecard/arena/relief/navire/sol.png",
+    "mecard/arena/relief/quai/bloc.png",
+    "mecard/arena/relief/quai/bord.png",
+    "mecard/arena/relief/quai/dehors.png",
+    "mecard/arena/relief/quai/flanc-bloc.png",
+    "mecard/arena/relief/quai/flanc.png",
+    "mecard/arena/relief/quai/sol.png",
+    "mecard/arena/relief/rempart/bloc.png",
+    "mecard/arena/relief/rempart/bord.png",
+    "mecard/arena/relief/rempart/dehors.png",
+    "mecard/arena/relief/rempart/flanc-bloc.png",
+    "mecard/arena/relief/rempart/flanc.png",
+    "mecard/arena/relief/rempart/sol.png",
+    "mecard/arena/relief/sous-bois/bloc.png",
+    "mecard/arena/relief/sous-bois/bord.png",
+    "mecard/arena/relief/sous-bois/dehors.png",
+    "mecard/arena/relief/sous-bois/flanc-bloc.png",
+    "mecard/arena/relief/sous-bois/flanc.png",
+    "mecard/arena/relief/sous-bois/sol.png",
+    "mecard/arena/relief/tatami/bloc.png",
+    "mecard/arena/relief/tatami/bord.png",
+    "mecard/arena/relief/tatami/dehors.png",
+    "mecard/arena/relief/tatami/flanc-bloc.png",
+    "mecard/arena/relief/tatami/flanc.png",
+    "mecard/arena/relief/tatami/sol.png",
+    "mecard/arena/relief/taverne/bloc.png",
+    "mecard/arena/relief/taverne/bord.png",
+    "mecard/arena/relief/taverne/dehors.png",
+    "mecard/arena/relief/taverne/flanc-bloc.png",
+    "mecard/arena/relief/taverne/flanc.png",
+    "mecard/arena/relief/taverne/sol.png",
+    "mecard/arena/relief/tole/bloc.png",
+    "mecard/arena/relief/tole/bord.png",
+    "mecard/arena/relief/tole/dehors.png",
+    "mecard/arena/relief/tole/flanc-bloc.png",
+    "mecard/arena/relief/tole/flanc.png",
+    "mecard/arena/relief/tole/sol.png",
+    "mecard/arena/rempart.png",
+    "mecard/arena/sous-bois.png",
+    "mecard/arena/tatami.png",
+    "mecard/arena/taverne.png",
+    "mecard/arena/tole.png",
     "mecard/border/alchemist.png",
     "mecard/border/altar.png",
     "mecard/border/antiquarian.png",
@@ -1423,16 +1989,19 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/items/alembic.png",
     "mecard/items/amulet.png",
     "mecard/items/anchor.png",
+    "mecard/items/ariadne_thread.png",
     "mecard/items/ashtray.png",
     "mecard/items/bag.png",
     "mecard/items/bandolier.png",
     "mecard/items/banner.png",
     "mecard/items/battery.png",
     "mecard/items/belt.png",
+    "mecard/items/billiard_cue.png",
     "mecard/items/blood_pact.png",
     "mecard/items/blood_trail.png",
     "mecard/items/boots.png",
     "mecard/items/bottle_bag.png",
+    "mecard/items/brawler_gauntlet.png",
     "mecard/items/breathalyzer.png",
     "mecard/items/bubble_body.png",
     "mecard/items/camp_soup.png",
@@ -1449,6 +2018,7 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/items/doll.png",
     "mecard/items/echo.png",
     "mecard/items/element_bag.png",
+    "mecard/items/evil_eye.png",
     "mecard/items/expired_pillbox.png",
     "mecard/items/fang.png",
     "mecard/items/fang_necklace.png",
@@ -1457,6 +2027,7 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/items/gear.png",
     "mecard/items/glass_heart.png",
     "mecard/items/grimoire.png",
+    "mecard/items/habit.png",
     "mecard/items/heart_bomb.png",
     "mecard/items/horseshoe.png",
     "mecard/items/hourglass.png",
@@ -1477,17 +2048,22 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/items/pillbox.png",
     "mecard/items/plaster.png",
     "mecard/items/plumb_line.png",
+    "mecard/items/poison_dagger.png",
     "mecard/items/potion_bag.png",
     "mecard/items/power.png",
+    "mecard/items/ram_fist.png",
+    "mecard/items/ram_horn.png",
     "mecard/items/reactor.png",
     "mecard/items/rigged_coin.png",
     "mecard/items/roller.png",
     "mecard/items/rosary.png",
+    "mecard/items/route_notebook.png",
     "mecard/items/salt_glass.png",
     "mecard/items/satchel.png",
     "mecard/items/scary_mask.png",
     "mecard/items/scavenger_nose.png",
     "mecard/items/scope.png",
+    "mecard/items/site_club.png",
     "mecard/items/sling.png",
     "mecard/items/snail_shell.png",
     "mecard/items/soul_lantern.png",
@@ -1498,6 +2074,7 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/items/tactics_book.png",
     "mecard/items/testament.png",
     "mecard/items/urn.png",
+    "mecard/items/vampire_tooth.png",
     "mecard/items/weather_vane.png",
     "mecard/items/whetstone.png",
     "mecard/items/wings.png",
@@ -1631,6 +2208,117 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/processes/taming.png",
     "mecard/processes/taxidermy.png",
     "mecard/processes/vanishing.png",
+    "mecard/sounds/ambient_sounds/aurora-loop.ogg",
+    "mecard/sounds/ambient_sounds/aurora.ogg",
+    "mecard/sounds/ambient_sounds/avalanche.ogg",
+    "mecard/sounds/ambient_sounds/bat-cloud-loop.ogg",
+    "mecard/sounds/ambient_sounds/bats-loop.ogg",
+    "mecard/sounds/ambient_sounds/bird-flock-loop.ogg",
+    "mecard/sounds/ambient_sounds/blizzard-loop.ogg",
+    "mecard/sounds/ambient_sounds/blizzard-out.ogg",
+    "mecard/sounds/ambient_sounds/boat-fisher-loop.ogg",
+    "mecard/sounds/ambient_sounds/boat-fisher-out.ogg",
+    "mecard/sounds/ambient_sounds/boat-loop.ogg",
+    "mecard/sounds/ambient_sounds/boss-eye.ogg",
+    "mecard/sounds/ambient_sounds/butterflies.ogg",
+    "mecard/sounds/ambient_sounds/campfire-loop.ogg",
+    "mecard/sounds/ambient_sounds/campfire-out.ogg",
+    "mecard/sounds/ambient_sounds/card-rain-loop.ogg",
+    "mecard/sounds/ambient_sounds/cave-tremor-loop.ogg",
+    "mecard/sounds/ambient_sounds/cave-tremor-out.ogg",
+    "mecard/sounds/ambient_sounds/cave-tremor.ogg",
+    "mecard/sounds/ambient_sounds/chimney-smoke-loop.ogg",
+    "mecard/sounds/ambient_sounds/cloud-shadow-loop.ogg",
+    "mecard/sounds/ambient_sounds/coin-magpie.ogg",
+    "mecard/sounds/ambient_sounds/coin-toss.ogg",
+    "mecard/sounds/ambient_sounds/cold-breath.ogg",
+    "mecard/sounds/ambient_sounds/comet-loop.ogg",
+    "mecard/sounds/ambient_sounds/constellation.ogg",
+    "mecard/sounds/ambient_sounds/crows.ogg",
+    "mecard/sounds/ambient_sounds/curious-butterfly.ogg",
+    "mecard/sounds/ambient_sounds/dark-eyes.ogg",
+    "mecard/sounds/ambient_sounds/defeated-ghost-loop.ogg",
+    "mecard/sounds/ambient_sounds/defeated-ghost-out.ogg",
+    "mecard/sounds/ambient_sounds/dozing-loop.ogg",
+    "mecard/sounds/ambient_sounds/dozing-out.ogg",
+    "mecard/sounds/ambient_sounds/dragon-shadow-loop.ogg",
+    "mecard/sounds/ambient_sounds/dragon-shadow.ogg",
+    "mecard/sounds/ambient_sounds/eclipse-loop.ogg",
+    "mecard/sounds/ambient_sounds/eclipse-out.ogg",
+    "mecard/sounds/ambient_sounds/eclipse.ogg",
+    "mecard/sounds/ambient_sounds/embers.ogg",
+    "mecard/sounds/ambient_sounds/explosion.ogg",
+    "mecard/sounds/ambient_sounds/fallback-enter-loop.ogg",
+    "mecard/sounds/ambient_sounds/fallback-enter-out.ogg",
+    "mecard/sounds/ambient_sounds/fallback-group-enter-loop.ogg",
+    "mecard/sounds/ambient_sounds/fallback-group-enter-out.ogg",
+    "mecard/sounds/ambient_sounds/fallback-group-leave-loop.ogg",
+    "mecard/sounds/ambient_sounds/fallback-group-swap-loop.ogg",
+    "mecard/sounds/ambient_sounds/fallback-leave-loop.ogg",
+    "mecard/sounds/ambient_sounds/fallback-leave.ogg",
+    "mecard/sounds/ambient_sounds/fallback-stroll-loop.ogg",
+    "mecard/sounds/ambient_sounds/fallback-swap-loop.ogg",
+    "mecard/sounds/ambient_sounds/fire-rain-loop.ogg",
+    "mecard/sounds/ambient_sounds/fireflies.ogg",
+    "mecard/sounds/ambient_sounds/firefly-relay.ogg",
+    "mecard/sounds/ambient_sounds/fireworks.ogg",
+    "mecard/sounds/ambient_sounds/flame-pillar.ogg",
+    "mecard/sounds/ambient_sounds/flies-loop.ogg",
+    "mecard/sounds/ambient_sounds/footfall-puffs.ogg",
+    "mecard/sounds/ambient_sounds/footprints.ogg",
+    "mecard/sounds/ambient_sounds/giant-bubbles-loop.ogg",
+    "mecard/sounds/ambient_sounds/giant-monster-shadow-loop.ogg",
+    "mecard/sounds/ambient_sounds/giant-monster-shadow-out.ogg",
+    "mecard/sounds/ambient_sounds/gust.ogg",
+    "mecard/sounds/ambient_sounds/hail-loop.ogg",
+    "mecard/sounds/ambient_sounds/hail-out.ogg",
+    "mecard/sounds/ambient_sounds/head-lamp-loop.ogg",
+    "mecard/sounds/ambient_sounds/head-lamp-out.ogg",
+    "mecard/sounds/ambient_sounds/head-lamp.ogg",
+    "mecard/sounds/ambient_sounds/item-eject.ogg",
+    "mecard/sounds/ambient_sounds/juggling.ogg",
+    "mecard/sounds/ambient_sounds/last-heart-soul.ogg",
+    "mecard/sounds/ambient_sounds/lava-geyser.ogg",
+    "mecard/sounds/ambient_sounds/leaping-fish.ogg",
+    "mecard/sounds/ambient_sounds/leaping-frogs.ogg",
+    "mecard/sounds/ambient_sounds/lightning.ogg",
+    "mecard/sounds/ambient_sounds/lost-coin.ogg",
+    "mecard/sounds/ambient_sounds/marsh-burst.ogg",
+    "mecard/sounds/ambient_sounds/meteor-shower.ogg",
+    "mecard/sounds/ambient_sounds/meteorite.ogg",
+    "mecard/sounds/ambient_sounds/mine-cart-loop.ogg",
+    "mecard/sounds/ambient_sounds/mine-cart-out.ogg",
+    "mecard/sounds/ambient_sounds/party-chatter-loop.ogg",
+    "mecard/sounds/ambient_sounds/perching-bird.ogg",
+    "mecard/sounds/ambient_sounds/pet-pat.ogg",
+    "mecard/sounds/ambient_sounds/petal-storm-loop.ogg",
+    "mecard/sounds/ambient_sounds/petal-storm-out.ogg",
+    "mecard/sounds/ambient_sounds/rain-loop.ogg",
+    "mecard/sounds/ambient_sounds/rain-out.ogg",
+    "mecard/sounds/ambient_sounds/rain-splashes.ogg",
+    "mecard/sounds/ambient_sounds/rockfall.ogg",
+    "mecard/sounds/ambient_sounds/sea-spout.ogg",
+    "mecard/sounds/ambient_sounds/seagulls.ogg",
+    "mecard/sounds/ambient_sounds/shooting-star.ogg",
+    "mecard/sounds/ambient_sounds/shy-wisp.ogg",
+    "mecard/sounds/ambient_sounds/sky-lanterns-loop.ogg",
+    "mecard/sounds/ambient_sounds/sky-lanterns.ogg",
+    "mecard/sounds/ambient_sounds/sky-whale-loop.ogg",
+    "mecard/sounds/ambient_sounds/sky-whale-out.ogg",
+    "mecard/sounds/ambient_sounds/sky-whale.ogg",
+    "mecard/sounds/ambient_sounds/snow-cap.ogg",
+    "mecard/sounds/ambient_sounds/snow-geese-loop.ogg",
+    "mecard/sounds/ambient_sounds/spectre-rise.ogg",
+    "mecard/sounds/ambient_sounds/steam-vent-loop.ogg",
+    "mecard/sounds/ambient_sounds/steam-vent-out.ogg",
+    "mecard/sounds/ambient_sounds/usable-eject.ogg",
+    "mecard/sounds/ambient_sounds/volcano-smoke-loop.ogg",
+    "mecard/sounds/ambient_sounds/weary-sweat-loop.ogg",
+    "mecard/sounds/ambient_sounds/whirl-loop.ogg",
+    "mecard/sounds/ambient_sounds/whistling-hero.ogg",
+    "mecard/sounds/ambient_sounds/wisps.ogg",
+    "mecard/sounds/ambient_sounds/witch-flight-loop.ogg",
+    "mecard/sounds/ambient_sounds/witch-flight.ogg",
     "mecard/sounds/blink.ogg",
     "mecard/sounds/bump.ogg",
     "mecard/sounds/card.wav",
@@ -1781,9 +2469,11 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/sounds/statuses/concentrated.ogg",
     "mecard/sounds/statuses/confused.ogg",
     "mecard/sounds/statuses/counter.ogg",
+    "mecard/sounds/statuses/crack.ogg",
     "mecard/sounds/statuses/demonic.ogg",
     "mecard/sounds/statuses/disarm.ogg",
     "mecard/sounds/statuses/dodge.ogg",
+    "mecard/sounds/statuses/dressing.ogg",
     "mecard/sounds/statuses/electrocuted.ogg",
     "mecard/sounds/statuses/element_coating.ogg",
     "mecard/sounds/statuses/enchanted.ogg",
@@ -1798,6 +2488,9 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/sounds/statuses/furious.ogg",
     "mecard/sounds/statuses/giant.ogg",
     "mecard/sounds/statuses/healing.ogg",
+    "mecard/sounds/statuses/heavy.ogg",
+    "mecard/sounds/statuses/hidden.ogg",
+    "mecard/sounds/statuses/iron_shield.ogg",
     "mecard/sounds/statuses/knight.ogg",
     "mecard/sounds/statuses/lucidity.ogg",
     "mecard/sounds/statuses/marked.ogg",
@@ -1980,9 +2673,11 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/statuses/concentration.png",
     "mecard/statuses/confusion.png",
     "mecard/statuses/counter.png",
+    "mecard/statuses/crack.png",
     "mecard/statuses/demonic.png",
     "mecard/statuses/disarm.png",
     "mecard/statuses/dodge.png",
+    "mecard/statuses/dressing.png",
     "mecard/statuses/electrocuted.png",
     "mecard/statuses/explosive.png",
     "mecard/statuses/fleeting.png",
@@ -1991,6 +2686,9 @@ export const ASSET_PATHS: readonly AssetPath[] = [
     "mecard/statuses/furious.png",
     "mecard/statuses/giant.png",
     "mecard/statuses/healing.png",
+    "mecard/statuses/heavy.png",
+    "mecard/statuses/hidden.png",
+    "mecard/statuses/iron_shield.png",
     "mecard/statuses/lucidity.png",
     "mecard/statuses/mark.png",
     "mecard/statuses/mine.png",

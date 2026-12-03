@@ -26,7 +26,7 @@ export class ForgeHalt extends DeckHalt {
                 clothes: rgba(1, 0.45, 0.15),
                 hatColor: rgba(0.4, 0.3, 0.2),
                 cues: { pick: "strike" },
-                item: "hammer"
+                item: "hammer",
             },
         )
     }
@@ -52,7 +52,7 @@ export class ForgeHalt extends DeckHalt {
                         const made = this.run.changeDeck(deck, changed => forge(withCopies(changed, cards, hero.unlimited), cards))
                         this.#forged = n
                         const more = n == 1 && this.run.heroes.some(other => other.decks.some(each => this.fits(each)))
-                        if (more) this.start(ctx)
+                        if(more) this.start(ctx)
                         else ctx.tell([FUSION.as("Forgée"), " :"], fusionShown(made, deck))
                     }, { back: pick })
                 }, { back: ask, unlimited: hero.unlimited, among: composable })

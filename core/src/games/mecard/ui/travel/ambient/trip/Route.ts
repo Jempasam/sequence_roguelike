@@ -1,4 +1,4 @@
-import type { Point } from "../../../../../../engine/math"
+import type { Area, Point } from "../../../../../../engine/math"
 import { lerp } from "../../../../../../engine/math"
 import type { Random } from "../../../../../../engine/particles"
 
@@ -10,7 +10,7 @@ export interface RouteInput {
     readonly from: Point
     readonly to: Point
     readonly random: Random
-    readonly size: { readonly width: number, readonly height: number }
+    readonly bounds: Area
 }
 
 /** How a trip goes from a point to another: the path it draws. */
@@ -66,9 +66,9 @@ export const wander: Route = ({ from, to, random }) => {
  * A round that leaves a point and comes back to it: the traveler goes out, strolls around, and returns to
  * where it left from. Its end is not used.
  */
-export const loop: Route = ({ from, random, size }) => {
+export const loop: Route = ({ from, random, bounds }) => {
     const radius = 22 + random() * 18
-    const toCenter = Math.atan2(size.height / 2 - from.y, size.width / 2 - from.x)
+    const toCenter = Math.atan2(bounds.y + bounds.height / 2 - from.y, bounds.x + bounds.width / 2 - from.x)
     const heading = toCenter + (random() - 0.5) * 1.6
     const center = { x: from.x + Math.cos(heading) * radius, y: from.y + Math.sin(heading) * radius }
     const start = heading + Math.PI

@@ -82,7 +82,7 @@ export abstract class BlowCard extends AbstractCard<Action> {
 
     static #blow(card: BlowCard): Action {
         return {
-            use: function ({ battle, unit }){
+            use: function({ battle, unit }){
                 sweep(battle, SWING_TIME, share => {
                     return [Previews.polygon(card.reach(battle, unit, unit, share), PHYSICAL_COLOR)]
                 })

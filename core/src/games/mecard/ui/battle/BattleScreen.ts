@@ -2,7 +2,7 @@ import type { Painter } from "../../../../engine/gpu"
 import type { InputFrame } from "../../../../engine/input"
 import { Color } from "../../../../engine/math"
 import type { Wood } from "../look/wood"
-import type { Area } from "../../../../engine/math"
+import type { Area, Point } from "../../../../engine/math"
 import type { AmbientUnit } from "../travel/ambient/AmbientContext"
 import { AnimationChain, Box, Button, FrameClock, Image, instant, NineSlice, Panel } from "../../../../engine/ui"
 import type { UiAnimation, Layer, Theme, UiRoot } from "../../../../engine/ui"
@@ -31,16 +31,23 @@ import { PlayControl } from "../hud/PlayControl"
 import { CONTROLS_FRAME, PlayControlView } from "../hud/PlayControlView"
 import { BattleScene } from "./BattleScene"
 import { ArenaView } from "./ArenaView"
+import { groundOf } from "./arenaGrounds"
+import type { Visual } from "../../sim/base/Visual"
 import { BrownBackdrop } from "./BrownBackdrop"
 import { BoardView } from "./BoardView"
+import { BoardCameraInput } from "./BoardCameraInput"
 import { Draft } from "./Draft"
 import { Hud } from "./Hud"
 import { NO_PREVIEW } from "./Hud"
 import type { HudHost, Mode } from "./Hud"
+import { GAP, MARGIN } from "../hud/BattleGrid"
 import type { UiRect } from "../hud/BattleGrid"
-import { StatusList } from "../hud/StatusList"
+import { PHASE_STRIP_HEIGHT, PhaseStrip } from "../hud/PhaseStrip"
+import type { PhaseStep } from "../hud/PhaseStrip"
+import { isLargeArena } from "./BoardCamera"
 import type { ShownStatus } from "./BattleScene"
 import { ArenaHearts } from "../hud/ArenaHearts"
+import { StatusList } from "../hud/StatusList"
 import { Detail } from "../hud/Detail"
 import { DetailTooltip } from "../hud/DetailTooltip"
 import { DIM_TEXT } from "../look/theme"
@@ -114,6 +121,9 @@ export interface BattleScreenOptions {
     /** The color of the place of the battle, the hue of the wood of the panels, none for plain wood. */
     placeColor?(): Color|null
 
+    /** The look of the ground of the place, for an arena with none of its own, a default one when untold. */
+    ground?(): Visual
+
     /** The battle shown is over, and was shown to its end. */
     over(battle: Battle): void
 
@@ -125,7 +135,7 @@ export interface BattleScreenOptions {
 }
 
 /**
- * The phase of combat on the screen: one battle, the arena in the middle, the interface around it. Between
+ * The phase of combat on the screen: one battle, its arena over the whole screen, panels over it. Between
  * the rounds, the players put a chain together for each of their units; the bots have planned theirs, and
  * show it. Then the round is played out at once, and shown back from what the battle told, slow enough to
  * follow, before the next one starts and draws, shown the same way.
@@ -260,6 +270,7 @@ export class BattleScreen implements HudHost {
         this.#battleAnimations.animates = unit => {
             return !this.#locks.isLocked(unit) && unit.team === this.viewpoint && unit.controller === "player"
         }
+        this.#battleAnimations.shows = unit => this.#board.sight.seen(unit)
         this.#battleAnimations.onSelect = unit => {
             this.active = unit
             // While a round plays, the arena lights the unit acting: the selection is not touched.
@@ -267,21 +278,30 @@ export class BattleScreen implements HudHost {
                 this.#chosen = unit
                 this.#board.chosen = unit
             }
+            // Wherever a hand took the view, it goes after what is selected again.
+            this.#board.camera.resume()
             this.#hud.follow(unit)
         }
         this.#board =new BoardView(theme.font, theme.white, this.scene, sprites)
+        this.#cameraInput = new BoardCameraInput(this.#board, unit => {
+            this.options.sounds?.press()
+            this.#choose(unit)
+            // Picked on the arena, it shows already: the view stays where it is.
+            this.#followed = unit
+            this.#board.camera.hold()
+        })
         // Made before the panels, so they lie over it, and the hearts between.
         const floor = ui.addLayer("battle-floor")
-        this.#arenaView = new ArenaView(theme, this.#board, engine, sprites)
-        this.#floor = floor
+        this.#arenaView = new ArenaView(theme, this.#board, sprites)
         // Under the arena, over the whole screen: very dark brown where nothing else lies.
-        floor.content.add(new BrownBackdrop(theme), { x: "stretch", y: "stretch" })
+        floor.content.add(new BrownBackdrop(theme, () => options.placeColor?.() ?? null), { x: "stretch", y: "stretch" })
+        floor.content.add(this.#arenaView, { x: "stretch", y: "stretch" })
         const arena = ui.addLayer("battle-arena")
         this.#arenaHearts = new ArenaHearts(theme, arena, sprites, (unit, _heart, over) => {
             this.hoverUnit(unit, over)
         }, (unit, process, over) => this.#hoverProcess(unit, process, over),
         (unit, status, over) => this.#hoverStatus(unit, status, over))
-        const main = ui.addLayer("battle")
+        const main = ui.addLayer("battle", { texture: true })
         // Over the panels, kept from one build of them to the next, and laid over the arena by each frame.
         const controls = ui.addLayer("battle-controls")
         // Over everything, so the bubbles of the details lie over the panels and the controls.
@@ -291,13 +311,14 @@ export class BattleScreen implements HudHost {
         this.#hud = new Hud(
             theme, main, this, () => ({ width: ui.width, height: ui.height }), this.#tooltip.hearLink,
         )
+        // At the top middle: the steps of the round, its button under them, then the controls.
+        this.#phases = new PhaseStrip(theme)
+        controls.content.add(this.#phases, { x: "center", y: "start", offsetY: MARGIN })
         this.#controlsView = new PlayControlView(theme, this.#playControl)
         this.#controlsRow.add(this.#controlsView)
-        controls.content.add(this.#controlsRow, { x: "start", y: "start" })
-        this.#controls = controls
-        // At the top right corner of the arena, placed with it by each frame.
         this.#tactical = this.#tacticalButton()
-        controls.content.add(this.#tactical, { x: "end", y: "start" })
+        this.#controlsRow.add(this.#tactical)
+        controls.content.add(this.#controlsRow, { x: "center", y: "start", offsetY: this.#controlsTop })
         this.#statusList = new StatusList(theme, controls, sprites, (unit, status, over) => {
             this.#hoverStatus(unit, status, over)
         }, (unit, process, over) => this.#hoverProcess(unit, process, over))
@@ -329,6 +350,14 @@ export class BattleScreen implements HudHost {
         return this.visible && this.#arenaRoom !== null && this.#fitted === this.#engine
     }
 
+    /** Where the point (0, 0) of the arena lies in the interface, none while it is not settled. */
+    public get arenaOrigin(): Point|null {
+        const room = this.#arenaRoom
+        if(!room || !this.arenaSettled) return null
+        const { x, y } = this.#board.origin
+        return { x: room.left + x, y: room.top + y }
+    }
+
     /** The ground of the arena shown, in the interface, none while it is not settled. */
     public get terrain(): Area|null {
         const room = this.#arenaRoom
@@ -344,7 +373,10 @@ export class BattleScreen implements HudHost {
     public get shownUnits(): AmbientUnit[] {
         const room = this.#arenaRoom
         if(!room || !this.arenaSettled) return []
-        return this.scene.living.map(({ unit, direction, hearts }) => {
+        const seen = this.scene.living.filter(({ unit }) => {
+            return this.#board.sight.seen(unit) && this.#onScreen(unit)
+        })
+        return seen.map(({ unit, direction, hearts }) => {
             const { x, y } = this.#board.positionOf(unit)
             const [headX, headY] = this.#board.heartsAnchor(unit)
             return {
@@ -368,42 +400,58 @@ export class BattleScreen implements HudHost {
         return this.#ready || this.#launched || this.#locks.isLocked(unit)
     }
 
+    /** Does a unit show on the arena: seen by the team of the players? */
+    public isSeen(unit: Unit): boolean {
+        return this.#board.sight.seen(unit)
+    }
+
     /** Stop showing the battle. */
     public dispose(): void {
         this.#unregisterObservers()
         this.#stopAnimations()
+        this.#board.dispose()
     }
 
     /**
-     * Play on what the battle told, then draw the arena in the world, in the room the panels leave. The input
-     * was given to the interface already, so the clicks a widget took are consumed.
+     * Play on what the battle told, then lay the arena under the panels. The input was given to the interface
+     * already, so the clicks a widget took are consumed.
      */
-    public frame(input: InputFrame, _world: Painter, dt: number): void {
+    public frame(input: InputFrame, world: Painter, dt: number): void {
         // The panels are sized from the interface: a new size of the window lays them out again.
         const size = `${this.ui.width}×${this.ui.height}`
         if(size !== this.#size){
             this.#size = size
             this.refresh()
         }
-        this.#clickArena(input)
+        // The board is read as it was laid out at the frame before, which is what the players act on.
+        if(this.#arenaRoom) this.#cameraInput.read(input, this.#arenaRoom, this.ui.scale, dt)
         this.#tooltip.frame(input)
         this.#clock.advance(dt)
         if(this.mode === "playing") this.#board.acting = this.scene.actor
-        if(this.scene.version !== this.#shownVersion) this.refresh()
+        const sightChanged = this.#board.sight.update(this.scene, this.#watching, dt)
+        if(sightChanged || this.scene.version !== this.#shownVersion) this.refresh()
         this.ui.update(dt)
         this.#hud.frame(dt)
         const room = this.#placeArena()
         const { left, top } = room
-        this.#board.fit(this.#engine, this.#arenaView.roomIn(room.right - left, room.bottom - top))
+        const clear = this.#placeControls()
+        this.#phases.step = this.scene.step
+        this.#moveCamera(dt, clear)
+        this.#board.ground = this.options.ground?.() ?? this.#defaultGround
+        this.#board.fit(this.#engine, this.#arenaView.roomIn(room.right - left, room.bottom - top), clear)
         this.#fitted = this.#engine
+        // Drawn in a texture of its own, before the interface draws the arena it lies on.
+        this.#board.fog.prepare(world, this.#board.sight, this.#engine.arena, this.#board.settledMeter)
+        this.#board.prepare(world)
         this.#arenaHearts.place(unit => {
             const [x, y] = this.#board.heartsAnchor(unit)
             return [left + x, top + y] as const
         }, unit => {
             const [x, y] = this.#board.feetAnchor(unit)
             return [left + x, top + y] as const
-        })
-        this.#statusList.place(room)
+        }, unit => this.#onScreen(unit))
+        const { picture, under } = this.#hud.leftZones
+        this.#statusList.place(picture, under)
         // The arena takes no pointer: it is over it when over no widget.
         const { pointerX, pointerY } = this.ui
         const arenaUnit = this.ui.hovered ? null : this.#board.unitAt(pointerX - left, pointerY - top)
@@ -426,7 +474,8 @@ export class BattleScreen implements HudHost {
         this.#board.indicators = []
         this.#hovers?.remove()
         this.#tooltip.reset()
-        this.#hovers = Detail.all(this.#hud.refresh(), this.#arenaHearts.rebuild(this.scene))
+        const rows = this.#arenaHearts.rebuild(this.scene, unit => this.#board.sight.seen(unit))
+        this.#hovers = Detail.all(this.#hud.refresh(), rows)
         this.#tooltip.attach(this.#hovers)
         this.#listed = undefined
         this.#shownVersion = this.scene.version
@@ -506,16 +555,29 @@ export class BattleScreen implements HudHost {
     readonly #playControl: PlayControl
     readonly #controlsView: PlayControlView
 
-    /** The playing controls, at the top left corner of the arena. */
+    /** The playing controls and the button of the tactical view, under the steps of the round. */
     readonly #controlsRow = new Box("row", { gap: 2 })
-    readonly #controls: Layer
 
-    /** The button of the tactical view, at the top right corner of the arena. */
+    /** The button of the tactical view, at the end of that row. */
     #tactical: Panel
+
+    /** The steps of the round, the one shown lit. */
+    readonly #phases: PhaseStrip
+
+    /** What reads the mouse and the keyboard on the arena. */
+    readonly #cameraInput: BoardCameraInput
+
+    /** The battle the camera was last pointed at when it was newly shown, none before the first. */
+    #looked: Battle|null = null
+
+    /** The unit selected the camera was last told of, none for none. */
+    #followed: Unit|null = null
+
+    /** The ground of the arenas when the host tells none. */
+    readonly #defaultGround = groundOf()
 
     /** The arena as a component, in the layer under the hearts. */
     readonly #arenaView: ArenaView
-    readonly #floor: Layer
 
     /** Where the arena lies in the interface, as last placed. */
     #arenaRoom: UiRect|null = null
@@ -576,7 +638,17 @@ export class BattleScreen implements HudHost {
         take()
         if(phase === "over") this.#finish()
         else if(phase === "draw" && this.#drives) this.#nextRound()
-        else this.#startPlanning()
+        else {
+            this.scene.step = phase === "draw" ? "draw" : "choice"
+            this.#startPlanning()
+        }
+    }
+
+    /** Show a step of the round once what was told before it has played. */
+    #stepTo(step: PhaseStep): void {
+        this.animations.add(instant(() => {
+            this.scene.step = step
+        }))
     }
 
     /** Add what the battle tells to what the screen plays, as it comes. */
@@ -613,7 +685,14 @@ export class BattleScreen implements HudHost {
                     this.#launched = true
                     this.drafts.clear()
                     this.refresh()
+                    this.#stepTo("preparation")
                 }),
+                // THE STEPS OF THE ROUND //
+                battle.signals.phase.add(phase => {
+                    if(phase === "draw") this.#stepTo("draw")
+                }),
+                battle.prepEnded.add(() => this.#stepTo("usables")),
+                battle.passStarted.add(() => this.#stepTo("combat")),
             ],
             holds,
         ))
@@ -663,7 +742,11 @@ export class BattleScreen implements HudHost {
     /** Tie the panels to what the players do. */
     #connectInputs(): void {
         this.#hud.actions = {
-            choose: unit => this.#choose(unit),
+            choose: unit => {
+                this.#choose(unit)
+                // Even the unit already followed: picking it in the panels asks to see it.
+                this.#board.camera.resume()
+            },
             pick: card => this.#pick(card),
             remove: place => this.#remove(place),
             variant: (place, variant) => this.#variant(place, variant),
@@ -671,6 +754,7 @@ export class BattleScreen implements HudHost {
             toggleUsable: index => this.#toggleUsable(index),
             launch: () => this.launch(),
             skip: () => this.#skip(),
+            rebuild: () => this.refresh(),
         }
     }
 
@@ -788,23 +872,15 @@ export class BattleScreen implements HudHost {
     /** Put a button of the tactical view built from what is shown in the place of the one there. */
     #showTactical(): void {
         const next = this.#tacticalButton()
-        const content = this.#controls.content
-        content.remove(this.#tactical)
+        this.#controlsRow.remove(this.#tactical)
         this.#tactical = next
-        content.add(next, { x: "end", y: "start", ...this.#tacticalOffset() })
-    }
-
-    /** The offsets laying the button of the tactical view at the top right corner of the arena. */
-    #tacticalOffset(): { offsetX: number, offsetY: number } {
-        const room = this.#arenaRoom
-        return room ? { offsetX: this.ui.width - room.right, offsetY: room.top } : { offsetX: 0, offsetY: 0 }
+        this.#controlsRow.add(next)
     }
 
     #skip(): void {
         if(this.skippable) this.catchUp()
     }
 
-    /** Lay the arena over the room the panels leave, and tell where it lies. */
     /** Where the units and the deck are in the interface, for the particles. */
     public readonly anchors: BattleAnchors = {
         unitPosition: unit => this.#unitAt(unit, (x, y) => ({ x, y })),
@@ -813,51 +889,75 @@ export class BattleScreen implements HudHost {
         deckPile: () => this.#hud.pileCenter(),
     }
 
-    /** A point of a unit on the arena, in the interface, none while the arena is not placed. */
+    /** A point of a unit on the arena, in the interface, none while it is unseen or the arena not placed. */
     #unitAt<T>(unit: Unit, make: (x: number, y: number) => T, feet = false): T|null {
         const room = this.#arenaRoom
-        if(!room || !this.visible) return null
+        if(!room || !this.visible || !this.#board.sight.seen(unit) || !this.#onScreen(unit)) return null
         const [x, y] = feet ? this.#board.feetAnchor(unit) : this.#board.heartsAnchor(unit)
         return make(room.left + x, room.top + y)
     }
 
+    /** Tell where the arena lies, over the whole interface. */
     #placeArena(): UiRect {
         const room = this.#hud.arenaRoom()
-        const view = this.#arenaView
-        const last = this.#arenaRoom
-        if(!last){
-            this.#floor.content.add(view, { x: "start", y: "start", offsetX: room.left, offsetY: room.top })
-        } else if(last.left !== room.left || last.top !== room.top){
-            this.#floor.content.setSlot(view, { offsetX: room.left, offsetY: room.top })
-        }
-        const width = room.right - room.left
-        const height = room.bottom - room.top
-        if(!last || last.right - last.left !== width || last.bottom - last.top !== height){
-            view.fixedSize = { width, height }
-        }
-        if(!last || last.left !== room.left || last.top !== room.top){
-            this.#controls.content.setSlot(this.#controlsRow, { offsetX: room.left, offsetY: room.top })
-        }
-        if(!last || last.right !== room.right || last.top !== room.top){
-            this.#controls.content.setSlot(this.#tactical, {
-                offsetX: this.ui.width - room.right, offsetY: room.top,
-            })
-        }
         this.#arenaRoom = room
         return room
     }
 
-    /** Select the unit a click on the arena lands on, the click no widget took. */
-    #clickArena(input: InputFrame): void {
-        const room = this.#arenaRoom
-        if(!room) return
-        for(const event of input.events){
-            if(event.type !== "pointer-down" || event.button !== 0 || event.consumed) continue
-            const unit = this.#board.unitAt(event.x / this.ui.scale - room.left, event.y / this.ui.scale - room.top)
-            if(!unit) continue
-            this.options.sounds?.press()
-            this.#choose(unit)
+    /**
+     * Give the steps of the round the width the columns of panels leave.
+     *
+     * @returns What nothing lies over of the arena: what the panels leave, under the controls.
+     */
+    #placeControls(): UiRect {
+        const clear = this.#hud.clearRoom()
+        const width = clear.right - clear.left
+        const strip = { width, height: PHASE_STRIP_HEIGHT }
+        if(this.#phases.fixedSize?.width !== width) this.#phases.fixedSize = strip
+        const under = this.#controlsTop + this.#controlsRow.measure(Infinity).preferredHeight + GAP
+        return { ...clear, top: Math.max(clear.top, under) }
+    }
+
+    /** Where the playing controls lie, under the button of the round, in virtual pixels from the top. */
+    get #controlsTop(): number {
+        return this.#hud.roundBottom + GAP
+    }
+
+    /**
+     * Point the camera of the board before the arena is fitted: on a unit of the players when another
+     * battle is shown, then after the unit selected once it is past an edge of what is clear of the arena,
+     * as long as the players see it and no hand drags the view.
+     */
+    #moveCamera(dt: number, clear: UiRect): void {
+        const { camera, sight } = this.#board
+        const battle = this.#engine
+        camera.advance(dt)
+        // A BATTLE NEWLY SHOWN: ITS UNITS ARE IN THE SCENE ONCE IT IS FILLED //
+        if(this.#looked !== battle){
+            const shown = this.scene.living.filter(({ unit }) => battle.units.includes(unit))
+            if(shown.length > 0){
+                this.#looked = battle
+                camera.reset()
+                const team = this.viewpoint
+                const own = shown.find(({ unit }) => unit.team === team && unit.controller === "player")
+                // A SMALL ARENA IS SHOWN CENTERED //
+                if(own && isLargeArena(battle.arena)) camera.centerOn(own.position)
+            }
         }
+        // THE UNIT SELECTED: ANOTHER ONE, EVEN AT THE TURN OF A ROUND, IS FOLLOWED WHATEVER A HAND DID //
+        const selected = this.active
+        if(selected !== this.#followed){
+            this.#followed = selected
+            camera.resume()
+        }
+        if(!selected || this.#cameraInput.dragging || !sight.seen(selected)) return
+        const shown = this.scene.of(selected)
+        if(shown) camera.follow(shown.position, dt, this.#board.groundWithin(clear))
+    }
+
+    /** Is a unit in the part of the arena shown? */
+    #onScreen(unit: Unit): boolean {
+        return this.#board.shows(this.#board.positionOf(unit))
     }
 
     /** Highlight the unit of a status while the pointer is over its icon, and say what the status is. */
@@ -897,34 +997,47 @@ export class BattleScreen implements HudHost {
         this.#showHovered()
     }
 
-    /** Say what the thing hovered does, at any time, and show what it would do during the preparation. */
+    /**
+     * The team whose sight the arena is shown through, none to show all of it: a battle nobody plays, or one
+     * over, shown to its end.
+     */
+    get #watching(): Team|null {
+        const battle = this.#engine
+        if(battle.phase === "over" && this.mode !== "playing") return null
+        return battle.units.some(unit => unit.controller === "player") ? this.viewpoint : null
+    }
+
+    /**
+     * Say what the thing hovered does, at any time, and show what it would do during the preparation, as the
+     * team watching sees the battle: what it does not see is in the way of nothing.
+     */
     #showHovered(): void {
+        const watching = this.#watching
+        const previews = (): readonly Indicator[] => this.#previewHovered()
+        this.#board.indicators = watching ? this.#engine.lookingThrough(watching, previews) : previews()
+    }
+
+    /** What the thing hovered would do, drawn over the arena: nothing for a unit that does not show. */
+    #previewHovered(): readonly Indicator[] {
         const hovered = this.#hovered
         const battle = this.#engine
         const planning = this.mode === "planning"
-        if(!hovered){
-            this.#board.indicators = []
-            return
-        }
+        if(!hovered) return []
         if("thing" in hovered){
             const { unit, thing } = hovered
-            this.#board.indicators = planning ? thing.preview?.({ battle, unit, pose: unit })?.indicators ?? [] : []
-            return
+            if(!planning || !this.isSeen(unit)) return []
+            return thing.preview?.({ battle, unit, pose: unit })?.indicators ?? []
         }
         if("card" in hovered){
             const { card } = hovered
-            const preview = planning ? this.#draft()?.previewWith(battle, card) ?? null : null
-            this.#board.indicators = indicatorsOf(preview)
-            return
+            return indicatorsOf(planning ? this.#draft()?.previewWith(battle, card) ?? null : null)
         }
         const { unit, index } = hovered
-        const draft = planning ? this.drafts.get(unit) : undefined
-        const shown = planning ? undefined : this.scene.of(unit)?.chain
-        const plan = draft ? draft.chain : shown ? new CardChain(shown.cards) : battle.planOf(unit)
-        const preview = !planning ? null : draft
+        if(!planning || !this.isSeen(unit)) return []
+        const draft = this.drafts.get(unit)
+        return indicatorsOf(draft
             ? draft.previewRoot(battle, index)
-            : plan?.preview(battle, unit)[index] ?? null
-        this.#board.indicators = indicatorsOf(preview)
+            : battle.planOf(unit)?.preview(battle, unit)[index] ?? null)
     }
 
     /** Open the preparation on the screen: a draft for each unit the players may plan. */
@@ -982,6 +1095,7 @@ export class BattleScreen implements HudHost {
     }
 
     #finish(): void {
+        this.scene.step = null
         this.#board.acting = null
         this.mode = "planning"
         this.drafts.clear()

@@ -1,0 +1,139 @@
+
+=== screen 2026-12-01T01:15:39.215Z
+432 situations, solo et équipe, contre monstres et en duel
+poids : part des décisions changées au plus
+  idleTurn : 59.5 % (cherché)
+  endThreatGap : 41.0 % (cherché)
+  endFlank : 40.3 % (cherché)
+  endCornered : 30.6 % (cherché)
+  lostStride : 29.9 % (cherché)
+  endAllyGap : 29.2 % (cherché)
+  endCrowd : 25.2 % (cherché)
+  endReadiness : 7.9 % (cherché)
+  foesHit : 3.2 % (cherché)
+  endSight : 0.0 % (fixe)
+9 poids cherchés ; ancres fixes : damage, foeDamage
+
+
+
+=== search 2026-12-01T01:17:39.829Z
+
+=== search 2026-12-01T14:03:49.360Z
+génération 4 : 196 combats par candidat, moyenne 0.505, meilleur 0.559, population 0.504, 0 abandon(s), 293 s
+génération 5 : 212 combats par candidat, moyenne 0.615, meilleur 0.665, population 0.605, 0 abandon(s), 203 s
+génération 6 : 220 combats par candidat, moyenne 0.621, meilleur 0.633, population 0.577, 0 abandon(s), 251 s
+génération 7 : 236 combats par candidat, moyenne 0.555, meilleur 0.607, population 0.537, 0 abandon(s), 288 s
+7 générations, 28.0 min de recherche
+poids : départ -> moyenne
+  idleTurn : 0.00 -> 0.05
+  endThreatGap : 0.00 -> 0.15
+  endFlank : 0.00 -> 0.08
+  endCornered : 0.00 -> -0.05
+  lostStride : 0.00 -> 0.01
+  endAllyGap : 0.00 -> 0.18
+  endCrowd : 0.00 -> 0.02
+  endReadiness : 0.00 -> 0.10
+  foesHit : 0.00 -> -0.02
+
+
+
+=== search 2026-12-01T14:21:05.404Z
+génération 8 : 248 combats par candidat, moyenne 0.519, meilleur 0.613, population 0.549, 0 abandon(s), 425 s
+génération 9 : 272 combats par candidat, moyenne 0.572, meilleur 0.598, population 0.563, 0 abandon(s), 442 s
+9 générations, 42.5 min de recherche
+poids : départ -> moyenne
+  idleTurn : 0.00 -> 0.15
+  endThreatGap : 0.00 -> 0.14
+  endFlank : 0.00 -> 0.09
+  endCornered : 0.00 -> -0.04
+  lostStride : 0.00 -> -0.09
+  endAllyGap : 0.00 -> 0.17
+  endCrowd : 0.00 -> -0.03
+  endReadiness : 0.00 -> 0.07
+  foesHit : 0.00 -> -0.04
+
+
+
+=== search 2026-12-01T14:35:33.305Z
+génération 10 : 296 combats par candidat, moyenne 0.562, meilleur 0.603, population 0.560, 0 abandon(s), 466 s
+génération 11 : 320 combats par candidat, moyenne 0.584, meilleur 0.652, population 0.595, 0 abandon(s), 328 s
+génération 12 : 340 combats par candidat, moyenne 0.567, meilleur 0.583, population 0.554, 0 abandon(s), 313 s
+12 générations, 60.9 min de recherche
+poids : départ -> moyenne
+  idleTurn : 0.00 -> 0.10
+  endThreatGap : 0.00 -> 0.11
+  endFlank : 0.00 -> 0.13
+  endCornered : 0.00 -> -0.10
+  lostStride : 0.00 -> -0.11
+  endAllyGap : 0.00 -> 0.14
+  endCrowd : 0.00 -> -0.05
+  endReadiness : 0.00 -> -0.05
+  foesHit : 0.00 -> -0.07
+
+
+
+=== search 2026-12-01T14:54:00.420Z
+génération 13 : 356 combats par candidat, moyenne 0.573, meilleur 0.600, population 0.563, 0 abandon(s), 318 s
+génération 14 : 372 combats par candidat, moyenne 0.576, meilleur 0.616, population 0.587, 1 abandon(s), 629 s
+14 générations, 76.7 min de recherche
+poids : départ -> moyenne
+  idleTurn : 0.00 -> 0.13
+  endThreatGap : 0.00 -> 0.15
+  endFlank : 0.00 -> 0.13
+  endCornered : 0.00 -> -0.09
+  lostStride : 0.00 -> -0.09
+  endAllyGap : 0.00 -> 0.12
+  endCrowd : 0.00 -> -0.09
+  endReadiness : 0.00 -> -0.20
+  foesHit : 0.00 -> -0.07
+
+
+
+=== report 2026-12-01T15:09:48.629Z
+14 générations, 1 recherche(s) lue(s)
+poids : départ -> moyenne ± dispersion
+  idleTurn : 0.00 -> 0.13 ±0.10 (garder)
+  endThreatGap : 0.00 -> 0.15 ±0.09 (garder)
+  endFlank : 0.00 -> 0.13 ±0.05 (garder)
+  endCornered : 0.00 -> -0.09 ±0.05 (garder)
+  lostStride : 0.00 -> -0.09 ±0.11 (garder)
+  endAllyGap : 0.00 -> 0.12 ±0.07 (garder)
+  endCrowd : 0.00 -> -0.09 ±0.13 (garder)
+  endReadiness : 0.00 -> -0.20 ±0.16 (garder)
+  foesHit : 0.00 -> -0.07 ±0.06 (garder)
+aucun poids à retirer
+
+
+
+=== search 2026-12-01T15:10:01.550Z
+génération 15 : 404 combats par candidat, moyenne 0.654, meilleur 0.697, population 0.648, 0 abandon(s), 627 s
+génération 16 : 440 combats par candidat, moyenne 0.599, meilleur 0.611, population 0.578, 0 abandon(s), 655 s
+16 générations, 98.1 min de recherche
+poids : départ -> moyenne
+  idleTurn : 0.00 -> 0.05
+  endThreatGap : 0.00 -> 0.15
+  endFlank : 0.00 -> 0.14
+  endCornered : 0.00 -> -0.16
+  lostStride : 0.00 -> -0.15
+  endAllyGap : 0.00 -> 0.10
+  endCrowd : 0.00 -> -0.09
+  endReadiness : 0.00 -> -0.19
+  foesHit : 0.00 -> -0.06
+
+
+
+=== report 2026-12-01T15:31:24.214Z
+16 générations, 1 recherche(s) lue(s)
+poids : départ -> moyenne ± dispersion
+  idleTurn : 0.00 -> 0.05 ±0.11 (garder)
+  endThreatGap : 0.00 -> 0.15 ±0.07 (garder)
+  endFlank : 0.00 -> 0.14 ±0.05 (garder)
+  endCornered : 0.00 -> -0.16 ±0.07 (garder)
+  lostStride : 0.00 -> -0.15 ±0.09 (garder)
+  endAllyGap : 0.00 -> 0.10 ±0.07 (garder)
+  endCrowd : 0.00 -> -0.09 ±0.11 (garder)
+  endReadiness : 0.00 -> -0.19 ±0.16 (garder)
+  foesHit : 0.00 -> -0.06 ±0.06 (garder)
+aucun poids à retirer
+
+

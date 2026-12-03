@@ -1,4 +1,4 @@
-import type { AudioPort, Cancel, Sound, TimerPort } from "../../platform"
+import type { AudioPort, Cancel, Sound, TimerPort, Voice } from "../../platform"
 import type { Assets, AssetPath } from "../assets"
 
 import type { SoundFilter } from "./SoundFilter"
@@ -17,6 +17,15 @@ export interface SoundOptions {
 
     /** How long to wait before it plays, in milliseconds: none, or no timer to wait with, plays it now. */
     readonly delay?: number
+}
+
+/** A sound that loops, as its player hushes it and brings it back. */
+interface Loop {
+    /** Start its voice, nothing while its sound is not loaded. */
+    sing(): void
+
+    /** Stop its voice, if it has one. */
+    hush(): void
 }
 
 /**
@@ -58,40 +67,100 @@ export class SoundPlayer {
      * goes through the filters of its channel, then its own.
      */
     public play(channel: string, path: SoundPath, options: SoundOptions = {}): void {
-        if(this.#isDisposed) return
-        const { delay = 0 } = options
-        if(delay > 0 && this.timer){
-            const wait = this.timer.after(delay, () => {
-                this.#waits.delete(wait)
-                this.#play(channel, path, options)
-            })
-            this.#waits.add(wait)
-            return
-        }
-        this.#play(channel, path, options)
+        this.#begin(channel, path, options, false)
     }
 
     /**
-     * Let the sounds go, and play none more: a sound still loading is dropped when it arrives, and one still
-     * waiting is never played.
+     * Play a sound again and again on a channel, from its start, until the voice returned is stopped. It goes
+     * the way {@link SoundPlayer.play} does, and stopping it before it was heard, whether it was still
+     * loading or waiting, means it never is.
+     */
+    public loop(channel: string, path: SoundPath, options: SoundOptions = {}): Voice {
+        return this.#begin(channel, path, options, true)
+    }
+
+    /**
+     * Hush what loops until {@link SoundPlayer.resumeLoops}, each voice stopped as a voice is. Their handles
+     * still hold: stopping one meanwhile means it never comes back, and a loop asked for meanwhile is only
+     * heard once they resume. The sounds played once go on. Suspending twice does nothing.
+     */
+    public suspendLoops(): void {
+        if(this.#isSuspended) return
+        this.#isSuspended = true
+        for(const loop of this.#loops.values()) loop.hush()
+    }
+
+    /** Play again, from their start, the loops hushed by {@link SoundPlayer.suspendLoops}. */
+    public resumeLoops(): void {
+        if(!this.#isSuspended) return
+        this.#isSuspended = false
+        for(const loop of this.#loops.values()) loop.sing()
+    }
+
+    /**
+     * Let the sounds go, and play none more: a sound still loading is dropped when it arrives, one still
+     * waiting is never played, and what loops is stopped.
      */
     public dispose(): void {
         this.#isDisposed = true
         this.#sounds.clear()
         for(const wait of this.#waits) wait.cancel()
         this.#waits.clear()
+        for(const handle of [...this.#loops.keys()]) handle.stop()
     }
 
 
     /** The sounds asked for, each loaded once, none when it could not be. */
     readonly #sounds = new Map<SoundPath, Promise<Sound|null>>()
     readonly #waits = new Set<Cancel>()
+    /** What loops and was not stopped, by the handle given for it. */
+    readonly #loops = new Map<Voice, Loop>()
+    #isSuspended = false
     #isDisposed = false
 
-    #play(channel: string, path: SoundPath, options: SoundOptions): void {
-        void this.#sound(path).then(sound => {
-            if(sound && !this.#isDisposed) this.#start(sound, channel, options)
-        })
+    #begin(channel: string, path: SoundPath, options: SoundOptions, loop: boolean): Voice {
+        let stopped = this.#isDisposed
+        let voice: Voice|null = null
+        let loaded: Sound|null = null
+        let wait: Cancel|null = null
+        const sing = (): void => {
+            if(loaded) voice = this.#start(loaded, channel, options, loop)
+        }
+        const hush = (): void => {
+            voice?.stop()
+            voice = null
+        }
+        const handle: Voice = {
+            stop: () => {
+                if(stopped) return
+                stopped = true
+                wait?.cancel()
+                if(wait) this.#waits.delete(wait)
+                this.#loops.delete(handle)
+                voice?.stop()
+            },
+        }
+        if(stopped) return handle
+        if(loop) this.#loops.set(handle, { sing, hush })
+        const run = (): void => {
+            void this.#sound(path).then(sound => {
+                if(!sound || stopped || this.#isDisposed) return
+                loaded = sound
+                if(!loop || !this.#isSuspended) sing()
+            })
+        }
+        const { delay = 0 } = options
+        if(delay > 0 && this.timer){
+            const waiting = this.timer.after(delay, () => {
+                this.#waits.delete(waiting)
+                wait = null
+                run()
+            })
+            wait = waiting
+            this.#waits.add(waiting)
+        }
+        else run()
+        return handle
     }
 
     #sound(path: SoundPath): Promise<Sound|null> {
@@ -106,10 +175,10 @@ export class SoundPlayer {
         return loading
     }
 
-    #start(sound: Sound, channel: string, options: SoundOptions): void {
+    #start(sound: Sound, channel: string, options: SoundOptions, loop: boolean): Voice {
         const { settings, port } = this
         const filters = [...settings.filtersOf(channel), ...options.filters ?? []]
         const volume = settings.master * settings.volumeOf(channel) * (options.volume ?? 1)
-        port.play(sound, { volume, stages: filters.map(filter => filter.build(port)) })
+        return port.play(sound, { volume, stages: filters.map(filter => filter.build(port)), loop })
     }
 }

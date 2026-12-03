@@ -3,6 +3,7 @@ import type { Color } from "../../../../engine/math"
 import { Component, EMPTY_HINT, Rect } from "../../../../engine/ui"
 import type { SizeHint, UiEvent } from "../../../../engine/ui"
 
+import { drawFeetShadow } from "./feetShadow"
 import type { PixelArtActor } from "./PixelArtActor"
 import type { PartPlace } from "./PnjPose"
 import type { PnjAccessory, PnjPointer, PnjViewOptions } from "./PnjView"
@@ -60,6 +61,7 @@ export class PixelArtView extends Component {
         const depth = options.depth ?? 0
         this.#depth = typeof depth === "number" ? { x: depth, y: depth } : depth
         this.#interactive = options.interactive ?? true
+        this.#shadow = options.shadow ?? false
     }
 
 
@@ -174,6 +176,10 @@ export class PixelArtView extends Component {
         const pnj = this.actor.pnj
         painter.push()
         painter.setBlend("alpha")
+        if(this.#shadow){
+            const reach = pnj.layout.height * scale
+            drawFeetShadow(painter, feetX + this.#shiftX, feetY + this.#shiftY, reach)
+        }
         painter.translate(feetX + this.#shiftX, feetY + this.#shiftY)
         painter.scale(scale)
         const { layout } = pnj
@@ -225,6 +231,7 @@ export class PixelArtView extends Component {
     readonly #pointer: PnjPointer|null
     readonly #depth: { readonly x: number, readonly y: number }
     readonly #interactive: boolean
+    readonly #shadow: boolean
     #hat: PnjAccessory|null = null
     #hatColor: Color|null = null
     #mask: PnjAccessory|null = null

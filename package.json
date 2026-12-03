@@ -35,6 +35,8 @@
         "art:changed": "node scripts/renderArt.ts --changed",
         "art:preview": "node scripts/renderArt.ts --preview",
         "art:sync": "node scripts/syncArtTools.ts",
+        "scribble:extract": "node scripts/scribbleExtract.ts",
+        "scribble:verify": "node scripts/scribbleVerify.ts",
         "wasm": "node scripts/compileWasm.ts"
     },
     "devDependencies": {

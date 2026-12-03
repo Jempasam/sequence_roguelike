@@ -64,6 +64,11 @@ export function startGame(platform: Platform): Removable {
             soundSettings, platform.audio, assets, text => console.warn(text), platform.timer ?? null,
         )
         : null
+    // Without the focus the frames may stop, and with them what would end the loops: they are hushed.
+    const focusWatch = sounds && platform.focus?.watch(focused => {
+        if(focused) sounds.resumeLoops()
+        else sounds.suspendLoops()
+    })
     const game = sync?.role === "viewer"
         ? new MecardViewer(theme, ui, sync, assets, toWorld, toUi, sync.link, sounds)
         : new MecardGame(
@@ -117,6 +122,7 @@ export function startGame(platform: Platform): Removable {
     return {
         remove: () => {
             loop.stop()
+            focusWatch?.cancel()
             closed = true
             if(storage) void storage.close()
             if(game instanceof MecardViewer || game instanceof MecardGame) game.dispose()

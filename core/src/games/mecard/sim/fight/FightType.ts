@@ -2,6 +2,7 @@ import type { Text } from "../../../../semantic"
 import { colored, rgba } from "../base/Rgba"
 import type { Vector2 } from "../base/Vector2"
 import type { Visual } from "../base/Visual"
+import type { ArenaShape } from "../arena/ArenaShape"
 import type { HazardType } from "../hazard/HazardType"
 import type { Spot } from "../run/Journey"
 import type { Run } from "../run/Run"
@@ -11,11 +12,20 @@ import type { Fight, FightStage } from "./Fight"
 import type { FightCategory } from "./FightCategory"
 import { StandardFight } from "./StandardFight"
 
-/** A hazard a fight lays out, and where: the spot of its first body, and where it faces, its own by default. */
-export interface Laying {
+/**
+ * A hazard a fight lays out, and where it faces, its own by default: exactly at a spot of its arena, or where
+ * the {@link Ground} finds room closest to a side from 0, the left, to 1, the right, and a depth from 0, the
+ * monsters' side, to 1, the party's.
+ */
+export type Laying = {
     readonly type: HazardType
-    readonly at: Vector2
     readonly direction?: Vector2
+} & ({ readonly at: Vector2 } | { readonly side: number, readonly depth: number })
+
+/** The arena of a fight that is not the plain square: its shape, and how it looks, a key of a picture. */
+export interface FightArena {
+    readonly shape: ArenaShape
+    readonly look?: Visual
 }
 
 /** A party of a game that ended before, as it stood when it fell. */
@@ -64,13 +74,16 @@ export interface FightType {
     /** The sort it is: what the map shows of its place. */
     readonly category: FightCategory
 
-    /** The hazards laid out in the arena, once the monsters stand in it. None by default. */
+    /** The hazards it lays out in its arena, once the monsters stand in it, told for whoever lists them. None by default. */
     readonly hazards?: readonly Laying[]
 
     /** May a floor lay it, the run being as the context says? Always by default. */
     available?(context: FightContext): boolean
 
-    /** Put the monsters in the arena, and decide of them: see {@link FightStage}. A fight made calls it. */
+    /**
+     * Choose the arena, put the monsters and the hazards in it, and decide of them: see {@link FightStage}. A
+     * fight made calls it.
+     */
     populate(stage: FightStage): void
 
     /** Make a fight of this type for a run, on a place, the battle of its monsters ready to be fought. */
@@ -82,10 +95,10 @@ export const FIGHT_TEXT = rgba(0.95, 0.5, 0.4)
 
 /** A fight type, made from all of it but how a fight of it is made. */
 export function fightType(spec: Omit<FightType, "create"|"toString"|"toSemString">): FightType {    const made: FightType = {
-        ...spec,
-        toString: () => spec.name,
-        toSemString: () => colored(FIGHT_TEXT, spec.name),
-        create: (run, place) => new StandardFight(made, run, place),
-    }
-    return made
+    ...spec,
+    toString: () => spec.name,
+    toSemString: () => colored(FIGHT_TEXT, spec.name),
+    create: (run, place) => new StandardFight(made, run, place),
+}
+return made
 }

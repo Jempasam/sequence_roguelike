@@ -86,6 +86,18 @@ describe("the momentum", () => {
         expect(held).toEqual([false])
     })
 
+    test("a move stopped by two units at once → each is hurt, and the momentum is lost once", () => {
+        const on = battle()
+        const hero = holding(on)
+        const sides = [3.1, 3.9].map(x => {
+            return unit(on, x, 3.5, { team: MONSTERS, hearts: Heart.many(BLUE_HEART, 6) })
+        })
+        on.applyStatus(hero, MOMENTUM, 3)
+        play(on, [[hero, chain(STEP)]])
+        for(const side of sides) expect(side.hearts.all.length).toBeLessThanOrEqual(6 - 3)
+        expect(hero.statuses.has(MOMENTUM)).toBe(false)
+    })
+
     test("a move stopped by a unit with one round → nothing more is hurt, the momentum stays", () => {
         const on = battle()
         const hero = holding(on)

@@ -21,6 +21,9 @@ export interface ParagraphOptions extends LabelOptions {
     /** Hear what the pointer is over in its text, set by {@link Paragraph.onLink}. */
     readonly onLink?: LinkListener
 
+    /** Hear a part of its text that is clicked, set by {@link Paragraph.onLinkClick}. */
+    readonly onLinkClick?: LinkClickListener
+
     /**
      * The tint of what the text lies on, none by default. A piece of text that tells too little apart from it
      * is outlined, in black or in white, on its own: see {@link Paragraph.backdrop}.
@@ -35,6 +38,9 @@ export interface ParagraphOptions extends LabelOptions {
  * @param area - Where the part lies on the layer, none when the pointer left it.
  */
 export type LinkListener = (link: object|null, area: Readonly<Rect>|null) => void
+
+/** Hear the part of a text that was clicked: what it links to. */
+export type LinkClickListener = (link: object) => void
 
 /**
  * Text over several lines, cut at the spaces, then between two characters when a word does not fit. Its
@@ -59,6 +65,7 @@ export class Paragraph extends Component {
         this.#layout = new TextLayout(theme.font, theme.textScale, theme.textPictures ?? null)
         this.#display = options.display ?? theme.textDisplay
         this.#onLink = options.onLink ?? null
+        this.#onLinkClick = options.onLinkClick ?? null
         this.#text = text
         this.#spans = spansOf(text, this.#display)
         this.#align = options.align ?? "start"
@@ -127,6 +134,16 @@ export class Paragraph extends Component {
         this.#onLink = listener
     }
 
+    /**
+     * Hear a part of its text that is clicked: a press and a release on the same part. Like {@link
+     * Paragraph.onLink}, it makes the paragraph take the pointer when its text has links.
+     */
+    public get onLinkClick(): LinkClickListener|null { return this.#onLinkClick }
+
+    public set onLinkClick(listener: LinkClickListener|null){
+        this.#onLinkClick = listener
+    }
+
     /** Where each line lies across the width of the paragraph. */
     public get align(): TextAlign { return this.#align }
 
@@ -138,11 +155,35 @@ export class Paragraph extends Component {
 
 
     protected override get interactive(): boolean {
-        return this.#onLink !== null && this.#spans.some(span => span.link !== null)
+        const hearing = this.#onLink !== null || this.#onLinkClick !== null
+        return hearing && this.#spans.some(span => span.link !== null)
     }
 
     protected override handle(event: UiEvent): void {
-        if(event.type === "pointer-move") this.#point(event)
+        switch(event.type){
+            case "pointer-move":
+                this.#point(event)
+                break
+            case "pointer-down":
+                if(event.button !== 0) break
+                this.#point(event)
+                this.#pressed = this.#link
+                if(this.#pressed !== null && this.#onLinkClick) event.consume()
+                break
+            case "pointer-up": {
+                if(event.button !== 0) break
+                this.#point(event)
+                const pressed = this.#pressed
+                this.#pressed = null
+                if(pressed !== null && pressed === this.#link && this.#onLinkClick){
+                    this.#onLinkClick(pressed)
+                    event.consume()
+                }
+                break
+            }
+            default:
+                break
+        }
     }
 
     protected override hoverChanged(): void {
@@ -240,6 +281,10 @@ export class Paragraph extends Component {
     #lines: TextSpan[][] = []
 
     #onLink: LinkListener|null
+    #onLinkClick: LinkClickListener|null
+
+    /** What the pointer was over in its text when it was pressed, none when it was over nothing. */
+    #pressed: object|null = null
 
     /** What the pointer is over in its text, none when nothing. */
     #link: object|null = null

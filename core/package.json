@@ -5,7 +5,9 @@
     "type": "module",
     "exports": {
         ".": "./src/index.ts",
+        "./botw": "./src/games/botw/index.ts",
         "./cosmos": "./src/games/cosmos/index.ts",
+        "./scribblenauts": "./src/games/scribblenauts/index.ts",
         "./mecard/forwarded": "./src/games/mecard/ui/forward/Forwarded.ts",
         "./mecard/around": "./src/games/mecard/ui/forward/around.ts",
         "./mecard/forwardables": "./src/games/mecard/ui/forward/forwardables.ts",
@@ -29,6 +31,7 @@
         "./mecard/halt-sounds": "./src/games/mecard/ui/sound/haltSounds.ts",
         "./mecard/fight-sounds": "./src/games/mecard/ui/sound/fightSounds.ts",
         "./mecard/unit-sounds": "./src/games/mecard/ui/sound/unitSounds.ts",
+        "./mecard/ambient-sounds": "./src/games/mecard/ui/sound/ambientSounds.ts",
         "./mecard/ui-sound-link": "./src/games/mecard/ui/sound/UiSoundLink.ts",
         "./mecard/commands": "./src/games/mecard/ui/commands.ts",
         "./mecard/history-format": "./src/games/mecard/ui/history/historyFormat.ts",
